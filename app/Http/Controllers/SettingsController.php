@@ -17,6 +17,7 @@ use App\Models\Patient;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\Reminders\ReminderService;
 use App\Support\CurrentCabinet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +79,7 @@ class SettingsController extends Controller
                 'organisms' => InsuranceOrganism::options(),
                 'conventions' => CabinetConvention::query()->get(['id', 'insurance_organism_id', 'rate', 'active', 'notes']),
             ],
+            'rappels' => ReminderController::settingsProps($this->current, app(ReminderService::class)),
             'export' => [],
             default => abort(404),
         };

@@ -265,6 +265,8 @@ class PatientController extends Controller
             'insurance_organism_id' => ['nullable', 'integer', 'exists:insurance_organisms,id'],
             'consent_data' => ['boolean'],
             'consent_reminders' => ['boolean'],
+            'reminder_channel' => ['nullable', Rule::in(['sms', 'whatsapp', 'email'])],
+            'preferred_language' => ['nullable', Rule::in(['fr', 'ar'])],
             'admin_notes' => ['nullable', 'string', 'max:2000'],
         ], [
             'phone.regex' => __('Numéro de téléphone invalide.'),
@@ -290,6 +292,11 @@ class PatientController extends Controller
             }
         }
         $data = $this->coverage($data);
+        foreach (['reminder_channel', 'preferred_language'] as $field) {
+            if (array_key_exists($field, $data) && $data[$field] === null) {
+                unset($data[$field]);
+            }
+        }
         $data['last_name'] = trim($data['last_name']);
         $data['first_name'] = trim($data['first_name']);
 

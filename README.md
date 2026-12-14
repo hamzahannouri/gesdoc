@@ -17,6 +17,8 @@ Stack : Laravel 13, React 19 + TypeScript via Inertia, Tailwind 4, PostgreSQL 16
 - **Facturation et caisse** : actes avec fourchettes de prix, remises plafonnées, paiements mixtes, ouverture et clôture de caisse avec écart justifié, avoirs, numérotation par cabinet et par année.
 - **Utilisateurs et paramètres** : rôles (titulaire, collaborateur, assistante, admin), matrice de droits, accès clinique temporaire pour l'assistante, invitations.
 - **Sécurité** : isolation stricte par cabinet (code + sécurité au niveau des lignes PostgreSQL), journal d'audit chaîné et non modifiable, notes cliniques chiffrées, 2FA disponible.
+- **Rappels** (lot 2) : la veille et 2 heures avant, par SMS, WhatsApp ou e-mail, avec un lien pour confirmer ou annuler, modèles FR/AR, crédits SMS, rappels de suivi. Aucun fournisseur d'envoi n'est branché : les messages sont écrits dans le journal (`storage/logs`).
+- **AMO et tiers payant** (lot 2) : organismes, conventions, part organisme et suivi des remboursements, feuille de soins, accords préalables.
 - **Interface FR/AR** avec affichage de droite à gauche en arabe.
 - **Mode hors ligne** en lecture seule : copie chiffrée par code PIN des rendez-vous d'aujourd'hui et de demain et des fiches essentielles, ouverte sur /hors-ligne quand le réseau tombe.
 
@@ -86,6 +88,14 @@ php artisan gesdoc:import-medications /chemin/liste.csv
 ```
 
 Avec Docker : `docker compose exec app php artisan gesdoc:import-medications /chemin/dans/le/conteneur.csv`. Les colonnes reconnues sont listées dans DECISIONS.md.
+
+## Crédits SMS
+
+Les rappels SMS consomment les crédits du cabinet. Pour en ajouter :
+
+```bash
+docker compose exec app php artisan gesdoc:sms-credits 1 500
+```
 
 ## Tests
 

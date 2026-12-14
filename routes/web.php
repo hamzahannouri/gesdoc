@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AmoController;
+use App\Http\Controllers\AppointmentAnswerController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CabinetSwitchController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\OfflineController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PrescriptionController;
+use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\WaitingRoomController;
@@ -22,6 +24,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('locale', LocaleController::class)->name('locale.update');
 Route::get('verifier/{token}', [VerificationController::class, 'show'])->middleware('throttle:30,1')->name('verify.show');
+Route::get('r/{token}', [AppointmentAnswerController::class, 'show'])->middleware('throttle:30,1')->name('appointments.answer');
+Route::post('r/{token}', [AppointmentAnswerController::class, 'answer'])->middleware('throttle:10,1')->name('appointments.answer.store');
 Route::get('hors-ligne', [OfflineController::class, 'page'])->name('offline.page');
 
 Route::middleware(['auth', '2fa'])->group(function () {
@@ -137,10 +141,17 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::get('depenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
     });
 
+    // 4.9 Reminders
+    Route::get('rappels', [ReminderController::class, 'index'])->middleware('can:agenda.read')->name('reminders.index');
+    Route::middleware('can:agenda.write')->group(function () {
+        Route::post('rappels/suivi', [ReminderController::class, 'storeFollowUp'])->name('follow-ups.store');
+        Route::post('rappels/suivi/{followUp}', [ReminderController::class, 'updateFollowUp'])->name('follow-ups.update');
+    });
+
     // 4.12 Users and cabinet settings
     Route::middleware('can:settings.read')->group(function () {
         Route::get('parametres/{tab?}', [SettingsController::class, 'index'])
-            ->where('tab', 'cabinet|equipe|horaires|actes|conventions|modeles|journal|export')->name('cabinet-settings.index');
+            ->where('tab', 'cabinet|equipe|horaires|actes|conventions|rappels|modeles|journal|export')->name('cabinet-settings.index');
     });
     Route::middleware('can:settings.write')->group(function () {
         Route::put('parametres/cabinet', [SettingsController::class, 'updateCabinet'])->name('cabinet-settings.update');
@@ -149,6 +160,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('parametres/actes', [SettingsController::class, 'saveAct'])->name('acts.save');
         Route::post('parametres/modeles', [SettingsController::class, 'saveTemplate'])->name('document-templates.save');
         Route::post('parametres/conventions', [SettingsController::class, 'saveConvention'])->name('conventions.save');
+        Route::post('parametres/rappels', [ReminderController::class, 'saveSettings'])->name('reminders.settings');
     });
     Route::middleware('can:users.manage')->group(function () {
         Route::post('parametres/equipe', [SettingsController::class, 'invite'])->name('members.invite');

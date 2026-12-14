@@ -9,6 +9,16 @@ return [
     // Empty = documents open as print-ready HTML pages (browser "Save as PDF").
     'gotenberg_url' => env('GOTENBERG_URL'),
 
+    // Section 4.9. Real SMS / WhatsApp providers are not wired yet: the "log" driver writes
+    // each message to the application log instead of sending it.
+    'reminders' => [
+        'sms_driver' => env('GESDOC_SMS_DRIVER', 'log'),
+        'whatsapp_driver' => env('GESDOC_WHATSAPP_DRIVER', 'log'),
+        'send_from' => '08:00',          // RG-RA-03, Morocco time
+        'send_until' => '20:00',
+        'day_before_from' => '10:00',    // the day-before reminder leaves from this hour
+    ],
+
     'default_settings' => [
         'no_show_threshold' => 3,          // RG-AG-04
         'no_show_window_months' => 12,
@@ -30,5 +40,22 @@ return [
             'bmi' => [18.5, 25],
         ],
         'vaccine_booster_days' => 365,     // default proposal for RG-CO-06
+        'reminders_enabled' => true,       // RA-01, only for patients who consented (RG-RA-01)
+        'reminder_two_hours' => true,
+        // RA-03. Variables: {patient} {date} {heure} {cabinet} {telephone} {lien}. No reason, no specialty (RG-RA-02).
+        'reminder_templates' => [
+            'day_before' => [
+                'fr' => 'Bonjour {patient}, rappel de votre rendez-vous demain {date} à {heure} au {cabinet}. Confirmer ou annuler : {lien}',
+                'ar' => 'مرحبا {patient}، نذكركم بموعدكم غدا {date} على الساعة {heure} في {cabinet}. للتأكيد أو الإلغاء: {lien}',
+            ],
+            'two_hours' => [
+                'fr' => 'Bonjour {patient}, votre rendez-vous au {cabinet} est aujourd\'hui à {heure}. En cas d\'empêchement : {lien}',
+                'ar' => 'مرحبا {patient}، موعدكم في {cabinet} اليوم على الساعة {heure}. في حالة تعذر الحضور: {lien}',
+            ],
+            'follow_up' => [
+                'fr' => 'Bonjour {patient}, le {cabinet} vous rappelle qu\'il est temps de prendre rendez-vous. Appelez le {telephone}.',
+                'ar' => 'مرحبا {patient}، يذكركم {cabinet} بأن الوقت قد حان لأخذ موعد. اتصلوا على {telephone}.',
+            ],
+        ],
     ],
 ];

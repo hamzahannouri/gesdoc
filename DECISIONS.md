@@ -71,6 +71,16 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 - **Feuille de soins** : pré-remplie depuis la consultation (patient, organisme, actes avec cotation lettre clé + coefficient, ordonnances émises). Elle ne montre jamais le diagnostic ; le médecin le remplit à la main s'il le faut.
 - **Accords préalables** : demandes suivies par statut (en attente, accordé, refusé, annulé). Une demande en attente sans nouvelles depuis 15 jours (réglable) est signalée « à relancer ».
 
+## Lot 2 : rappels (section 4.9)
+
+- **Quand** : la veille à partir de 10 h, et 2 heures avant (désactivable). Rien ne part avant 8 h ni après 20 h, heure du cabinet. Le rappel de 2 heures ne part pas si le RDV a été pris moins de 2 heures avant. La tâche `gesdoc:send-reminders` tourne toutes les 5 minutes et n'envoie jamais deux fois le même rappel.
+- **À qui** : seulement aux patients qui ont donné leur accord (case dans la fiche patient), par SMS, WhatsApp ou e-mail selon leur choix, en français ou en arabe.
+- **Contenu** : date, heure, nom du cabinet et lien. Jamais le motif, ni le nom du médecin. Les modèles FR/AR se modifient dans Paramètres > Rappels ; les rappels de RDV doivent contenir `{lien}`.
+- **Lien** : `/r/{jeton}`, jeton aléatoire de 16 caractères propre au RDV (plus court qu'une URL signée, donc un seul SMS). La page montre la date, l'heure et le cabinet, et permet de confirmer ou d'annuler jusqu'à l'heure du RDV. L'annulation libère le créneau et reste dans l'historique du RDV.
+- **Envoi réel** : aucun fournisseur n'est branché. Le pilote `log` écrit chaque message dans le journal de l'application. Brancher un fournisseur SMS marocain ou l'API WhatsApp Business officielle se fait en ajoutant une classe `Channel` (aucun compte n'a été ouvert). Le statut « délivré » attend les accusés de réception du futur fournisseur.
+- **Crédits SMS** : chaque cabinet a un solde ; un SMS consomme 1 crédit par tranche de 160 caractères (70 en arabe). Sans crédit, le rappel est noté en échec avec la raison. Recharge pour l'instant par la commande `gesdoc:sms-credits {cabinet} {nombre}`, en attendant la console SaaS. WhatsApp et e-mail ne consomment pas de crédits.
+- **Rappels de suivi** : le médecin ou l'assistante programme une date ; le patient reçoit une invitation à prendre RDV, sans le motif (le motif reste interne).
+
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.

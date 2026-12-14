@@ -33,6 +33,16 @@ services:
     depends_on: [app]
     restart: unless-stopped
 
+  # Section 4.9: sends the appointment reminders every 5 minutes.
+  scheduler:
+    image: gesdoc-app
+    <<: *app-env
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on: [app]
+    restart: unless-stopped
+
   db:
     image: postgres:16-alpine
     environment:

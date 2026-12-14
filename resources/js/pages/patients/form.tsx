@@ -19,7 +19,7 @@ const KIND_OF: Record<string, string> = { amo_cnss: 'amo', cnops: 'amo', mutuell
 const FIELDS = [
     'last_name', 'first_name', 'last_name_ar', 'first_name_ar', 'sex', 'birth_date', 'cin', 'passport', 'phone', 'email', 'address', 'city',
     'profession', 'emergency_contact_name', 'emergency_contact_phone', 'guardian_name', 'guardian_relation', 'guardian_phone',
-    'coverage_type', 'coverage_organism', 'coverage_number', 'insurance_organism_id', 'admin_notes',
+    'coverage_type', 'coverage_organism', 'coverage_number', 'insurance_organism_id', 'admin_notes', 'reminder_channel', 'preferred_language',
 ] as const;
 
 function age(birth: string): number | null {
@@ -41,6 +41,12 @@ export default function PatientForm({ patient, prefill, organisms }: Props) {
     const initial = Object.fromEntries(FIELDS.map((f) => [f, patient?.[f] != null ? String(patient[f]) : (prefill[f] ?? '')])) as Record<(typeof FIELDS)[number], string>;
     if (!initial.sex) {
         initial.sex = 'F';
+    }
+    if (!initial.reminder_channel) {
+        initial.reminder_channel = 'sms';
+    }
+    if (!initial.preferred_language) {
+        initial.preferred_language = 'fr';
     }
     if (!initial.coverage_type) {
         initial.coverage_type = 'none';
@@ -194,6 +200,23 @@ export default function PatientForm({ patient, prefill, organisms }: Props) {
                                 <input type="checkbox" className="mt-1" checked={data.consent_reminders} onChange={(e) => setData('consent_reminders', e.target.checked)} />
                                 <span>{t('Le patient accepte de recevoir des rappels de rendez-vous.')}</span>
                             </label>
+                            {data.consent_reminders && (
+                                <div className="grid grid-cols-2 gap-3">
+                                    <Field label={t('Rappels par')} error={errors.reminder_channel}>
+                                        <NativeSelect value={data.reminder_channel} onChange={(e) => setData('reminder_channel', e.target.value)}>
+                                            <option value="sms">SMS</option>
+                                            <option value="whatsapp">WhatsApp</option>
+                                            <option value="email">{t('E-mail')}</option>
+                                        </NativeSelect>
+                                    </Field>
+                                    <Field label={t('Langue des messages')} error={errors.preferred_language}>
+                                        <NativeSelect value={data.preferred_language} onChange={(e) => setData('preferred_language', e.target.value)}>
+                                            <option value="fr">Français</option>
+                                            <option value="ar">العربية</option>
+                                        </NativeSelect>
+                                    </Field>
+                                </div>
+                            )}
                             <Field label={t('Notes administratives')} error={errors.admin_notes}>
                                 <Textarea rows={3} value={data.admin_notes} onChange={(e) => setData('admin_notes', e.target.value)} />
                             </Field>

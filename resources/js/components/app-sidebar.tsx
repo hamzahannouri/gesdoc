@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Building2, CalendarDays, Clock3, FileCheck2, HandCoins, LayoutGrid, Receipt, Settings2, Users, Wallet } from 'lucide-react';
+import { BellRing, Building2, CalendarDays, Clock3, FileCheck2, HandCoins, LayoutGrid, Receipt, Settings2, Users, Wallet } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -29,6 +29,7 @@ export function AppSidebar() {
         { title: t('Patients'), href: '/patients', icon: Users, ability: 'patients.read' },
         { title: t('Caisse'), href: '/caisse', icon: Wallet, ability: 'billing.read' },
         { title: t("Notes d'honoraires"), href: '/factures', icon: Receipt, ability: 'billing.read' },
+        { title: t('Rappels'), href: '/rappels', icon: BellRing, ability: 'agenda.read' },
         { title: t('Accords préalables'), href: '/accords-prealables', icon: FileCheck2, ability: 'amo.manage' },
         { title: t('Dépenses'), href: '/depenses', icon: HandCoins, ability: 'expenses.manage' },
         { title: t('Paramètres du cabinet'), href: '/parametres', icon: Settings2, ability: 'settings.read' },

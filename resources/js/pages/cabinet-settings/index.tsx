@@ -8,7 +8,7 @@ import { formatDateTime, money, toCents, useTimezone } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import type { Paginated } from '@/types/gesdoc';
 
-type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'conventions' | 'modeles' | 'journal' | 'export';
+type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'conventions' | 'rappels' | 'modeles' | 'journal' | 'export';
 type Props = {
     tab: Tab;
     canWrite: boolean;
@@ -24,6 +24,7 @@ const TABS: [Tab, string, (p: Props) => boolean][] = [
     ['horaires', 'Horaires et types de RDV', () => true],
     ['actes', 'Actes et tarifs', () => true],
     ['conventions', 'Tiers payant', () => true],
+    ['rappels', 'Rappels', () => true],
     ['modeles', 'Modèles de documents', () => true],
     ['journal', "Journal d'audit", (p) => p.canAudit],
     ['export', 'Export des données', (p) => p.canExport],
@@ -53,6 +54,7 @@ export default function CabinetSettings(props: Props) {
                 {props.tab === 'horaires' && <ScheduleTab {...props} />}
                 {props.tab === 'actes' && <ActsTab {...props} />}
                 {props.tab === 'conventions' && <ConventionsTab {...props} />}
+                {props.tab === 'rappels' && <RemindersTab {...props} />}
                 {props.tab === 'modeles' && <TemplatesTab {...props} />}
                 {props.tab === 'journal' && <AuditTab {...props} />}
                 {props.tab === 'export' && <ExportTab />}
@@ -588,3 +590,104 @@ function ExportTab() {
 }
 
 CabinetSettings.layout = { breadcrumbs: [{ title: 'Paramètres', href: '/parametres' }] };
+
+const GSM = /^[A-Za-z0-9 \r\n@£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./:;<=>?¡ÄÖÑÜ§¿äöñüà^{}\\[~\]|€]*$/;
+
+/** Same count as ReminderService::smsSegments. */
+function smsSegments(text: string): number {
+    const [single, multi] = GSM.test(text) ? [160, 153] : [70, 67];
+    const length = [...text].length;
+
+    return length <= single ? 1 : Math.ceil(length / multi);
+}
+
+const REMINDER_KINDS: [string, string][] = [
+    ['day_before', 'La veille'],
+    ['two_hours', '2 heures avant'],
+    ['follow_up', 'Rappel de suivi'],
+];
+
+function RemindersTab({ reminderSettings, smsCredits, creditMovements, sendingWindow, sampleLink, canWrite, cabinetName }: Props) {
+    const t = useT();
+    const tz = useTimezone();
+    const form = useForm(reminderSettings as { reminders_enabled: boolean; reminder_two_hours: boolean; reminder_templates: Record<string, Record<string, string>> });
+    const { data, setData } = form;
+    const errors = form.errors as Record<string, string | undefined>;
+    const sample = (text: string, lang: string) =>
+        text
+            .replaceAll('{patient}', lang === 'ar' ? 'سارة' : 'Sara')
+            .replaceAll('{date}', '16/12/2026')
+            .replaceAll('{heure}', '10:30')
+            .replaceAll('{cabinet}', cabinetName ?? 'Cabinet')
+            .replaceAll('{telephone}', '05 22 00 00 00')
+            .replaceAll('{lien}', sampleLink);
+    const setTemplate = (kind: string, lang: string, value: string) =>
+        setData('reminder_templates', { ...data.reminder_templates, [kind]: { ...data.reminder_templates[kind], [lang]: value } });
+
+    return (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <Panel title={t('Rappels de rendez-vous')}>
+                <form
+                    className="grid gap-4"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.post('/parametres/rappels', { preserveScroll: true });
+                    }}
+                >
+                    <p className="text-sm text-muted-foreground">
+                        {t('Les rappels partent seulement aux patients qui ont donné leur accord, entre :from et :to. Ils ne disent jamais le motif du rendez-vous.', { from: sendingWindow[0], to: sendingWindow[1] })}
+                    </p>
+                    <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" disabled={!canWrite} checked={data.reminders_enabled} onChange={(e) => setData('reminders_enabled', e.target.checked)} />
+                        {t('Envoyer les rappels automatiquement (la veille)')}
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" disabled={!canWrite} checked={data.reminder_two_hours} onChange={(e) => setData('reminder_two_hours', e.target.checked)} />
+                        {t('Envoyer aussi un rappel 2 heures avant')}
+                    </label>
+                    <p className="text-xs text-muted-foreground">{t('Variables : {patient}, {date}, {heure}, {cabinet}, {telephone}, {lien}')}</p>
+                    {REMINDER_KINDS.map(([kind, label]) => (
+                        <div key={kind} className="grid gap-2 rounded-md border p-3">
+                            <div className="text-sm font-medium">{t(label)}</div>
+                            {['fr', 'ar'].map((lang) => {
+                                const value = data.reminder_templates?.[kind]?.[lang] ?? '';
+                                const preview = sample(value, lang);
+
+                                return (
+                                    <Field key={lang} label={lang === 'fr' ? t('Français') : t('Arabe')} error={errors[`reminder_templates.${kind}.${lang}`]}>
+                                        <Textarea rows={2} dir={lang === 'ar' ? 'rtl' : 'ltr'} disabled={!canWrite} value={value} onChange={(e) => setTemplate(kind, lang, e.target.value)} />
+                                        <div className="text-xs text-muted-foreground" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                                            {preview}
+                                            <span className="ms-2 whitespace-nowrap">({t(':n SMS', { n: smsSegments(preview) })})</span>
+                                        </div>
+                                    </Field>
+                                );
+                            })}
+                        </div>
+                    ))}
+                    {canWrite && (
+                        <div>
+                            <Button type="submit" disabled={form.processing}>{t('Enregistrer')}</Button>
+                        </div>
+                    )}
+                </form>
+            </Panel>
+            <Panel title={t('Crédits SMS')}>
+                <div className="text-3xl font-semibold tabular-nums">{smsCredits}</div>
+                <p className="mb-3 text-xs text-muted-foreground">{t('Un SMS en arabe compte double au-delà de 70 caractères. WhatsApp et e-mail ne consomment pas de crédits.')}</p>
+                {(creditMovements as any[]).length === 0 ? (
+                    <Empty>{t('Aucun mouvement.')}</Empty>
+                ) : (
+                    <ul className="divide-y text-sm">
+                        {(creditMovements as any[]).map((m) => (
+                            <li key={m.id} className="flex justify-between gap-2 py-1">
+                                <span className="truncate">{m.reason} <span className="text-xs text-muted-foreground">{formatDateTime(m.created_at, tz)}</span></span>
+                                <span className={`tabular-nums ${m.amount < 0 ? 'text-muted-foreground' : 'text-emerald-700'}`}>{m.amount > 0 ? `+${m.amount}` : m.amount}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </Panel>
+        </div>
+    );
+}
