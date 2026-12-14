@@ -1,3 +1,4 @@
+import { useT } from '@/lib/i18n';
 import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
 
 export default function AuthLayout({
@@ -9,8 +10,10 @@ export default function AuthLayout({
     description?: string;
     children: React.ReactNode;
 }) {
+    const t = useT();
+
     return (
-        <AuthLayoutTemplate title={title} description={description}>
+        <AuthLayoutTemplate title={title ? t(title) : ''} description={description ? t(description) : ''}>
             {children}
         </AuthLayoutTemplate>
     );

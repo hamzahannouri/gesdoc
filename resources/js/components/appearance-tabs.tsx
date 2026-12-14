@@ -1,3 +1,4 @@
+import { useT } from '@/lib/i18n';
 import type { LucideIcon } from 'lucide-react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import type { HTMLAttributes } from 'react';
@@ -9,12 +10,13 @@ export default function AppearanceToggleTab({
     className = '',
     ...props
 }: HTMLAttributes<HTMLDivElement>) {
+    const t = useT();
     const { appearance, updateAppearance } = useAppearance();
 
     const tabs: { value: Appearance; icon: LucideIcon; label: string }[] = [
-        { value: 'light', icon: Sun, label: 'Light' },
-        { value: 'dark', icon: Moon, label: 'Dark' },
-        { value: 'system', icon: Monitor, label: 'System' },
+        { value: 'light', icon: Sun, label: 'Clair' },
+        { value: 'dark', icon: Moon, label: 'Sombre' },
+        { value: 'system', icon: Monitor, label: 'Système' },
     ];
 
     return (
@@ -37,7 +39,7 @@ export default function AppearanceToggleTab({
                     )}
                 >
                     <Icon className="-ms-1 h-4 w-4" />
-                    <span className="ms-1.5 text-sm">{label}</span>
+                    <span className="ms-1.5 text-sm">{t(label)}</span>
                 </button>
             ))}
         </div>
