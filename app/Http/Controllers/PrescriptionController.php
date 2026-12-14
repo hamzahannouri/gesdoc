@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Consultation;
 use App\Models\Exam;
+use App\Models\MedicalHistory;
 use App\Models\Medication;
-use App\Models\Patient;
 use App\Models\Prescription;
 use App\Models\PrescriptionLine;
 use App\Models\PrescriptionTemplate;
@@ -136,7 +136,7 @@ class PrescriptionController extends Controller
             'type' => $data['type'],
             'lines' => $data['lines'],
         ]);
-        \Inertia\Inertia::flash('toast', ['type' => 'success', 'message' => __('Ordonnance type enregistrée.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Ordonnance type enregistrée.')]);
 
         return back();
     }
@@ -218,7 +218,7 @@ class PrescriptionController extends Controller
         if ($p->type !== 'medicaments') {
             return [];
         }
-        $allergies = \App\Models\MedicalHistory::query()->where('patient_id', $p->patient_id)
+        $allergies = MedicalHistory::query()->where('patient_id', $p->patient_id)
             ->where('type', 'allergy')->where('active', true)->get()->pluck('label');
         if ($allergies->isEmpty()) {
             return [];

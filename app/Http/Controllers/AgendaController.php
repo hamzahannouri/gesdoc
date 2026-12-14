@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\AgendaBlock;
 use App\Models\Appointment;
 use App\Models\AppointmentType;
+use App\Models\DoctorSchedule;
+use App\Models\User;
 use App\Services\AgendaService;
 use App\Services\Audit;
 use App\Support\CurrentCabinet;
@@ -32,7 +34,7 @@ class AgendaController extends Controller
                 'opening_time' => $cabinet->setting('opening_time'),
                 'closing_time' => $cabinet->setting('closing_time'),
             ],
-            'schedules' => \App\Models\DoctorSchedule::query()->get(['doctor_id', 'weekday', 'starts_at', 'ends_at']),
+            'schedules' => DoctorSchedule::query()->get(['doctor_id', 'weekday', 'starts_at', 'ends_at']),
         ]);
     }
 
@@ -155,7 +157,7 @@ class AgendaController extends Controller
             ->orderBy('doctor_id')->orderBy('starts_at')->get();
         Audit::log('agenda.print', meta: ['date' => $date->toDateString()]);
 
-        $doctorName = $request->query('doctor_id') ? \App\Models\User::query()->find($request->query('doctor_id'))?->displayName() : null;
+        $doctorName = $request->query('doctor_id') ? User::query()->find($request->query('doctor_id'))?->displayName() : null;
 
         return view('print.agenda', ['date' => $date, 'appointments' => $appointments, 'cabinet' => $this->current->cabinet(), 'doctorName' => $doctorName, 'locale' => app()->getLocale()]);
     }
