@@ -2,81 +2,89 @@
 # Settings come from .env.docker (copy .env.docker.example).
 
 x-app-env: &app-env
-  env_file: .env.docker
+    env_file: .env.docker
 
 services:
-  app:
-    build: { context: ., target: app }
-    image: gesdoc-app
-    <<: *app-env
-    volumes:
-      - storage:/var/www/html/storage
-    depends_on:
-      db: { condition: service_healthy }
-      redis: { condition: service_started }
-    restart: unless-stopped
+    app:
+        build: { context: ., target: app }
+        image: gesdoc-app
+        <<: *app-env
+        volumes:
+            - storage:/var/www/html/storage
+        depends_on:
+            db: { condition: service_healthy }
+            redis: { condition: service_started }
+        restart: unless-stopped
 
-  web:
-    build: { context: ., target: web }
-    image: gesdoc-web
-    ports:
-      - "${GESDOC_HTTP_PORT:-8080}:80"
-    depends_on: [app]
-    restart: unless-stopped
+    web:
+        build: { context: ., target: web }
+        image: gesdoc-web
+        ports:
+            - '${GESDOC_HTTP_PORT:-8080}:80'
+        depends_on: [app]
+        restart: unless-stopped
 
-  queue:
-    image: gesdoc-app
-    <<: *app-env
-    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
-    volumes:
-      - storage:/var/www/html/storage
-    depends_on: [app]
-    restart: unless-stopped
+    queue:
+        image: gesdoc-app
+        <<: *app-env
+        command:
+            [
+                'php',
+                'artisan',
+                'queue:work',
+                '--sleep=3',
+                '--tries=3',
+                '--max-time=3600',
+            ]
+        volumes:
+            - storage:/var/www/html/storage
+        depends_on: [app]
+        restart: unless-stopped
 
-  # Section 4.9: sends the appointment reminders every 5 minutes.
-  scheduler:
-    image: gesdoc-app
-    <<: *app-env
-    command: ["php", "artisan", "schedule:work"]
-    volumes:
-      - storage:/var/www/html/storage
-    depends_on: [app]
-    restart: unless-stopped
+    # Section 4.9: sends the appointment reminders every 5 minutes.
+    scheduler:
+        image: gesdoc-app
+        <<: *app-env
+        command: ['php', 'artisan', 'schedule:work']
+        volumes:
+            - storage:/var/www/html/storage
+        depends_on: [app]
+        restart: unless-stopped
 
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-change-me-admin}
-      GESDOC_DB_NAME: gesdoc
-      GESDOC_DB_USER: gesdoc
-      GESDOC_DB_PASSWORD: ${GESDOC_DB_PASSWORD:-change-me}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./docker/postgres/10-gesdoc-role.sh:/docker-entrypoint-initdb.d/10-gesdoc-role.sh:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d gesdoc"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-    restart: unless-stopped
+    db:
+        image: postgres:16-alpine
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-change-me-admin}
+            GESDOC_DB_NAME: gesdoc
+            GESDOC_DB_USER: gesdoc
+            GESDOC_DB_PASSWORD: ${GESDOC_DB_PASSWORD:-change-me}
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+            - ./docker/postgres/10-gesdoc-role.sh:/docker-entrypoint-initdb.d/10-gesdoc-role.sh:ro
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres -d gesdoc']
+            interval: 5s
+            timeout: 5s
+            retries: 20
+        restart: unless-stopped
 
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
+    redis:
+        image: redis:7-alpine
+        restart: unless-stopped
 
-  # Optional PDF rendering (docker compose --profile pdf up -d), then set GOTENBERG_URL=http://gotenberg:3000
-  gotenberg:
-    image: gotenberg/gotenberg:8
-    profiles: ["pdf"]
-    restart: unless-stopped
+    # Optional PDF rendering (docker compose --profile pdf up -d), then set GOTENBERG_URL=http://gotenberg:3000
+    gotenberg:
+        image: gotenberg/gotenberg:8
+        profiles: ['pdf']
+        restart: unless-stopped
 
-  # Antivirus for uploaded documents (docker compose --profile antivirus up -d), then set GESDOC_CLAMAV_HOST=clamav
-  clamav:
-    image: clamav/clamav:stable
-    profiles: ["antivirus"]
-    restart: unless-stopped
+    # Antivirus for uploaded documents (docker compose --profile antivirus up -d), then set GESDOC_CLAMAV_HOST=clamav
+    clamav:
+        image: clamav/clamav:stable
+        profiles: ['antivirus']
+        restart: unless-stopped
 
 volumes:
-  pgdata:
-  storage:
+    pgdata:
+    storage:

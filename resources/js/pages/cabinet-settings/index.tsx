@@ -1,14 +1,38 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { CheckCircle2, Download, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import {
+    CheckCircle2,
+    Download,
+    Plus,
+    ShieldAlert,
+    Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
-import { Empty, Field, NativeSelect, PageHeader, Panel, Textarea } from '@/components/gesdoc/fields';
+import {
+    Empty,
+    Field,
+    NativeSelect,
+    PageHeader,
+    Panel,
+    Textarea,
+} from '@/components/gesdoc/fields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDateTime, money, toCents, useTimezone } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import type { Paginated } from '@/types/gesdoc';
 
-type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'conventions' | 'rappels' | 'portail' | 'analyses' | 'modeles' | 'journal' | 'export';
+type Tab =
+    | 'cabinet'
+    | 'equipe'
+    | 'horaires'
+    | 'actes'
+    | 'conventions'
+    | 'rappels'
+    | 'portail'
+    | 'analyses'
+    | 'modeles'
+    | 'journal'
+    | 'export';
 type Props = {
     tab: Tab;
     canWrite: boolean;
@@ -41,15 +65,17 @@ export default function CabinetSettings(props: Props) {
             <div className="flex flex-col gap-4 p-4">
                 <PageHeader title={t('Paramètres du cabinet')} />
                 <div className="flex flex-wrap gap-1 border-b">
-                    {TABS.filter(([, , show]) => show(props)).map(([key, label]) => (
-                        <Link
-                            key={key}
-                            href={`/parametres/${key}`}
-                            className={`-mb-px border-b-2 px-3 py-2 text-sm ${props.tab === key ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
-                        >
-                            {t(label)}
-                        </Link>
-                    ))}
+                    {TABS.filter(([, , show]) => show(props)).map(
+                        ([key, label]) => (
+                            <Link
+                                key={key}
+                                href={`/parametres/${key}`}
+                                className={`-mb-px border-b-2 px-3 py-2 text-sm ${props.tab === key ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                            >
+                                {t(label)}
+                            </Link>
+                        ),
+                    )}
                 </div>
                 {props.tab === 'cabinet' && <CabinetTab {...props} />}
                 {props.tab === 'equipe' && <TeamTab {...props} />}
@@ -70,14 +96,24 @@ export default function CabinetSettings(props: Props) {
 function CabinetTab({ cabinet, settings, canWrite, dictationDriver }: Props) {
     const t = useT();
     const form = useForm({
-        name: cabinet.name ?? '', specialty: cabinet.specialty ?? '', address: cabinet.address ?? '', city: cabinet.city ?? '',
-        phone: cabinet.phone ?? '', email: cabinet.email ?? '', inpe: cabinet.inpe ?? '', ordre_number: cabinet.ordre_number ?? '',
-        ice: cabinet.ice ?? '', tax_id: cabinet.tax_id ?? '', locale: cabinet.locale ?? 'fr',
+        name: cabinet.name ?? '',
+        specialty: cabinet.specialty ?? '',
+        address: cabinet.address ?? '',
+        city: cabinet.city ?? '',
+        phone: cabinet.phone ?? '',
+        email: cabinet.email ?? '',
+        inpe: cabinet.inpe ?? '',
+        ordre_number: cabinet.ordre_number ?? '',
+        ice: cabinet.ice ?? '',
+        tax_id: cabinet.tax_id ?? '',
+        locale: cabinet.locale ?? 'fr',
         settings: {
             no_show_threshold: settings.no_show_threshold,
             session_timeout_minutes: settings.session_timeout_minutes,
             consultation_edit_hours: settings.consultation_edit_hours,
-            collaborators_see_all_patients: Boolean(settings.collaborators_see_all_patients),
+            collaborators_see_all_patients: Boolean(
+                settings.collaborators_see_all_patients,
+            ),
             assistant_discount_cap_cents: settings.assistant_discount_cap_cents,
             vat_mode: settings.vat_mode,
             vaccine_booster_days: settings.vaccine_booster_days,
@@ -87,15 +123,39 @@ function CabinetTab({ cabinet, settings, canWrite, dictationDriver }: Props) {
         },
     });
     const { data, setData, errors } = form;
-    const s = (k: keyof typeof data.settings, v: unknown) => setData('settings', { ...data.settings, [k]: v });
-    const field = (k: 'name' | 'specialty' | 'address' | 'city' | 'phone' | 'email' | 'inpe' | 'ordre_number' | 'ice' | 'tax_id', label: string) => (
+    const s = (k: keyof typeof data.settings, v: unknown) =>
+        setData('settings', { ...data.settings, [k]: v });
+    const field = (
+        k:
+            | 'name'
+            | 'specialty'
+            | 'address'
+            | 'city'
+            | 'phone'
+            | 'email'
+            | 'inpe'
+            | 'ordre_number'
+            | 'ice'
+            | 'tax_id',
+        label: string,
+    ) => (
         <Field label={t(label)} error={errors[k]}>
-            <Input disabled={!canWrite} value={data[k]} onChange={(e) => setData(k, e.target.value)} />
+            <Input
+                disabled={!canWrite}
+                value={data[k]}
+                onChange={(e) => setData(k, e.target.value)}
+            />
         </Field>
     );
 
     return (
-        <form onSubmit={(e) => { e.preventDefault(); form.put('/parametres/cabinet', { preserveScroll: true }); }} className="grid gap-4 lg:grid-cols-2">
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put('/parametres/cabinet', { preserveScroll: true });
+            }}
+            className="grid gap-4 lg:grid-cols-2"
+        >
             <Panel title={t('Identité du cabinet (en-tête des documents)')}>
                 <div className="grid gap-3 sm:grid-cols-2">
                     {field('name', 'Nom du cabinet')}
@@ -109,7 +169,11 @@ function CabinetTab({ cabinet, settings, canWrite, dictationDriver }: Props) {
                     {field('ice', 'ICE')}
                     {field('tax_id', 'Identifiant fiscal')}
                     <Field label={t('Langue par défaut des documents')}>
-                        <NativeSelect disabled={!canWrite} value={data.locale} onChange={(e) => setData('locale', e.target.value)}>
+                        <NativeSelect
+                            disabled={!canWrite}
+                            value={data.locale}
+                            onChange={(e) => setData('locale', e.target.value)}
+                        >
                             <option value="fr">Français</option>
                             <option value="ar">العربية</option>
                         </NativeSelect>
@@ -118,33 +182,157 @@ function CabinetTab({ cabinet, settings, canWrite, dictationDriver }: Props) {
             </Panel>
             <Panel title={t('Règles de fonctionnement')}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label={t("Heure d'ouverture")}><Input type="time" disabled={!canWrite} value={data.settings.opening_time} onChange={(e) => s('opening_time', e.target.value)} /></Field>
-                    <Field label={t('Heure de fermeture')}><Input type="time" disabled={!canWrite} value={data.settings.closing_time} onChange={(e) => s('closing_time', e.target.value)} /></Field>
-                    <Field label={t("Seuil d'alerte absences (12 mois)")}><Input type="number" min={1} disabled={!canWrite} value={data.settings.no_show_threshold} onChange={(e) => s('no_show_threshold', Number(e.target.value))} /></Field>
-                    <Field label={t('Déconnexion après inactivité (min)')} error={errors['settings.session_timeout_minutes' as never]}><Input type="number" min={15} max={60} disabled={!canWrite} value={data.settings.session_timeout_minutes} onChange={(e) => s('session_timeout_minutes', Number(e.target.value))} /></Field>
-                    <Field label={t('Consultation modifiable pendant (heures)')}><Input type="number" min={1} max={72} disabled={!canWrite} value={data.settings.consultation_edit_hours} onChange={(e) => s('consultation_edit_hours', Number(e.target.value))} /></Field>
-                    <Field label={t("Remise max. de l'assistante (MAD)")}><Input type="number" min={0} step="1" disabled={!canWrite} value={data.settings.assistant_discount_cap_cents / 100} onChange={(e) => s('assistant_discount_cap_cents', toCents(e.target.value))} /></Field>
-                    <Field label={t('Rappel vaccinal par défaut (jours)')}><Input type="number" min={7} disabled={!canWrite} value={data.settings.vaccine_booster_days} onChange={(e) => s('vaccine_booster_days', Number(e.target.value))} /></Field>
+                    <Field label={t("Heure d'ouverture")}>
+                        <Input
+                            type="time"
+                            disabled={!canWrite}
+                            value={data.settings.opening_time}
+                            onChange={(e) => s('opening_time', e.target.value)}
+                        />
+                    </Field>
+                    <Field label={t('Heure de fermeture')}>
+                        <Input
+                            type="time"
+                            disabled={!canWrite}
+                            value={data.settings.closing_time}
+                            onChange={(e) => s('closing_time', e.target.value)}
+                        />
+                    </Field>
+                    <Field label={t("Seuil d'alerte absences (12 mois)")}>
+                        <Input
+                            type="number"
+                            min={1}
+                            disabled={!canWrite}
+                            value={data.settings.no_show_threshold}
+                            onChange={(e) =>
+                                s('no_show_threshold', Number(e.target.value))
+                            }
+                        />
+                    </Field>
+                    <Field
+                        label={t('Déconnexion après inactivité (min)')}
+                        error={
+                            errors['settings.session_timeout_minutes' as never]
+                        }
+                    >
+                        <Input
+                            type="number"
+                            min={15}
+                            max={60}
+                            disabled={!canWrite}
+                            value={data.settings.session_timeout_minutes}
+                            onChange={(e) =>
+                                s(
+                                    'session_timeout_minutes',
+                                    Number(e.target.value),
+                                )
+                            }
+                        />
+                    </Field>
+                    <Field
+                        label={t('Consultation modifiable pendant (heures)')}
+                    >
+                        <Input
+                            type="number"
+                            min={1}
+                            max={72}
+                            disabled={!canWrite}
+                            value={data.settings.consultation_edit_hours}
+                            onChange={(e) =>
+                                s(
+                                    'consultation_edit_hours',
+                                    Number(e.target.value),
+                                )
+                            }
+                        />
+                    </Field>
+                    <Field label={t("Remise max. de l'assistante (MAD)")}>
+                        <Input
+                            type="number"
+                            min={0}
+                            step="1"
+                            disabled={!canWrite}
+                            value={
+                                data.settings.assistant_discount_cap_cents / 100
+                            }
+                            onChange={(e) =>
+                                s(
+                                    'assistant_discount_cap_cents',
+                                    toCents(e.target.value),
+                                )
+                            }
+                        />
+                    </Field>
+                    <Field label={t('Rappel vaccinal par défaut (jours)')}>
+                        <Input
+                            type="number"
+                            min={7}
+                            disabled={!canWrite}
+                            value={data.settings.vaccine_booster_days}
+                            onChange={(e) =>
+                                s(
+                                    'vaccine_booster_days',
+                                    Number(e.target.value),
+                                )
+                            }
+                        />
+                    </Field>
                     <Field label={t('TVA')}>
-                        <NativeSelect disabled={!canWrite} value={data.settings.vat_mode} onChange={(e) => s('vat_mode', e.target.value)}>
-                            <option value="exempt">{t('Actes médicaux exonérés')}</option>
-                            <option value="standard">{t('TVA applicable')}</option>
+                        <NativeSelect
+                            disabled={!canWrite}
+                            value={data.settings.vat_mode}
+                            onChange={(e) => s('vat_mode', e.target.value)}
+                        >
+                            <option value="exempt">
+                                {t('Actes médicaux exonérés')}
+                            </option>
+                            <option value="standard">
+                                {t('TVA applicable')}
+                            </option>
                         </NativeSelect>
                     </Field>
                     <label className="flex items-center gap-2 text-sm sm:col-span-2">
-                        <input type="checkbox" disabled={!canWrite} checked={data.settings.collaborators_see_all_patients} onChange={(e) => s('collaborators_see_all_patients', e.target.checked)} />
-                        {t('Les médecins collaborateurs voient tous les patients du cabinet')}
+                        <input
+                            type="checkbox"
+                            disabled={!canWrite}
+                            checked={
+                                data.settings.collaborators_see_all_patients
+                            }
+                            onChange={(e) =>
+                                s(
+                                    'collaborators_see_all_patients',
+                                    e.target.checked,
+                                )
+                            }
+                        />
+                        {t(
+                            'Les médecins collaborateurs voient tous les patients du cabinet',
+                        )}
                     </label>
-                    {(dictationDriver === 'browser' || dictationDriver === 'server') && (
+                    {(dictationDriver === 'browser' ||
+                        dictationDriver === 'server') && (
                         <div className="grid gap-1 sm:col-span-2">
                             <label className="flex items-center gap-2 text-sm">
-                                <input type="checkbox" disabled={!canWrite} checked={data.settings.dictation_enabled} onChange={(e) => s('dictation_enabled', e.target.checked)} />
-                                {t('Permettre la dictée vocale des notes de consultation')}
+                                <input
+                                    type="checkbox"
+                                    disabled={!canWrite}
+                                    checked={data.settings.dictation_enabled}
+                                    onChange={(e) =>
+                                        s('dictation_enabled', e.target.checked)
+                                    }
+                                />
+                                {t(
+                                    'Permettre la dictée vocale des notes de consultation',
+                                )}
                             </label>
                             <p className="text-xs text-muted-foreground">
                                 {dictationDriver === 'browser'
-                                    ? t('La dictée utilise la reconnaissance vocale du navigateur : la voix est traitée par l\'éditeur du navigateur (Google, Apple ou Microsoft), hors de l\'hébergement GesDoc. À valider au regard de la loi 09-08 avant de l\'activer.')
-                                    : t('La voix est envoyée au serveur de transcription de la plateforme, puis effacée. Ni l\'enregistrement ni le texte ne sont gardés en dehors du dossier.')}
+                                    ? t(
+                                          "La dictée utilise la reconnaissance vocale du navigateur : la voix est traitée par l'éditeur du navigateur (Google, Apple ou Microsoft), hors de l'hébergement GesDoc. À valider au regard de la loi 09-08 avant de l'activer.",
+                                      )
+                                    : t(
+                                          "La voix est envoyée au serveur de transcription de la plateforme, puis effacée. Ni l'enregistrement ni le texte ne sont gardés en dehors du dossier.",
+                                      )}
                             </p>
                         </div>
                     )}
@@ -152,7 +340,9 @@ function CabinetTab({ cabinet, settings, canWrite, dictationDriver }: Props) {
             </Panel>
             {canWrite && (
                 <div className="lg:col-span-2">
-                    <Button type="submit" disabled={form.processing}>{t('Enregistrer')}</Button>
+                    <Button type="submit" disabled={form.processing}>
+                        {t('Enregistrer')}
+                    </Button>
                 </div>
             )}
         </form>
@@ -162,9 +352,23 @@ function CabinetTab({ cabinet, settings, canWrite, dictationDriver }: Props) {
 function TeamTab({ members, roles, canManageUsers }: Props) {
     const t = useT();
     const tz = useTimezone();
-    const invite = useForm({ name: '', email: '', phone: '', title: '', role: 'assistante', specialty: '', inpe: '', ordre_number: '' });
-    const isDoctor = invite.data.role === 'titulaire' || invite.data.role === 'collaborateur';
-    const update = (id: number, data: Record<string, unknown>) => router.put(`/parametres/equipe/${id}`, data as never, { preserveScroll: true });
+    const invite = useForm({
+        name: '',
+        email: '',
+        phone: '',
+        title: '',
+        role: 'assistante',
+        specialty: '',
+        inpe: '',
+        ordre_number: '',
+    });
+    const isDoctor =
+        invite.data.role === 'titulaire' ||
+        invite.data.role === 'collaborateur';
+    const update = (id: number, data: Record<string, unknown>) =>
+        router.put(`/parametres/equipe/${id}`, data as never, {
+            preserveScroll: true,
+        });
 
     return (
         <div className="grid gap-4">
@@ -173,48 +377,163 @@ function TeamTab({ members, roles, canManageUsers }: Props) {
                     <table className="w-full text-sm">
                         <thead className="text-xs text-muted-foreground">
                             <tr className="border-b">
-                                <th className="py-2 text-start font-medium">{t('Nom')}</th>
-                                <th className="py-2 text-start font-medium">{t('Rôle')}</th>
-                                <th className="py-2 text-start font-medium">{t('Actif')}</th>
-                                <th className="py-2 text-start font-medium">{t('Hors ligne')}</th>
-                                <th className="py-2 text-start font-medium">{t('Double authentification')}</th>
-                                <th className="py-2 text-start font-medium">{t('Accès médical temporaire')}</th>
-                                <th className="py-2 text-start font-medium">{t('Couleur agenda')}</th>
+                                <th className="py-2 text-start font-medium">
+                                    {t('Nom')}
+                                </th>
+                                <th className="py-2 text-start font-medium">
+                                    {t('Rôle')}
+                                </th>
+                                <th className="py-2 text-start font-medium">
+                                    {t('Actif')}
+                                </th>
+                                <th className="py-2 text-start font-medium">
+                                    {t('Hors ligne')}
+                                </th>
+                                <th className="py-2 text-start font-medium">
+                                    {t('Double authentification')}
+                                </th>
+                                <th className="py-2 text-start font-medium">
+                                    {t('Accès médical temporaire')}
+                                </th>
+                                <th className="py-2 text-start font-medium">
+                                    {t('Couleur agenda')}
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
                             {(members as any[]).map((m) => (
-                                <tr key={m.id} className="border-b last:border-0">
+                                <tr
+                                    key={m.id}
+                                    className="border-b last:border-0"
+                                >
                                     <td className="py-2">
-                                        <div className="font-medium">{m.title ? `${m.title} ` : ''}{m.name}</div>
-                                        <div className="text-xs text-muted-foreground">{m.email}</div>
+                                        <div className="font-medium">
+                                            {m.title ? `${m.title} ` : ''}
+                                            {m.name}
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            {m.email}
+                                        </div>
                                     </td>
                                     <td className="py-2">
                                         {canManageUsers && !m.is_me ? (
-                                            <NativeSelect className="w-44" value={m.role} onChange={(e) => update(m.id, { role: e.target.value })}>
-                                                {(roles as any[]).map((r) => <option key={r.value} value={r.value}>{t(r.label)}</option>)}
+                                            <NativeSelect
+                                                className="w-44"
+                                                value={m.role}
+                                                onChange={(e) =>
+                                                    update(m.id, {
+                                                        role: e.target.value,
+                                                    })
+                                                }
+                                            >
+                                                {(roles as any[]).map((r) => (
+                                                    <option
+                                                        key={r.value}
+                                                        value={r.value}
+                                                    >
+                                                        {t(r.label)}
+                                                    </option>
+                                                ))}
                                             </NativeSelect>
-                                        ) : t(m.role_label)}
+                                        ) : (
+                                            t(m.role_label)
+                                        )}
                                     </td>
-                                    <td className="py-2"><input type="checkbox" disabled={!canManageUsers || m.is_me} checked={m.is_active} onChange={(e) => update(m.id, { is_active: e.target.checked })} /></td>
-                                    <td className="py-2"><input type="checkbox" disabled={!canManageUsers} checked={m.offline_allowed} onChange={(e) => update(m.id, { offline_allowed: e.target.checked })} /></td>
-                                    <td className="py-2">{m.two_factor ? <CheckCircle2 className="size-4 text-emerald-600" /> : <span className="text-xs text-amber-700">{t('Non activée')}</span>}</td>
                                     <td className="py-2">
-                                        {m.role === 'assistante' && canManageUsers ? (
+                                        <input
+                                            type="checkbox"
+                                            disabled={
+                                                !canManageUsers || m.is_me
+                                            }
+                                            checked={m.is_active}
+                                            onChange={(e) =>
+                                                update(m.id, {
+                                                    is_active: e.target.checked,
+                                                })
+                                            }
+                                        />
+                                    </td>
+                                    <td className="py-2">
+                                        <input
+                                            type="checkbox"
+                                            disabled={!canManageUsers}
+                                            checked={m.offline_allowed}
+                                            onChange={(e) =>
+                                                update(m.id, {
+                                                    offline_allowed:
+                                                        e.target.checked,
+                                                })
+                                            }
+                                        />
+                                    </td>
+                                    <td className="py-2">
+                                        {m.two_factor ? (
+                                            <CheckCircle2 className="size-4 text-emerald-600" />
+                                        ) : (
+                                            <span className="text-xs text-amber-700">
+                                                {t('Non activée')}
+                                            </span>
+                                        )}
+                                    </td>
+                                    <td className="py-2">
+                                        {m.role === 'assistante' &&
+                                        canManageUsers ? (
                                             <div className="flex items-center gap-2">
-                                                <NativeSelect className="w-36" value="" onChange={(e) => e.target.value !== '' && update(m.id, { clinical_access_hours: Number(e.target.value) })}>
-                                                    <option value="">{m.clinical_access_until ? t("jusqu'au :d", { d: formatDateTime(m.clinical_access_until, tz) }) : t('Aucun')}</option>
-                                                    <option value="8">{t('8 heures')}</option>
-                                                    <option value="24">{t('24 heures')}</option>
-                                                    <option value="168">{t('7 jours')}</option>
-                                                    <option value="0">{t('Retirer')}</option>
+                                                <NativeSelect
+                                                    className="w-36"
+                                                    value=""
+                                                    onChange={(e) =>
+                                                        e.target.value !== '' &&
+                                                        update(m.id, {
+                                                            clinical_access_hours:
+                                                                Number(
+                                                                    e.target
+                                                                        .value,
+                                                                ),
+                                                        })
+                                                    }
+                                                >
+                                                    <option value="">
+                                                        {m.clinical_access_until
+                                                            ? t("jusqu'au :d", {
+                                                                  d: formatDateTime(
+                                                                      m.clinical_access_until,
+                                                                      tz,
+                                                                  ),
+                                                              })
+                                                            : t('Aucun')}
+                                                    </option>
+                                                    <option value="8">
+                                                        {t('8 heures')}
+                                                    </option>
+                                                    <option value="24">
+                                                        {t('24 heures')}
+                                                    </option>
+                                                    <option value="168">
+                                                        {t('7 jours')}
+                                                    </option>
+                                                    <option value="0">
+                                                        {t('Retirer')}
+                                                    </option>
                                                 </NativeSelect>
                                             </div>
-                                        ) : '—'}
+                                        ) : (
+                                            '—'
+                                        )}
                                     </td>
                                     <td className="py-2">
-                                        {(m.role === 'titulaire' || m.role === 'collaborateur') && (
-                                            <input type="color" disabled={!canManageUsers} value={m.color ?? '#2563eb'} onChange={(e) => update(m.id, { color: e.target.value })} />
+                                        {(m.role === 'titulaire' ||
+                                            m.role === 'collaborateur') && (
+                                            <input
+                                                type="color"
+                                                disabled={!canManageUsers}
+                                                value={m.color ?? '#2563eb'}
+                                                onChange={(e) =>
+                                                    update(m.id, {
+                                                        color: e.target.value,
+                                                    })
+                                                }
+                                            />
                                         )}
                                     </td>
                                 </tr>
@@ -222,30 +541,130 @@ function TeamTab({ members, roles, canManageUsers }: Props) {
                         </tbody>
                     </table>
                 </div>
-                <p className="mt-3 text-xs text-muted-foreground">{t("L'accès médical temporaire permet à l'assistante de consulter le dossier médical pendant une durée limitée, à la demande du médecin. Chaque accès est tracé.")}</p>
+                <p className="mt-3 text-xs text-muted-foreground">
+                    {t(
+                        "L'accès médical temporaire permet à l'assistante de consulter le dossier médical pendant une durée limitée, à la demande du médecin. Chaque accès est tracé.",
+                    )}
+                </p>
             </Panel>
             {canManageUsers && (
                 <Panel title={t('Inviter un membre')}>
-                    <form onSubmit={(e) => { e.preventDefault(); invite.post('/parametres/equipe', { preserveScroll: true, onSuccess: () => invite.reset() }); }} className="grid gap-3 sm:grid-cols-4">
-                        <Field label={t('Nom complet')} error={invite.errors.name} required><Input value={invite.data.name} onChange={(e) => invite.setData('name', e.target.value)} /></Field>
-                        <Field label={t('E-mail')} error={invite.errors.email} required><Input type="email" value={invite.data.email} onChange={(e) => invite.setData('email', e.target.value)} /></Field>
-                        <Field label={t('Téléphone')}><Input value={invite.data.phone} onChange={(e) => invite.setData('phone', e.target.value)} /></Field>
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            invite.post('/parametres/equipe', {
+                                preserveScroll: true,
+                                onSuccess: () => invite.reset(),
+                            });
+                        }}
+                        className="grid gap-3 sm:grid-cols-4"
+                    >
+                        <Field
+                            label={t('Nom complet')}
+                            error={invite.errors.name}
+                            required
+                        >
+                            <Input
+                                value={invite.data.name}
+                                onChange={(e) =>
+                                    invite.setData('name', e.target.value)
+                                }
+                            />
+                        </Field>
+                        <Field
+                            label={t('E-mail')}
+                            error={invite.errors.email}
+                            required
+                        >
+                            <Input
+                                type="email"
+                                value={invite.data.email}
+                                onChange={(e) =>
+                                    invite.setData('email', e.target.value)
+                                }
+                            />
+                        </Field>
+                        <Field label={t('Téléphone')}>
+                            <Input
+                                value={invite.data.phone}
+                                onChange={(e) =>
+                                    invite.setData('phone', e.target.value)
+                                }
+                            />
+                        </Field>
                         <Field label={t('Rôle')}>
-                            <NativeSelect value={invite.data.role} onChange={(e) => invite.setData('role', e.target.value)}>
-                                {(roles as any[]).map((r) => <option key={r.value} value={r.value}>{t(r.label)}</option>)}
+                            <NativeSelect
+                                value={invite.data.role}
+                                onChange={(e) =>
+                                    invite.setData('role', e.target.value)
+                                }
+                            >
+                                {(roles as any[]).map((r) => (
+                                    <option key={r.value} value={r.value}>
+                                        {t(r.label)}
+                                    </option>
+                                ))}
                             </NativeSelect>
                         </Field>
                         {isDoctor && (
                             <>
-                                <Field label={t('Titre')}><Input placeholder="Dr" value={invite.data.title} onChange={(e) => invite.setData('title', e.target.value)} /></Field>
-                                <Field label={t('Spécialité')}><Input value={invite.data.specialty} onChange={(e) => invite.setData('specialty', e.target.value)} /></Field>
-                                <Field label={t('INPE')}><Input value={invite.data.inpe} onChange={(e) => invite.setData('inpe', e.target.value)} /></Field>
-                                <Field label={t("N° d'Ordre")}><Input value={invite.data.ordre_number} onChange={(e) => invite.setData('ordre_number', e.target.value)} /></Field>
+                                <Field label={t('Titre')}>
+                                    <Input
+                                        placeholder="Dr"
+                                        value={invite.data.title}
+                                        onChange={(e) =>
+                                            invite.setData(
+                                                'title',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+                                <Field label={t('Spécialité')}>
+                                    <Input
+                                        value={invite.data.specialty}
+                                        onChange={(e) =>
+                                            invite.setData(
+                                                'specialty',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+                                <Field label={t('INPE')}>
+                                    <Input
+                                        value={invite.data.inpe}
+                                        onChange={(e) =>
+                                            invite.setData(
+                                                'inpe',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+                                <Field label={t("N° d'Ordre")}>
+                                    <Input
+                                        value={invite.data.ordre_number}
+                                        onChange={(e) =>
+                                            invite.setData(
+                                                'ordre_number',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
                             </>
                         )}
                         <div className="flex items-end sm:col-span-4">
-                            <Button type="submit" disabled={invite.processing}><Plus className="size-4" /> {t("Envoyer l'invitation")}</Button>
-                            <span className="ms-3 text-xs text-muted-foreground">{t('La personne reçoit un lien pour choisir son mot de passe.')}</span>
+                            <Button type="submit" disabled={invite.processing}>
+                                <Plus className="size-4" />{' '}
+                                {t("Envoyer l'invitation")}
+                            </Button>
+                            <span className="ms-3 text-xs text-muted-foreground">
+                                {t(
+                                    'La personne reçoit un lien pour choisir son mot de passe.',
+                                )}
+                            </span>
                         </div>
                     </form>
                 </Panel>
@@ -254,15 +673,38 @@ function TeamTab({ members, roles, canManageUsers }: Props) {
     );
 }
 
-const WEEKDAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+const WEEKDAYS = [
+    'Lundi',
+    'Mardi',
+    'Mercredi',
+    'Jeudi',
+    'Vendredi',
+    'Samedi',
+    'Dimanche',
+];
 
 function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
     const t = useT();
     const [doctorId, setDoctorId] = useState<number>(doctors[0]?.id ?? 0);
     const initialSlots = (id: number) =>
-        (schedules as any[]).filter((s) => s.doctor_id === id).map((s) => ({ weekday: s.weekday, starts_at: s.starts_at.slice(0, 5), ends_at: s.ends_at.slice(0, 5) }));
-    const [slots, setSlots] = useState<{ weekday: number; starts_at: string; ends_at: string }[]>(initialSlots(doctorId));
-    const emptyType = { id: null as number | null, name: '', duration_minutes: 20, color: '#0f766e', active: true, online: false };
+        (schedules as any[])
+            .filter((s) => s.doctor_id === id)
+            .map((s) => ({
+                weekday: s.weekday,
+                starts_at: s.starts_at.slice(0, 5),
+                ends_at: s.ends_at.slice(0, 5),
+            }));
+    const [slots, setSlots] = useState<
+        { weekday: number; starts_at: string; ends_at: string }[]
+    >(initialSlots(doctorId));
+    const emptyType = {
+        id: null as number | null,
+        name: '',
+        duration_minutes: 20,
+        color: '#0f766e',
+        active: true,
+        online: false,
+    };
     const [type, setType] = useState(emptyType);
 
     return (
@@ -271,28 +713,139 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                 title={t('Horaires de consultation')}
                 actions={
                     doctors.length > 1 && (
-                        <NativeSelect className="w-48" value={doctorId} onChange={(e) => { const id = Number(e.target.value); setDoctorId(id); setSlots(initialSlots(id)); }}>
-                            {(doctors as any[]).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                        <NativeSelect
+                            className="w-48"
+                            value={doctorId}
+                            onChange={(e) => {
+                                const id = Number(e.target.value);
+                                setDoctorId(id);
+                                setSlots(initialSlots(id));
+                            }}
+                        >
+                            {(doctors as any[]).map((d) => (
+                                <option key={d.id} value={d.id}>
+                                    {d.name}
+                                </option>
+                            ))}
                         </NativeSelect>
                     )
                 }
             >
                 <div className="grid gap-2">
-                    {slots.length === 0 && <Empty>{t('Aucune plage : les horaires du cabinet s\'appliquent.')}</Empty>}
+                    {slots.length === 0 && (
+                        <Empty>
+                            {t(
+                                "Aucune plage : les horaires du cabinet s'appliquent.",
+                            )}
+                        </Empty>
+                    )}
                     {slots.map((s, i) => (
-                        <div key={i} className="grid grid-cols-[1fr_110px_110px_auto] gap-2">
-                            <NativeSelect disabled={!canWrite} value={s.weekday} onChange={(e) => setSlots(slots.map((x, j) => (j === i ? { ...x, weekday: Number(e.target.value) } : x)))}>
-                                {WEEKDAYS.map((d, k) => <option key={d} value={k + 1}>{t(d)}</option>)}
+                        <div
+                            key={i}
+                            className="grid grid-cols-[1fr_110px_110px_auto] gap-2"
+                        >
+                            <NativeSelect
+                                disabled={!canWrite}
+                                value={s.weekday}
+                                onChange={(e) =>
+                                    setSlots(
+                                        slots.map((x, j) =>
+                                            j === i
+                                                ? {
+                                                      ...x,
+                                                      weekday: Number(
+                                                          e.target.value,
+                                                      ),
+                                                  }
+                                                : x,
+                                        ),
+                                    )
+                                }
+                            >
+                                {WEEKDAYS.map((d, k) => (
+                                    <option key={d} value={k + 1}>
+                                        {t(d)}
+                                    </option>
+                                ))}
                             </NativeSelect>
-                            <Input type="time" disabled={!canWrite} value={s.starts_at} onChange={(e) => setSlots(slots.map((x, j) => (j === i ? { ...x, starts_at: e.target.value } : x)))} />
-                            <Input type="time" disabled={!canWrite} value={s.ends_at} onChange={(e) => setSlots(slots.map((x, j) => (j === i ? { ...x, ends_at: e.target.value } : x)))} />
-                            {canWrite && <Button variant="ghost" size="icon" onClick={() => setSlots(slots.filter((_, j) => j !== i))}><Trash2 className="size-4" /></Button>}
+                            <Input
+                                type="time"
+                                disabled={!canWrite}
+                                value={s.starts_at}
+                                onChange={(e) =>
+                                    setSlots(
+                                        slots.map((x, j) =>
+                                            j === i
+                                                ? {
+                                                      ...x,
+                                                      starts_at: e.target.value,
+                                                  }
+                                                : x,
+                                        ),
+                                    )
+                                }
+                            />
+                            <Input
+                                type="time"
+                                disabled={!canWrite}
+                                value={s.ends_at}
+                                onChange={(e) =>
+                                    setSlots(
+                                        slots.map((x, j) =>
+                                            j === i
+                                                ? {
+                                                      ...x,
+                                                      ends_at: e.target.value,
+                                                  }
+                                                : x,
+                                        ),
+                                    )
+                                }
+                            />
+                            {canWrite && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                        setSlots(
+                                            slots.filter((_, j) => j !== i),
+                                        )
+                                    }
+                                >
+                                    <Trash2 className="size-4" />
+                                </Button>
+                            )}
                         </div>
                     ))}
                     {canWrite && (
                         <div className="flex gap-2">
-                            <Button variant="outline" onClick={() => setSlots([...slots, { weekday: 1, starts_at: '09:00', ends_at: '13:00' }])}><Plus className="size-4" /> {t('Ajouter une plage')}</Button>
-                            <Button onClick={() => router.put(`/parametres/horaires/${doctorId}`, { slots } as never, { preserveScroll: true })}>{t('Enregistrer')}</Button>
+                            <Button
+                                variant="outline"
+                                onClick={() =>
+                                    setSlots([
+                                        ...slots,
+                                        {
+                                            weekday: 1,
+                                            starts_at: '09:00',
+                                            ends_at: '13:00',
+                                        },
+                                    ])
+                                }
+                            >
+                                <Plus className="size-4" />{' '}
+                                {t('Ajouter une plage')}
+                            </Button>
+                            <Button
+                                onClick={() =>
+                                    router.put(
+                                        `/parametres/horaires/${doctorId}`,
+                                        { slots } as never,
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                {t('Enregistrer')}
+                            </Button>
                         </div>
                     )}
                 </div>
@@ -300,24 +853,115 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
             <Panel title={t('Types de rendez-vous')}>
                 <ul className="mb-3 divide-y text-sm">
                     {(types as any[]).map((ty) => (
-                        <li key={ty.id} className={`flex items-center gap-2 py-1.5 ${ty.active ? '' : 'opacity-50'}`}>
-                            <span className="size-3 rounded-full" style={{ background: ty.color }} />
+                        <li
+                            key={ty.id}
+                            className={`flex items-center gap-2 py-1.5 ${ty.active ? '' : 'opacity-50'}`}
+                        >
+                            <span
+                                className="size-3 rounded-full"
+                                style={{ background: ty.color }}
+                            />
                             <span className="flex-1">{ty.name}</span>
-                            {ty.online && <span className="rounded bg-sky-100 px-1.5 text-xs text-sky-800">{t('En ligne')}</span>}
-                            <span className="text-muted-foreground">{ty.duration_minutes} min</span>
-                            {canWrite && <button type="button" className="text-primary underline" onClick={() => setType({ id: ty.id, name: ty.name, duration_minutes: ty.duration_minutes, color: ty.color, active: ty.active, online: !!ty.online })}>{t('Modifier')}</button>}
+                            {ty.online && (
+                                <span className="rounded bg-sky-100 px-1.5 text-xs text-sky-800">
+                                    {t('En ligne')}
+                                </span>
+                            )}
+                            <span className="text-muted-foreground">
+                                {ty.duration_minutes} min
+                            </span>
+                            {canWrite && (
+                                <button
+                                    type="button"
+                                    className="text-primary underline"
+                                    onClick={() =>
+                                        setType({
+                                            id: ty.id,
+                                            name: ty.name,
+                                            duration_minutes:
+                                                ty.duration_minutes,
+                                            color: ty.color,
+                                            active: ty.active,
+                                            online: !!ty.online,
+                                        })
+                                    }
+                                >
+                                    {t('Modifier')}
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>
                 {canWrite && (
                     <div className="grid grid-cols-[1fr_90px_60px] gap-2">
-                        <Input placeholder={t('Nom du type')} value={type.name} onChange={(e) => setType({ ...type, name: e.target.value })} />
-                        <Input type="number" min={5} value={type.duration_minutes} onChange={(e) => setType({ ...type, duration_minutes: Number(e.target.value) })} />
-                        <Input type="color" value={type.color} onChange={(e) => setType({ ...type, color: e.target.value })} />
-                        <label className="col-span-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={type.active} onChange={(e) => setType({ ...type, active: e.target.checked })} /> {t('Actif')}</label>
-                        <label className="col-span-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={type.online} onChange={(e) => setType({ ...type, online: e.target.checked })} /> {t('Réservable en ligne par les patients')}</label>
-                        <Button className="col-span-3 justify-self-start" disabled={!type.name} onClick={() => router.post('/parametres/types-rdv', type as never, { preserveScroll: true, onSuccess: () => setType(emptyType) })}>
-                            {type.id ? t('Mettre à jour') : t('Ajouter le type')}
+                        <Input
+                            placeholder={t('Nom du type')}
+                            value={type.name}
+                            onChange={(e) =>
+                                setType({ ...type, name: e.target.value })
+                            }
+                        />
+                        <Input
+                            type="number"
+                            min={5}
+                            value={type.duration_minutes}
+                            onChange={(e) =>
+                                setType({
+                                    ...type,
+                                    duration_minutes: Number(e.target.value),
+                                })
+                            }
+                        />
+                        <Input
+                            type="color"
+                            value={type.color}
+                            onChange={(e) =>
+                                setType({ ...type, color: e.target.value })
+                            }
+                        />
+                        <label className="col-span-3 flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={type.active}
+                                onChange={(e) =>
+                                    setType({
+                                        ...type,
+                                        active: e.target.checked,
+                                    })
+                                }
+                            />{' '}
+                            {t('Actif')}
+                        </label>
+                        <label className="col-span-3 flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={type.online}
+                                onChange={(e) =>
+                                    setType({
+                                        ...type,
+                                        online: e.target.checked,
+                                    })
+                                }
+                            />{' '}
+                            {t('Réservable en ligne par les patients')}
+                        </label>
+                        <Button
+                            className="col-span-3 justify-self-start"
+                            disabled={!type.name}
+                            onClick={() =>
+                                router.post(
+                                    '/parametres/types-rdv',
+                                    type as never,
+                                    {
+                                        preserveScroll: true,
+                                        onSuccess: () => setType(emptyType),
+                                    },
+                                )
+                            }
+                        >
+                            {type.id
+                                ? t('Mettre à jour')
+                                : t('Ajouter le type')}
                         </Button>
                     </div>
                 )}
@@ -328,19 +972,51 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
 
 function ActsTab({ acts, kinds, canWrite }: Props) {
     const t = useT();
-    const empty = { id: null as number | null, code: '', label: '', kind: 'consultation', key_letter: '', coefficient: '', price: '', min: '', max: '', active: true };
+    const empty = {
+        id: null as number | null,
+        code: '',
+        label: '',
+        kind: 'consultation',
+        key_letter: '',
+        coefficient: '',
+        price: '',
+        min: '',
+        max: '',
+        active: true,
+    };
     const [form, setForm] = useState(empty);
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const KIND_LABELS: Record<string, string> = { consultation: 'Consultation', technique: 'Acte technique', vaccination: 'Vaccination', chirurgie: 'Petite chirurgie', produit: 'Produit fourni' };
+    const KIND_LABELS: Record<string, string> = {
+        consultation: 'Consultation',
+        technique: 'Acte technique',
+        vaccination: 'Vaccination',
+        chirurgie: 'Petite chirurgie',
+        produit: 'Produit fourni',
+    };
 
     const save = () =>
         router.post(
             '/parametres/actes',
             {
-                id: form.id, code: form.code, label: form.label, kind: form.kind, key_letter: form.key_letter || null, coefficient: form.coefficient === '' ? null : form.coefficient,
-                price_cents: toCents(form.price), min_price_cents: form.min ? toCents(form.min) : null, max_price_cents: form.max ? toCents(form.max) : null, active: form.active,
+                id: form.id,
+                code: form.code,
+                label: form.label,
+                kind: form.kind,
+                key_letter: form.key_letter || null,
+                coefficient: form.coefficient === '' ? null : form.coefficient,
+                price_cents: toCents(form.price),
+                min_price_cents: form.min ? toCents(form.min) : null,
+                max_price_cents: form.max ? toCents(form.max) : null,
+                active: form.active,
             } as never,
-            { preserveScroll: true, onSuccess: () => { setForm(empty); setErrors({}); }, onError: (e) => setErrors(e as Record<string, string>) },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setForm(empty);
+                    setErrors({});
+                },
+                onError: (e) => setErrors(e as Record<string, string>),
+            },
         );
 
     return (
@@ -349,26 +1025,104 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                 <table className="w-full text-sm">
                     <thead className="text-xs text-muted-foreground">
                         <tr className="border-b">
-                            <th className="py-2 text-start font-medium">{t('Code')}</th>
-                            <th className="py-2 text-start font-medium">{t('Libellé')}</th>
-                            <th className="py-2 text-start font-medium">{t('Type')}</th>
-                            <th className="py-2 text-start font-medium">{t('Cotation')}</th>
-                            <th className="py-2 text-end font-medium">{t('Tarif')}</th>
-                            <th className="py-2 text-end font-medium">{t('Fourchette')}</th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Code')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Libellé')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Type')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Cotation')}
+                            </th>
+                            <th className="py-2 text-end font-medium">
+                                {t('Tarif')}
+                            </th>
+                            <th className="py-2 text-end font-medium">
+                                {t('Fourchette')}
+                            </th>
                             <th />
                         </tr>
                     </thead>
                     <tbody>
                         {(acts as any[]).map((a) => (
-                            <tr key={a.id} className={`border-b last:border-0 ${a.active ? '' : 'opacity-50'}`}>
+                            <tr
+                                key={a.id}
+                                className={`border-b last:border-0 ${a.active ? '' : 'opacity-50'}`}
+                            >
                                 <td className="py-1.5">{a.code}</td>
                                 <td className="py-1.5">{a.label}</td>
-                                <td className="py-1.5">{t(KIND_LABELS[a.kind] ?? a.kind)}</td>
-                                <td className="py-1.5">{[a.key_letter, a.coefficient !== null ? Number(a.coefficient) : null].filter((x) => x !== null && x !== '').join(' ') || '—'}</td>
-                                <td className="py-1.5 text-end tabular-nums">{money(a.price_cents)}</td>
-                                <td className="py-1.5 text-end text-xs text-muted-foreground tabular-nums">{a.min_price_cents !== null || a.max_price_cents !== null ? `${money(a.min_price_cents ?? a.price_cents)} – ${money(a.max_price_cents ?? a.price_cents)}` : '—'}</td>
+                                <td className="py-1.5">
+                                    {t(KIND_LABELS[a.kind] ?? a.kind)}
+                                </td>
+                                <td className="py-1.5">
+                                    {[
+                                        a.key_letter,
+                                        a.coefficient !== null
+                                            ? Number(a.coefficient)
+                                            : null,
+                                    ]
+                                        .filter((x) => x !== null && x !== '')
+                                        .join(' ') || '—'}
+                                </td>
+                                <td className="py-1.5 text-end tabular-nums">
+                                    {money(a.price_cents)}
+                                </td>
+                                <td className="py-1.5 text-end text-xs text-muted-foreground tabular-nums">
+                                    {a.min_price_cents !== null ||
+                                    a.max_price_cents !== null
+                                        ? `${money(a.min_price_cents ?? a.price_cents)} – ${money(a.max_price_cents ?? a.price_cents)}`
+                                        : '—'}
+                                </td>
                                 <td className="py-1.5 text-end">
-                                    {canWrite && <button type="button" className="text-primary underline" onClick={() => setForm({ id: a.id, code: a.code, label: a.label, kind: a.kind, key_letter: a.key_letter ?? '', coefficient: a.coefficient !== null ? String(Number(a.coefficient)) : '', price: String(a.price_cents / 100), min: a.min_price_cents !== null ? String(a.min_price_cents / 100) : '', max: a.max_price_cents !== null ? String(a.max_price_cents / 100) : '', active: a.active })}>{t('Modifier')}</button>}
+                                    {canWrite && (
+                                        <button
+                                            type="button"
+                                            className="text-primary underline"
+                                            onClick={() =>
+                                                setForm({
+                                                    id: a.id,
+                                                    code: a.code,
+                                                    label: a.label,
+                                                    kind: a.kind,
+                                                    key_letter:
+                                                        a.key_letter ?? '',
+                                                    coefficient:
+                                                        a.coefficient !== null
+                                                            ? String(
+                                                                  Number(
+                                                                      a.coefficient,
+                                                                  ),
+                                                              )
+                                                            : '',
+                                                    price: String(
+                                                        a.price_cents / 100,
+                                                    ),
+                                                    min:
+                                                        a.min_price_cents !==
+                                                        null
+                                                            ? String(
+                                                                  a.min_price_cents /
+                                                                      100,
+                                                              )
+                                                            : '',
+                                                    max:
+                                                        a.max_price_cents !==
+                                                        null
+                                                            ? String(
+                                                                  a.max_price_cents /
+                                                                      100,
+                                                              )
+                                                            : '',
+                                                    active: a.active,
+                                                })
+                                            }
+                                        >
+                                            {t('Modifier')}
+                                        </button>
+                                    )}
                                 </td>
                             </tr>
                         ))}
@@ -376,30 +1130,167 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                 </table>
             </Panel>
             {canWrite && (
-                <Panel title={form.id ? t("Modifier l'acte") : t('Nouvel acte')}>
+                <Panel
+                    title={form.id ? t("Modifier l'acte") : t('Nouvel acte')}
+                >
                     <div className="grid gap-3">
                         <div className="grid grid-cols-2 gap-3">
-                            <Field label={t('Code')} error={errors.code} required><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></Field>
-                            <Field label={t('Lettre clé')}><Input value={form.key_letter} onChange={(e) => setForm({ ...form, key_letter: e.target.value })} /></Field>
+                            <Field
+                                label={t('Code')}
+                                error={errors.code}
+                                required
+                            >
+                                <Input
+                                    value={form.code}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            code: e.target.value,
+                                        })
+                                    }
+                                />
+                            </Field>
+                            <Field label={t('Lettre clé')}>
+                                <Input
+                                    value={form.key_letter}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            key_letter: e.target.value,
+                                        })
+                                    }
+                                />
+                            </Field>
                         </div>
-                        <Field label={t('Coefficient (cotation)')} error={errors.coefficient} hint={t('Exemple : lettre clé K et coefficient 20 pour K 20.')}>
-                            <Input type="number" step="0.01" min={0} value={form.coefficient} onChange={(e) => setForm({ ...form, coefficient: e.target.value })} />
+                        <Field
+                            label={t('Coefficient (cotation)')}
+                            error={errors.coefficient}
+                            hint={t(
+                                'Exemple : lettre clé K et coefficient 20 pour K 20.',
+                            )}
+                        >
+                            <Input
+                                type="number"
+                                step="0.01"
+                                min={0}
+                                value={form.coefficient}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        coefficient: e.target.value,
+                                    })
+                                }
+                            />
                         </Field>
-                        <Field label={t('Libellé')} error={errors.label} required><Input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} /></Field>
+                        <Field
+                            label={t('Libellé')}
+                            error={errors.label}
+                            required
+                        >
+                            <Input
+                                value={form.label}
+                                onChange={(e) =>
+                                    setForm({ ...form, label: e.target.value })
+                                }
+                            />
+                        </Field>
                         <Field label={t('Type')}>
-                            <NativeSelect value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
-                                {(kinds as string[]).map((k) => <option key={k} value={k}>{t(KIND_LABELS[k] ?? k)}</option>)}
+                            <NativeSelect
+                                value={form.kind}
+                                onChange={(e) =>
+                                    setForm({ ...form, kind: e.target.value })
+                                }
+                            >
+                                {(kinds as string[]).map((k) => (
+                                    <option key={k} value={k}>
+                                        {t(KIND_LABELS[k] ?? k)}
+                                    </option>
+                                ))}
                             </NativeSelect>
                         </Field>
                         <div className="grid grid-cols-3 gap-3">
-                            <Field label={t('Tarif (MAD)')} error={errors.price_cents} required><Input type="number" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></Field>
-                            <Field label={t('Min.')} error={errors.min_price_cents}><Input type="number" step="0.01" value={form.min} onChange={(e) => setForm({ ...form, min: e.target.value })} /></Field>
-                            <Field label={t('Max.')} error={errors.max_price_cents}><Input type="number" step="0.01" value={form.max} onChange={(e) => setForm({ ...form, max: e.target.value })} /></Field>
+                            <Field
+                                label={t('Tarif (MAD)')}
+                                error={errors.price_cents}
+                                required
+                            >
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    value={form.price}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            price: e.target.value,
+                                        })
+                                    }
+                                />
+                            </Field>
+                            <Field
+                                label={t('Min.')}
+                                error={errors.min_price_cents}
+                            >
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    value={form.min}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            min: e.target.value,
+                                        })
+                                    }
+                                />
+                            </Field>
+                            <Field
+                                label={t('Max.')}
+                                error={errors.max_price_cents}
+                            >
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    value={form.max}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            max: e.target.value,
+                                        })
+                                    }
+                                />
+                            </Field>
                         </div>
-                        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> {t('Actif')}</label>
+                        <label className="flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={form.active}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        active: e.target.checked,
+                                    })
+                                }
+                            />{' '}
+                            {t('Actif')}
+                        </label>
                         <div className="flex gap-2">
-                            <Button onClick={save} disabled={!form.code || !form.label || form.price === ''}>{t('Enregistrer')}</Button>
-                            {form.id && <Button variant="outline" onClick={() => setForm(empty)}>{t('Annuler')}</Button>}
+                            <Button
+                                onClick={save}
+                                disabled={
+                                    !form.code ||
+                                    !form.label ||
+                                    form.price === ''
+                                }
+                            >
+                                {t('Enregistrer')}
+                            </Button>
+                            {form.id && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setForm(empty)}
+                                >
+                                    {t('Annuler')}
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </Panel>
@@ -410,62 +1301,172 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
 
 function ConventionsTab({ organisms, conventions, canWrite }: Props) {
     const t = useT();
-    const byOrganism = Object.fromEntries((conventions as any[]).map((c) => [c.insurance_organism_id, c]));
-    const [edit, setEdit] = useState<{ id: number; rate: string; active: boolean; notes: string } | null>(null);
+    const byOrganism = Object.fromEntries(
+        (conventions as any[]).map((c) => [c.insurance_organism_id, c]),
+    );
+    const [edit, setEdit] = useState<{
+        id: number;
+        rate: string;
+        active: boolean;
+        notes: string;
+    } | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const KIND: Record<string, string> = { amo: 'AMO', mutuelle: 'Mutuelle', assurance: 'Assurance' };
+    const KIND: Record<string, string> = {
+        amo: 'AMO',
+        mutuelle: 'Mutuelle',
+        assurance: 'Assurance',
+    };
 
     const save = () =>
         edit &&
-        router.post('/parametres/conventions', { insurance_organism_id: edit.id, rate: Number(edit.rate), active: edit.active, notes: edit.notes || null } as never, {
-            preserveScroll: true,
-            onSuccess: () => { setEdit(null); setError(null); },
-            onError: (e) => setError(Object.values(e)[0] as string),
-        });
+        router.post(
+            '/parametres/conventions',
+            {
+                insurance_organism_id: edit.id,
+                rate: Number(edit.rate),
+                active: edit.active,
+                notes: edit.notes || null,
+            } as never,
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setEdit(null);
+                    setError(null);
+                },
+                onError: (e) => setError(Object.values(e)[0] as string),
+            },
+        );
 
     return (
         <Panel title={t('Conventions de tiers payant')}>
-            <p className="mb-3 text-sm text-muted-foreground">{t('Le tiers payant est proposé à la caisse seulement pour les organismes avec une convention active. Le taux est la part payée par l’organisme.')}</p>
+            <p className="mb-3 text-sm text-muted-foreground">
+                {t(
+                    'Le tiers payant est proposé à la caisse seulement pour les organismes avec une convention active. Le taux est la part payée par l’organisme.',
+                )}
+            </p>
             <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
                     <tr className="border-b">
-                        <th className="py-2 text-start font-medium">{t('Organisme')}</th>
-                        <th className="py-2 text-start font-medium">{t('Type')}</th>
-                        <th className="py-2 text-end font-medium">{t('Part organisme')}</th>
-                        <th className="py-2 text-start font-medium">{t('Convention')}</th>
+                        <th className="py-2 text-start font-medium">
+                            {t('Organisme')}
+                        </th>
+                        <th className="py-2 text-start font-medium">
+                            {t('Type')}
+                        </th>
+                        <th className="py-2 text-end font-medium">
+                            {t('Part organisme')}
+                        </th>
+                        <th className="py-2 text-start font-medium">
+                            {t('Convention')}
+                        </th>
                         <th />
                     </tr>
                 </thead>
                 <tbody>
                     {(organisms as any[]).map((o) => {
                         const c = byOrganism[o.id];
-                        const editing = edit !== null && edit.id === o.id ? edit : null;
+                        const editing =
+                            edit !== null && edit.id === o.id ? edit : null;
 
                         return (
                             <tr key={o.id} className="border-b last:border-0">
                                 <td className="py-1.5">{o.name}</td>
-                                <td className="py-1.5">{t(KIND[o.kind] ?? o.kind)}</td>
+                                <td className="py-1.5">
+                                    {t(KIND[o.kind] ?? o.kind)}
+                                </td>
                                 <td className="py-1.5 text-end tabular-nums">
-                                    {editing ? <Input className="ms-auto w-20" type="number" min={1} max={100} value={editing.rate} onChange={(e) => setEdit({ ...editing, rate: e.target.value })} /> : c ? `${c.rate} %` : '—'}
+                                    {editing ? (
+                                        <Input
+                                            className="ms-auto w-20"
+                                            type="number"
+                                            min={1}
+                                            max={100}
+                                            value={editing.rate}
+                                            onChange={(e) =>
+                                                setEdit({
+                                                    ...editing,
+                                                    rate: e.target.value,
+                                                })
+                                            }
+                                        />
+                                    ) : c ? (
+                                        `${c.rate} %`
+                                    ) : (
+                                        '—'
+                                    )}
                                 </td>
                                 <td className="py-1.5">
                                     {editing ? (
                                         <div className="flex items-center gap-2">
-                                            <label className="flex items-center gap-1"><input type="checkbox" checked={editing.active} onChange={(e) => setEdit({ ...editing, active: e.target.checked })} /> {t('Active')}</label>
-                                            <Input value={editing.notes} placeholder={t('Note (n° de convention…)')} onChange={(e) => setEdit({ ...editing, notes: e.target.value })} />
+                                            <label className="flex items-center gap-1">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={editing.active}
+                                                    onChange={(e) =>
+                                                        setEdit({
+                                                            ...editing,
+                                                            active: e.target
+                                                                .checked,
+                                                        })
+                                                    }
+                                                />{' '}
+                                                {t('Active')}
+                                            </label>
+                                            <Input
+                                                value={editing.notes}
+                                                placeholder={t(
+                                                    'Note (n° de convention…)',
+                                                )}
+                                                onChange={(e) =>
+                                                    setEdit({
+                                                        ...editing,
+                                                        notes: e.target.value,
+                                                    })
+                                                }
+                                            />
                                         </div>
-                                    ) : c ? (c.active ? t('Active') : t('Suspendue')) + (c.notes ? ` · ${c.notes}` : '') : t('Aucune')}
+                                    ) : c ? (
+                                        (c.active
+                                            ? t('Active')
+                                            : t('Suspendue')) +
+                                        (c.notes ? ` · ${c.notes}` : '')
+                                    ) : (
+                                        t('Aucune')
+                                    )}
                                 </td>
                                 <td className="py-1.5 text-end whitespace-nowrap">
                                     {canWrite && !editing && (
-                                        <button type="button" className="text-primary underline" onClick={() => setEdit({ id: o.id, rate: String(c?.rate ?? o.default_rate ?? 70), active: c?.active ?? true, notes: c?.notes ?? '' })}>
+                                        <button
+                                            type="button"
+                                            className="text-primary underline"
+                                            onClick={() =>
+                                                setEdit({
+                                                    id: o.id,
+                                                    rate: String(
+                                                        c?.rate ??
+                                                            o.default_rate ??
+                                                            70,
+                                                    ),
+                                                    active: c?.active ?? true,
+                                                    notes: c?.notes ?? '',
+                                                })
+                                            }
+                                        >
                                             {c ? t('Modifier') : t('Ajouter')}
                                         </button>
                                     )}
                                     {editing && (
                                         <span className="flex justify-end gap-2">
-                                            <Button size="sm" onClick={save}>{t('Enregistrer')}</Button>
-                                            <Button size="sm" variant="outline" onClick={() => setEdit(null)}>{t('Annuler')}</Button>
+                                            <Button size="sm" onClick={save}>
+                                                {t('Enregistrer')}
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => setEdit(null)}
+                                            >
+                                                {t('Annuler')}
+                                            </Button>
                                         </span>
                                     )}
                                 </td>
@@ -481,7 +1482,18 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
 
 function LabTestsTab({ labTests, canEditLab }: Props) {
     const t = useT();
-    const empty = { id: null as number | null, code: '', name: '', name_ar: '', unit: '', decimals: '1', low: '', high: '', key: false, active: true };
+    const empty = {
+        id: null as number | null,
+        code: '',
+        name: '',
+        name_ar: '',
+        unit: '',
+        decimals: '1',
+        low: '',
+        high: '',
+        key: false,
+        active: true,
+    };
     const [form, setForm] = useState<typeof empty | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -489,46 +1501,118 @@ function LabTestsTab({ labTests, canEditLab }: Props) {
         form &&
         router.post(
             '/parametres/analyses',
-            { ...form, decimals: Number(form.decimals), low: form.low === '' ? null : Number(form.low), high: form.high === '' ? null : Number(form.high), name_ar: form.name_ar || null } as never,
-            { preserveScroll: true, onSuccess: () => { setForm(null); setErrors({}); }, onError: (e) => setErrors(e as Record<string, string>) },
+            {
+                ...form,
+                decimals: Number(form.decimals),
+                low: form.low === '' ? null : Number(form.low),
+                high: form.high === '' ? null : Number(form.high),
+                name_ar: form.name_ar || null,
+            } as never,
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setForm(null);
+                    setErrors({});
+                },
+                onError: (e) => setErrors(e as Record<string, string>),
+            },
         );
     const range = (r: any[] | null) => {
         if (!r?.length) return '—';
-        return r.map((x) => `${x.sex ? x.sex + ' ' : ''}${x.min_age != null ? `≥${x.min_age} ${t('ans')} ` : ''}${x.low ?? '…'} – ${x.high ?? '…'}`).join(' · ');
+        return r
+            .map(
+                (x) =>
+                    `${x.sex ? x.sex + ' ' : ''}${x.min_age != null ? `≥${x.min_age} ${t('ans')} ` : ''}${x.low ?? '…'} – ${x.high ?? '…'}`,
+            )
+            .join(' · ');
     };
 
     return (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
             <Panel title={t('Référentiel des analyses')}>
                 <p className="mb-3 text-sm text-muted-foreground">
-                    {t('Les valeurs normales du référentiel commun sont indicatives (adulte) et doivent être vérifiées avec le laboratoire du patient. Les analyses marquées « clé » s’affichent dans la fiche patient et pendant la consultation.')}
+                    {t(
+                        'Les valeurs normales du référentiel commun sont indicatives (adulte) et doivent être vérifiées avec le laboratoire du patient. Les analyses marquées « clé » s’affichent dans la fiche patient et pendant la consultation.',
+                    )}
                 </p>
                 <table className="w-full text-sm">
                     <thead className="text-xs text-muted-foreground">
                         <tr className="border-b">
-                            <th className="py-2 text-start font-medium">{t('Code')}</th>
-                            <th className="py-2 text-start font-medium">{t('Analyse')}</th>
-                            <th className="py-2 text-start font-medium">{t('Unité')}</th>
-                            <th className="py-2 text-start font-medium">{t('Valeurs normales')}</th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Code')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Analyse')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Unité')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Valeurs normales')}
+                            </th>
                             <th />
                         </tr>
                     </thead>
                     <tbody>
                         {(labTests as any[]).map((l) => (
-                            <tr key={l.id} className={`border-b last:border-0 ${l.active ? '' : 'opacity-50'}`}>
-                                <td className="py-1.5 font-mono text-xs">{l.code}</td>
-                                <td className="py-1.5">
-                                    {l.name} {l.key && <span className="ms-1 rounded bg-primary/10 px-1 text-xs text-primary">{t('clé')}</span>}
-                                    {!l.own && <span className="ms-1 text-xs text-muted-foreground">({t('commun')})</span>}
+                            <tr
+                                key={l.id}
+                                className={`border-b last:border-0 ${l.active ? '' : 'opacity-50'}`}
+                            >
+                                <td className="py-1.5 font-mono text-xs">
+                                    {l.code}
                                 </td>
-                                <td className="py-1.5">{[l.unit, ...((l.alt_units ?? []) as any[]).map((a) => a.unit)].join(', ')}</td>
-                                <td className="py-1.5 text-xs">{range(l.ranges)}</td>
+                                <td className="py-1.5">
+                                    {l.name}{' '}
+                                    {l.key && (
+                                        <span className="ms-1 rounded bg-primary/10 px-1 text-xs text-primary">
+                                            {t('clé')}
+                                        </span>
+                                    )}
+                                    {!l.own && (
+                                        <span className="ms-1 text-xs text-muted-foreground">
+                                            ({t('commun')})
+                                        </span>
+                                    )}
+                                </td>
+                                <td className="py-1.5">
+                                    {[
+                                        l.unit,
+                                        ...((l.alt_units ?? []) as any[]).map(
+                                            (a) => a.unit,
+                                        ),
+                                    ].join(', ')}
+                                </td>
+                                <td className="py-1.5 text-xs">
+                                    {range(l.ranges)}
+                                </td>
                                 <td className="py-1.5 text-end">
                                     {canEditLab && l.own && (
                                         <button
                                             type="button"
                                             className="text-primary underline"
-                                            onClick={() => setForm({ id: l.id, code: l.code, name: l.name, name_ar: l.name_ar ?? '', unit: l.unit, decimals: String(l.decimals), low: String(l.ranges?.[0]?.low ?? ''), high: String(l.ranges?.[0]?.high ?? ''), key: l.key, active: l.active })}
+                                            onClick={() =>
+                                                setForm({
+                                                    id: l.id,
+                                                    code: l.code,
+                                                    name: l.name,
+                                                    name_ar: l.name_ar ?? '',
+                                                    unit: l.unit,
+                                                    decimals: String(
+                                                        l.decimals,
+                                                    ),
+                                                    low: String(
+                                                        l.ranges?.[0]?.low ??
+                                                            '',
+                                                    ),
+                                                    high: String(
+                                                        l.ranges?.[0]?.high ??
+                                                            '',
+                                                    ),
+                                                    key: l.key,
+                                                    active: l.active,
+                                                })
+                                            }
                                         >
                                             {t('Modifier')}
                                         </button>
@@ -540,41 +1624,163 @@ function LabTestsTab({ labTests, canEditLab }: Props) {
                 </table>
             </Panel>
             {canEditLab && (
-                <Panel title={form?.id ? t('Modifier une analyse') : t('Ajouter une analyse')}>
+                <Panel
+                    title={
+                        form?.id
+                            ? t('Modifier une analyse')
+                            : t('Ajouter une analyse')
+                    }
+                >
                     {!form ? (
-                        <Button variant="outline" onClick={() => setForm(empty)}>
-                            <Plus className="size-4" /> {t('Nouvelle analyse du cabinet')}
+                        <Button
+                            variant="outline"
+                            onClick={() => setForm(empty)}
+                        >
+                            <Plus className="size-4" />{' '}
+                            {t('Nouvelle analyse du cabinet')}
                         </Button>
                     ) : (
                         <div className="flex flex-col gap-3">
                             <Field label={t('Code')} error={errors.code}>
-                                <Input value={form.code} disabled={!!form.id} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="VITD" />
+                                <Input
+                                    value={form.code}
+                                    disabled={!!form.id}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            code: e.target.value.toUpperCase(),
+                                        })
+                                    }
+                                    placeholder="VITD"
+                                />
                             </Field>
                             <Field label={t('Nom')} error={errors.name}>
-                                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                                <Input
+                                    value={form.name}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            name: e.target.value,
+                                        })
+                                    }
+                                />
                             </Field>
-                            <Field label={t('Nom en arabe')} error={errors.name_ar}>
-                                <Input dir="rtl" value={form.name_ar} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} />
+                            <Field
+                                label={t('Nom en arabe')}
+                                error={errors.name_ar}
+                            >
+                                <Input
+                                    dir="rtl"
+                                    value={form.name_ar}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            name_ar: e.target.value,
+                                        })
+                                    }
+                                />
                             </Field>
                             <div className="grid grid-cols-2 gap-2">
                                 <Field label={t('Unité')} error={errors.unit}>
-                                    <Input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} />
+                                    <Input
+                                        value={form.unit}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                unit: e.target.value,
+                                            })
+                                        }
+                                    />
                                 </Field>
-                                <Field label={t('Décimales')} error={errors.decimals}>
-                                    <Input type="number" min={0} max={4} value={form.decimals} onChange={(e) => setForm({ ...form, decimals: e.target.value })} />
+                                <Field
+                                    label={t('Décimales')}
+                                    error={errors.decimals}
+                                >
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        max={4}
+                                        value={form.decimals}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                decimals: e.target.value,
+                                            })
+                                        }
+                                    />
                                 </Field>
-                                <Field label={t('Valeur normale basse')} error={errors.low}>
-                                    <Input type="number" step="any" value={form.low} onChange={(e) => setForm({ ...form, low: e.target.value })} />
+                                <Field
+                                    label={t('Valeur normale basse')}
+                                    error={errors.low}
+                                >
+                                    <Input
+                                        type="number"
+                                        step="any"
+                                        value={form.low}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                low: e.target.value,
+                                            })
+                                        }
+                                    />
                                 </Field>
-                                <Field label={t('Valeur normale haute')} error={errors.high}>
-                                    <Input type="number" step="any" value={form.high} onChange={(e) => setForm({ ...form, high: e.target.value })} />
+                                <Field
+                                    label={t('Valeur normale haute')}
+                                    error={errors.high}
+                                >
+                                    <Input
+                                        type="number"
+                                        step="any"
+                                        value={form.high}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                high: e.target.value,
+                                            })
+                                        }
+                                    />
                                 </Field>
                             </div>
-                            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.key} onChange={(e) => setForm({ ...form, key: e.target.checked })} /> {t('Résultat clé (affiché dans la fiche)')}</label>
-                            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> {t('Active')}</label>
+                            <label className="flex items-center gap-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    checked={form.key}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            key: e.target.checked,
+                                        })
+                                    }
+                                />{' '}
+                                {t('Résultat clé (affiché dans la fiche)')}
+                            </label>
+                            <label className="flex items-center gap-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    checked={form.active}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            active: e.target.checked,
+                                        })
+                                    }
+                                />{' '}
+                                {t('Active')}
+                            </label>
                             <div className="flex gap-2">
-                                <Button onClick={save}>{t('Enregistrer')}</Button>
-                                <Button variant="outline" onClick={() => { setForm(null); setErrors({}); }}>{t('Annuler')}</Button>
+                                <Button onClick={save}>
+                                    {t('Enregistrer')}
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => {
+                                        setForm(null);
+                                        setErrors({});
+                                    }}
+                                >
+                                    {t('Annuler')}
+                                </Button>
                             </div>
                         </div>
                     )}
@@ -586,51 +1792,187 @@ function LabTestsTab({ labTests, canEditLab }: Props) {
 
 function TemplatesTab({ templates, variables, types, canWrite }: Props) {
     const t = useT();
-    const empty = { id: null as number | null, type: 'certificat', code: '', name: '', language: 'fr', body: '', requires_rest_days: false, active: true };
+    const empty = {
+        id: null as number | null,
+        type: 'certificat',
+        code: '',
+        name: '',
+        language: 'fr',
+        body: '',
+        requires_rest_days: false,
+        active: true,
+    };
     const [form, setForm] = useState(empty);
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const TYPE_LABELS: Record<string, string> = { certificat: 'Certificat', lettre: "Lettre d'orientation", compte_rendu: 'Compte rendu' };
+    const TYPE_LABELS: Record<string, string> = {
+        certificat: 'Certificat',
+        lettre: "Lettre d'orientation",
+        compte_rendu: 'Compte rendu',
+    };
 
     return (
         <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
             <Panel title={t('Modèles')}>
                 <ul className="divide-y text-sm">
                     {(templates as any[]).map((tpl) => (
-                        <li key={tpl.id} className={`py-1.5 ${tpl.active ? '' : 'opacity-50'}`}>
-                            <button type="button" className="w-full text-start hover:underline" onClick={() => setForm({ id: tpl.id, type: tpl.type, code: tpl.code, name: tpl.name, language: tpl.language, body: tpl.body, requires_rest_days: tpl.requires_rest_days, active: tpl.active })}>
-                                {tpl.name} <span className="text-xs text-muted-foreground">{t(TYPE_LABELS[tpl.type] ?? tpl.type)} · {tpl.language.toUpperCase()}</span>
+                        <li
+                            key={tpl.id}
+                            className={`py-1.5 ${tpl.active ? '' : 'opacity-50'}`}
+                        >
+                            <button
+                                type="button"
+                                className="w-full text-start hover:underline"
+                                onClick={() =>
+                                    setForm({
+                                        id: tpl.id,
+                                        type: tpl.type,
+                                        code: tpl.code,
+                                        name: tpl.name,
+                                        language: tpl.language,
+                                        body: tpl.body,
+                                        requires_rest_days:
+                                            tpl.requires_rest_days,
+                                        active: tpl.active,
+                                    })
+                                }
+                            >
+                                {tpl.name}{' '}
+                                <span className="text-xs text-muted-foreground">
+                                    {t(TYPE_LABELS[tpl.type] ?? tpl.type)} ·{' '}
+                                    {tpl.language.toUpperCase()}
+                                </span>
                             </button>
                         </li>
                     ))}
                 </ul>
-                {canWrite && <Button variant="outline" className="mt-3" onClick={() => setForm(empty)}><Plus className="size-4" /> {t('Nouveau modèle')}</Button>}
+                {canWrite && (
+                    <Button
+                        variant="outline"
+                        className="mt-3"
+                        onClick={() => setForm(empty)}
+                    >
+                        <Plus className="size-4" /> {t('Nouveau modèle')}
+                    </Button>
+                )}
             </Panel>
-            <Panel title={form.id ? t('Modifier le modèle') : t('Nouveau modèle')}>
+            <Panel
+                title={form.id ? t('Modifier le modèle') : t('Nouveau modèle')}
+            >
                 <div className="grid gap-3">
                     <div className="grid gap-3 sm:grid-cols-4">
-                        <Field label={t('Nom')} error={errors.name} required><Input disabled={!canWrite} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-                        <Field label={t('Code')} error={errors.code} required><Input disabled={!canWrite} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></Field>
+                        <Field label={t('Nom')} error={errors.name} required>
+                            <Input
+                                disabled={!canWrite}
+                                value={form.name}
+                                onChange={(e) =>
+                                    setForm({ ...form, name: e.target.value })
+                                }
+                            />
+                        </Field>
+                        <Field label={t('Code')} error={errors.code} required>
+                            <Input
+                                disabled={!canWrite}
+                                value={form.code}
+                                onChange={(e) =>
+                                    setForm({ ...form, code: e.target.value })
+                                }
+                            />
+                        </Field>
                         <Field label={t('Type')}>
-                            <NativeSelect disabled={!canWrite} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-                                {(types as string[]).map((ty) => <option key={ty} value={ty}>{t(TYPE_LABELS[ty] ?? ty)}</option>)}
+                            <NativeSelect
+                                disabled={!canWrite}
+                                value={form.type}
+                                onChange={(e) =>
+                                    setForm({ ...form, type: e.target.value })
+                                }
+                            >
+                                {(types as string[]).map((ty) => (
+                                    <option key={ty} value={ty}>
+                                        {t(TYPE_LABELS[ty] ?? ty)}
+                                    </option>
+                                ))}
                             </NativeSelect>
                         </Field>
                         <Field label={t('Langue')}>
-                            <NativeSelect disabled={!canWrite} value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })}>
+                            <NativeSelect
+                                disabled={!canWrite}
+                                value={form.language}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        language: e.target.value,
+                                    })
+                                }
+                            >
                                 <option value="fr">Français</option>
                                 <option value="ar">العربية</option>
                             </NativeSelect>
                         </Field>
                     </div>
-                    <Field label={t('Texte')} error={errors.body} required hint={`${t('Variables')} : ${(variables as string[]).map((v) => `{{${v}}}`).join(' ')}`}>
-                        <Textarea disabled={!canWrite} rows={12} dir={form.language === 'ar' ? 'rtl' : 'ltr'} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+                    <Field
+                        label={t('Texte')}
+                        error={errors.body}
+                        required
+                        hint={`${t('Variables')} : ${(variables as string[]).map((v) => `{{${v}}}`).join(' ')}`}
+                    >
+                        <Textarea
+                            disabled={!canWrite}
+                            rows={12}
+                            dir={form.language === 'ar' ? 'rtl' : 'ltr'}
+                            value={form.body}
+                            onChange={(e) =>
+                                setForm({ ...form, body: e.target.value })
+                            }
+                        />
                     </Field>
                     <div className="flex flex-wrap gap-4 text-sm">
-                        <label className="flex items-center gap-2"><input type="checkbox" disabled={!canWrite} checked={form.requires_rest_days} onChange={(e) => setForm({ ...form, requires_rest_days: e.target.checked })} /> {t('Demande une durée de repos')}</label>
-                        <label className="flex items-center gap-2"><input type="checkbox" disabled={!canWrite} checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> {t('Actif')}</label>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                disabled={!canWrite}
+                                checked={form.requires_rest_days}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        requires_rest_days: e.target.checked,
+                                    })
+                                }
+                            />{' '}
+                            {t('Demande une durée de repos')}
+                        </label>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                disabled={!canWrite}
+                                checked={form.active}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        active: e.target.checked,
+                                    })
+                                }
+                            />{' '}
+                            {t('Actif')}
+                        </label>
                     </div>
                     {canWrite && (
-                        <Button className="justify-self-start" onClick={() => router.post('/parametres/modeles', form as never, { preserveScroll: true, onSuccess: () => setErrors({}), onError: (e) => setErrors(e as Record<string, string>) })}>
+                        <Button
+                            className="justify-self-start"
+                            onClick={() =>
+                                router.post(
+                                    '/parametres/modeles',
+                                    form as never,
+                                    {
+                                        preserveScroll: true,
+                                        onSuccess: () => setErrors({}),
+                                        onError: (e) =>
+                                            setErrors(
+                                                e as Record<string, string>,
+                                            ),
+                                    },
+                                )
+                            }
+                        >
                             {t('Enregistrer')}
                         </Button>
                     )}
@@ -643,7 +1985,16 @@ function TemplatesTab({ templates, variables, types, canWrite }: Props) {
 function AuditTab({ logs, chainValid }: Props) {
     const t = useT();
     const tz = useTimezone();
-    const page = logs as Paginated<{ id: number; action: string; user: string | null; subject_type: string; subject_id: number | null; meta: Record<string, unknown> | null; ip: string | null; created_at: string }> | null;
+    const page = logs as Paginated<{
+        id: number;
+        action: string;
+        user: string | null;
+        subject_type: string;
+        subject_id: number | null;
+        meta: Record<string, unknown> | null;
+        ip: string | null;
+        created_at: string;
+    }> | null;
     if (!page) {
         return null;
     }
@@ -653,9 +2004,15 @@ function AuditTab({ logs, chainValid }: Props) {
             title={t("Journal d'audit")}
             actions={
                 chainValid ? (
-                    <span className="flex items-center gap-1 text-sm text-emerald-700"><CheckCircle2 className="size-4" /> {t('Chaîne intègre')}</span>
+                    <span className="flex items-center gap-1 text-sm text-emerald-700">
+                        <CheckCircle2 className="size-4" />{' '}
+                        {t('Chaîne intègre')}
+                    </span>
                 ) : (
-                    <span className="flex items-center gap-1 text-sm text-red-700"><ShieldAlert className="size-4" /> {t('Chaîne altérée : contactez le support')}</span>
+                    <span className="flex items-center gap-1 text-sm text-red-700">
+                        <ShieldAlert className="size-4" />{' '}
+                        {t('Chaîne altérée : contactez le support')}
+                    </span>
                 )
             }
         >
@@ -663,22 +2020,45 @@ function AuditTab({ logs, chainValid }: Props) {
                 <table className="w-full text-sm">
                     <thead className="text-xs text-muted-foreground">
                         <tr className="border-b">
-                            <th className="py-2 text-start font-medium">{t('Date')}</th>
-                            <th className="py-2 text-start font-medium">{t('Utilisateur')}</th>
-                            <th className="py-2 text-start font-medium">{t('Action')}</th>
-                            <th className="py-2 text-start font-medium">{t('Objet')}</th>
-                            <th className="py-2 text-start font-medium">{t('Détails')}</th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Date')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Utilisateur')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Action')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Objet')}
+                            </th>
+                            <th className="py-2 text-start font-medium">
+                                {t('Détails')}
+                            </th>
                             <th className="py-2 text-start font-medium">IP</th>
                         </tr>
                     </thead>
                     <tbody>
                         {page.data.map((l) => (
-                            <tr key={l.id} className="border-b last:border-0 align-top">
-                                <td className="py-1.5 whitespace-nowrap tabular-nums">{formatDateTime(l.created_at, tz)}</td>
+                            <tr
+                                key={l.id}
+                                className="border-b align-top last:border-0"
+                            >
+                                <td className="py-1.5 whitespace-nowrap tabular-nums">
+                                    {formatDateTime(l.created_at, tz)}
+                                </td>
                                 <td className="py-1.5">{l.user ?? '—'}</td>
-                                <td className="py-1.5 font-mono text-xs">{l.action}</td>
-                                <td className="py-1.5">{l.subject_type ? `${l.subject_type} #${l.subject_id}` : '—'}</td>
-                                <td className="py-1.5 font-mono text-xs text-muted-foreground">{l.meta ? JSON.stringify(l.meta) : ''}</td>
+                                <td className="py-1.5 font-mono text-xs">
+                                    {l.action}
+                                </td>
+                                <td className="py-1.5">
+                                    {l.subject_type
+                                        ? `${l.subject_type} #${l.subject_id}`
+                                        : '—'}
+                                </td>
+                                <td className="py-1.5 font-mono text-xs text-muted-foreground">
+                                    {l.meta ? JSON.stringify(l.meta) : ''}
+                                </td>
                                 <td className="py-1.5 text-xs">{l.ip}</td>
                             </tr>
                         ))}
@@ -689,8 +2069,16 @@ function AuditTab({ logs, chainValid }: Props) {
                 <nav className="mt-3 flex flex-wrap gap-1">
                     {page.links.map((l, i) =>
                         l.url ? (
-                            <Link key={i} href={l.url} className={`rounded px-2 py-1 text-sm ${l.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
-                                <span dangerouslySetInnerHTML={{ __html: l.label }} />
+                            <Link
+                                key={i}
+                                href={l.url}
+                                className={`rounded px-2 py-1 text-sm ${l.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
+                            >
+                                <span
+                                    dangerouslySetInnerHTML={{
+                                        __html: l.label,
+                                    }}
+                                />
                             </Link>
                         ) : null,
                     )}
@@ -706,23 +2094,32 @@ function ExportTab() {
     return (
         <Panel title={t('Export des données')}>
             <p className="mb-3 text-sm text-muted-foreground">
-                {t("Téléchargez à tout moment les données administratives du cabinet (patients, rendez-vous, notes d'honoraires, paiements) au format CSV, lisible dans Excel. L'export est tracé dans le journal.")}
+                {t(
+                    "Téléchargez à tout moment les données administratives du cabinet (patients, rendez-vous, notes d'honoraires, paiements) au format CSV, lisible dans Excel. L'export est tracé dans le journal.",
+                )}
             </p>
             <Button asChild>
-                <a href="/parametres/export/telecharger"><Download className="size-4" /> {t("Télécharger l'export (ZIP)")}</a>
+                <a href="/parametres/export/telecharger">
+                    <Download className="size-4" />{' '}
+                    {t("Télécharger l'export (ZIP)")}
+                </a>
             </Button>
         </Panel>
     );
 }
 
-CabinetSettings.layout = { breadcrumbs: [{ title: 'Paramètres', href: '/parametres' }] };
+CabinetSettings.layout = {
+    breadcrumbs: [{ title: 'Paramètres', href: '/parametres' }],
+};
 
-const GSM = /^[A-Za-z0-9 \r\n@£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./:;<=>?¡ÄÖÑÜ§¿äöñüà^{}\\[~\]|€]*$/;
+const GSM =
+    /^[A-Za-z0-9 \r\n@£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./:;<=>?¡ÄÖÑÜ§¿äöñüà^{}\\[~\]|€]*$/;
 
 /** Same count as ReminderService::smsSegments. */
 function smsSegments(text: string): number {
     const [single, multi] = GSM.test(text) ? [160, 153] : [70, 67];
-    const length = [...text].length;
+    // SMS segments count UTF-16 units (an emoji takes two).
+    const length = text.length;
 
     return length <= single ? 1 : Math.ceil(length / multi);
 }
@@ -733,10 +2130,24 @@ const REMINDER_KINDS: [string, string][] = [
     ['follow_up', 'Rappel de suivi'],
 ];
 
-function RemindersTab({ reminderSettings, smsCredits, creditMovements, sendingWindow, sampleLink, canWrite, cabinetName }: Props) {
+function RemindersTab({
+    reminderSettings,
+    smsCredits,
+    creditMovements,
+    sendingWindow,
+    sampleLink,
+    canWrite,
+    cabinetName,
+}: Props) {
     const t = useT();
     const tz = useTimezone();
-    const form = useForm(reminderSettings as { reminders_enabled: boolean; reminder_two_hours: boolean; reminder_templates: Record<string, Record<string, string>> });
+    const form = useForm(
+        reminderSettings as {
+            reminders_enabled: boolean;
+            reminder_two_hours: boolean;
+            reminder_templates: Record<string, Record<string, string>>;
+        },
+    );
     const { data, setData } = form;
     const errors = form.errors as Record<string, string | undefined>;
     const sample = (text: string, lang: string) =>
@@ -748,7 +2159,10 @@ function RemindersTab({ reminderSettings, smsCredits, creditMovements, sendingWi
             .replaceAll('{telephone}', '05 22 00 00 00')
             .replaceAll('{lien}', sampleLink);
     const setTemplate = (kind: string, lang: string, value: string) =>
-        setData('reminder_templates', { ...data.reminder_templates, [kind]: { ...data.reminder_templates[kind], [lang]: value } });
+        setData('reminder_templates', {
+            ...data.reminder_templates,
+            [kind]: { ...data.reminder_templates[kind], [lang]: value },
+        });
 
     return (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -757,34 +2171,97 @@ function RemindersTab({ reminderSettings, smsCredits, creditMovements, sendingWi
                     className="grid gap-4"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        form.post('/parametres/rappels', { preserveScroll: true });
+                        form.post('/parametres/rappels', {
+                            preserveScroll: true,
+                        });
                     }}
                 >
                     <p className="text-sm text-muted-foreground">
-                        {t('Les rappels partent seulement aux patients qui ont donné leur accord, entre :from et :to. Ils ne disent jamais le motif du rendez-vous.', { from: sendingWindow[0], to: sendingWindow[1] })}
+                        {t(
+                            'Les rappels partent seulement aux patients qui ont donné leur accord, entre :from et :to. Ils ne disent jamais le motif du rendez-vous.',
+                            { from: sendingWindow[0], to: sendingWindow[1] },
+                        )}
                     </p>
                     <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" disabled={!canWrite} checked={data.reminders_enabled} onChange={(e) => setData('reminders_enabled', e.target.checked)} />
+                        <input
+                            type="checkbox"
+                            disabled={!canWrite}
+                            checked={data.reminders_enabled}
+                            onChange={(e) =>
+                                setData('reminders_enabled', e.target.checked)
+                            }
+                        />
                         {t('Envoyer les rappels automatiquement (la veille)')}
                     </label>
                     <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" disabled={!canWrite} checked={data.reminder_two_hours} onChange={(e) => setData('reminder_two_hours', e.target.checked)} />
+                        <input
+                            type="checkbox"
+                            disabled={!canWrite}
+                            checked={data.reminder_two_hours}
+                            onChange={(e) =>
+                                setData('reminder_two_hours', e.target.checked)
+                            }
+                        />
                         {t('Envoyer aussi un rappel 2 heures avant')}
                     </label>
-                    <p className="text-xs text-muted-foreground">{t('Variables : {patient}, {date}, {heure}, {cabinet}, {telephone}, {lien}')}</p>
+                    <p className="text-xs text-muted-foreground">
+                        {t(
+                            'Variables : {patient}, {date}, {heure}, {cabinet}, {telephone}, {lien}',
+                        )}
+                    </p>
                     {REMINDER_KINDS.map(([kind, label]) => (
-                        <div key={kind} className="grid gap-2 rounded-md border p-3">
-                            <div className="text-sm font-medium">{t(label)}</div>
+                        <div
+                            key={kind}
+                            className="grid gap-2 rounded-md border p-3"
+                        >
+                            <div className="text-sm font-medium">
+                                {t(label)}
+                            </div>
                             {['fr', 'ar'].map((lang) => {
-                                const value = data.reminder_templates?.[kind]?.[lang] ?? '';
+                                const value =
+                                    data.reminder_templates?.[kind]?.[lang] ??
+                                    '';
                                 const preview = sample(value, lang);
 
                                 return (
-                                    <Field key={lang} label={lang === 'fr' ? t('Français') : t('Arabe')} error={errors[`reminder_templates.${kind}.${lang}`]}>
-                                        <Textarea rows={2} dir={lang === 'ar' ? 'rtl' : 'ltr'} disabled={!canWrite} value={value} onChange={(e) => setTemplate(kind, lang, e.target.value)} />
-                                        <div className="text-xs text-muted-foreground" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                                    <Field
+                                        key={lang}
+                                        label={
+                                            lang === 'fr'
+                                                ? t('Français')
+                                                : t('Arabe')
+                                        }
+                                        error={
+                                            errors[
+                                                `reminder_templates.${kind}.${lang}`
+                                            ]
+                                        }
+                                    >
+                                        <Textarea
+                                            rows={2}
+                                            dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                                            disabled={!canWrite}
+                                            value={value}
+                                            onChange={(e) =>
+                                                setTemplate(
+                                                    kind,
+                                                    lang,
+                                                    e.target.value,
+                                                )
+                                            }
+                                        />
+                                        <div
+                                            className="text-xs text-muted-foreground"
+                                            dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                                        >
                                             {preview}
-                                            <span className="ms-2 whitespace-nowrap">({t(':n SMS', { n: smsSegments(preview) })})</span>
+                                            <span className="ms-2 whitespace-nowrap">
+                                                (
+                                                {t(':n SMS', {
+                                                    n: smsSegments(preview),
+                                                })}
+                                                )
+                                            </span>
                                         </div>
                                     </Field>
                                 );
@@ -793,22 +2270,42 @@ function RemindersTab({ reminderSettings, smsCredits, creditMovements, sendingWi
                     ))}
                     {canWrite && (
                         <div>
-                            <Button type="submit" disabled={form.processing}>{t('Enregistrer')}</Button>
+                            <Button type="submit" disabled={form.processing}>
+                                {t('Enregistrer')}
+                            </Button>
                         </div>
                     )}
                 </form>
             </Panel>
             <Panel title={t('Crédits SMS')}>
-                <div className="text-3xl font-semibold tabular-nums">{smsCredits}</div>
-                <p className="mb-3 text-xs text-muted-foreground">{t('Un SMS en arabe compte double au-delà de 70 caractères. WhatsApp et e-mail ne consomment pas de crédits.')}</p>
+                <div className="text-3xl font-semibold tabular-nums">
+                    {smsCredits}
+                </div>
+                <p className="mb-3 text-xs text-muted-foreground">
+                    {t(
+                        'Un SMS en arabe compte double au-delà de 70 caractères. WhatsApp et e-mail ne consomment pas de crédits.',
+                    )}
+                </p>
                 {(creditMovements as any[]).length === 0 ? (
                     <Empty>{t('Aucun mouvement.')}</Empty>
                 ) : (
                     <ul className="divide-y text-sm">
                         {(creditMovements as any[]).map((m) => (
-                            <li key={m.id} className="flex justify-between gap-2 py-1">
-                                <span className="truncate">{m.reason} <span className="text-xs text-muted-foreground">{formatDateTime(m.created_at, tz)}</span></span>
-                                <span className={`tabular-nums ${m.amount < 0 ? 'text-muted-foreground' : 'text-emerald-700'}`}>{m.amount > 0 ? `+${m.amount}` : m.amount}</span>
+                            <li
+                                key={m.id}
+                                className="flex justify-between gap-2 py-1"
+                            >
+                                <span className="truncate">
+                                    {m.reason}{' '}
+                                    <span className="text-xs text-muted-foreground">
+                                        {formatDateTime(m.created_at, tz)}
+                                    </span>
+                                </span>
+                                <span
+                                    className={`tabular-nums ${m.amount < 0 ? 'text-muted-foreground' : 'text-emerald-700'}`}
+                                >
+                                    {m.amount > 0 ? `+${m.amount}` : m.amount}
+                                </span>
                             </li>
                         ))}
                     </ul>
@@ -834,7 +2331,12 @@ type PortalSettings = {
 function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
     const t = useT();
     const settings = portal as PortalSettings;
-    const form = useForm({ ...settings, slug: settings.slug ?? '', portal_message: settings.portal_message ?? '', portal_map_url: settings.portal_map_url ?? '' });
+    const form = useForm({
+        ...settings,
+        slug: settings.slug ?? '',
+        portal_message: settings.portal_message ?? '',
+        portal_map_url: settings.portal_map_url ?? '',
+    });
     const { data, setData } = form;
     const errors = form.errors as Record<string, string | undefined>;
     const onlineTypes = (types as any[]).filter((ty) => ty.active && ty.online);
@@ -846,55 +2348,189 @@ function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
                     className="grid gap-4"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        form.post('/parametres/portail', { preserveScroll: true });
+                        form.post('/parametres/portail', {
+                            preserveScroll: true,
+                        });
                     }}
                 >
                     <p className="text-sm text-muted-foreground">
-                        {t('Une page publique du cabinet : adresse, horaires et, si vous le voulez, prise de rendez-vous en ligne. Le patient confirme son numéro par un code SMS. Aucune donnée médicale n\'y est visible.')}
+                        {t(
+                            "Une page publique du cabinet : adresse, horaires et, si vous le voulez, prise de rendez-vous en ligne. Le patient confirme son numéro par un code SMS. Aucune donnée médicale n'y est visible.",
+                        )}
                     </p>
                     <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" disabled={!canWrite} checked={data.portal_enabled} onChange={(e) => setData('portal_enabled', e.target.checked)} />
+                        <input
+                            type="checkbox"
+                            disabled={!canWrite}
+                            checked={data.portal_enabled}
+                            onChange={(e) =>
+                                setData('portal_enabled', e.target.checked)
+                            }
+                        />
                         {t('Publier la page du cabinet')}
                     </label>
-                    <Field label={t('Adresse de la page')} error={errors.slug} hint={t('Lettres minuscules sans accents, chiffres et tirets. Exemple : dr-alami-casablanca')}>
-                        <div className="flex items-center gap-1 text-sm" dir="ltr">
-                            <span className="text-muted-foreground">{window.location.origin}/c/</span>
-                            <Input disabled={!canWrite} value={data.slug} onChange={(e) => setData('slug', e.target.value.toLowerCase())} />
+                    <Field
+                        label={t('Adresse de la page')}
+                        error={errors.slug}
+                        hint={t(
+                            'Lettres minuscules sans accents, chiffres et tirets. Exemple : dr-alami-casablanca',
+                        )}
+                    >
+                        <div
+                            className="flex items-center gap-1 text-sm"
+                            dir="ltr"
+                        >
+                            <span className="text-muted-foreground">
+                                {window.location.origin}/c/
+                            </span>
+                            <Input
+                                disabled={!canWrite}
+                                value={data.slug}
+                                onChange={(e) =>
+                                    setData(
+                                        'slug',
+                                        e.target.value.toLowerCase(),
+                                    )
+                                }
+                            />
                         </div>
                     </Field>
-                    <Field label={t('Message affiché sur la page')} error={errors.portal_message}>
-                        <Textarea rows={2} disabled={!canWrite} value={data.portal_message} onChange={(e) => setData('portal_message', e.target.value)} />
+                    <Field
+                        label={t('Message affiché sur la page')}
+                        error={errors.portal_message}
+                    >
+                        <Textarea
+                            rows={2}
+                            disabled={!canWrite}
+                            value={data.portal_message}
+                            onChange={(e) =>
+                                setData('portal_message', e.target.value)
+                            }
+                        />
                     </Field>
-                    <Field label={t('Lien du plan d\'accès')} error={errors.portal_map_url} hint={t('Lien Google Maps ou autre, commençant par https://')}>
-                        <Input disabled={!canWrite} dir="ltr" value={data.portal_map_url} onChange={(e) => setData('portal_map_url', e.target.value)} />
+                    <Field
+                        label={t("Lien du plan d'accès")}
+                        error={errors.portal_map_url}
+                        hint={t(
+                            'Lien Google Maps ou autre, commençant par https://',
+                        )}
+                    >
+                        <Input
+                            disabled={!canWrite}
+                            dir="ltr"
+                            value={data.portal_map_url}
+                            onChange={(e) =>
+                                setData('portal_map_url', e.target.value)
+                            }
+                        />
                     </Field>
                     <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" disabled={!canWrite} checked={data.portal_booking} onChange={(e) => setData('portal_booking', e.target.checked)} />
+                        <input
+                            type="checkbox"
+                            disabled={!canWrite}
+                            checked={data.portal_booking}
+                            onChange={(e) =>
+                                setData('portal_booking', e.target.checked)
+                            }
+                        />
                         {t('Permettre la prise de rendez-vous en ligne')}
                     </label>
                     <div className="grid gap-3 sm:grid-cols-3">
-                        <Field label={t('Jours ouverts à l\'avance')} error={errors.portal_days_ahead}>
-                            <Input type="number" min={1} max={90} disabled={!canWrite} value={data.portal_days_ahead} onChange={(e) => setData('portal_days_ahead', Number(e.target.value))} />
+                        <Field
+                            label={t("Jours ouverts à l'avance")}
+                            error={errors.portal_days_ahead}
+                        >
+                            <Input
+                                type="number"
+                                min={1}
+                                max={90}
+                                disabled={!canWrite}
+                                value={data.portal_days_ahead}
+                                onChange={(e) =>
+                                    setData(
+                                        'portal_days_ahead',
+                                        Number(e.target.value),
+                                    )
+                                }
+                            />
                         </Field>
-                        <Field label={t('Délai minimum (heures)')} error={errors.portal_min_notice_hours}>
-                            <Input type="number" min={0} max={72} disabled={!canWrite} value={data.portal_min_notice_hours} onChange={(e) => setData('portal_min_notice_hours', Number(e.target.value))} />
+                        <Field
+                            label={t('Délai minimum (heures)')}
+                            error={errors.portal_min_notice_hours}
+                        >
+                            <Input
+                                type="number"
+                                min={0}
+                                max={72}
+                                disabled={!canWrite}
+                                value={data.portal_min_notice_hours}
+                                onChange={(e) =>
+                                    setData(
+                                        'portal_min_notice_hours',
+                                        Number(e.target.value),
+                                    )
+                                }
+                            />
                         </Field>
-                        <Field label={t('Déplacement possible jusqu\'à (heures avant)')} error={errors.portal_change_hours}>
-                            <Input type="number" min={0} max={168} disabled={!canWrite} value={data.portal_change_hours} onChange={(e) => setData('portal_change_hours', Number(e.target.value))} />
+                        <Field
+                            label={t(
+                                "Déplacement possible jusqu'à (heures avant)",
+                            )}
+                            error={errors.portal_change_hours}
+                        >
+                            <Input
+                                type="number"
+                                min={0}
+                                max={168}
+                                disabled={!canWrite}
+                                value={data.portal_change_hours}
+                                onChange={(e) =>
+                                    setData(
+                                        'portal_change_hours',
+                                        Number(e.target.value),
+                                    )
+                                }
+                            />
                         </Field>
                     </div>
                     <div className="grid gap-2 rounded-md border p-3">
-                        <div className="text-sm font-medium">{t('SMS du code de confirmation')}</div>
-                        <p className="text-xs text-muted-foreground">{t('Variables : {code}, {cabinet}. Chaque code consomme un crédit SMS.')}</p>
+                        <div className="text-sm font-medium">
+                            {t('SMS du code de confirmation')}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            {t(
+                                'Variables : {code}, {cabinet}. Chaque code consomme un crédit SMS.',
+                            )}
+                        </p>
                         {['fr', 'ar'].map((lang) => (
-                            <Field key={lang} label={lang === 'fr' ? t('Français') : t('Arabe')} error={errors[`portal_code_template.${lang}`]}>
-                                <Input disabled={!canWrite} dir={lang === 'ar' ? 'rtl' : 'ltr'} value={data.portal_code_template?.[lang] ?? ''} onChange={(e) => setData('portal_code_template', { ...data.portal_code_template, [lang]: e.target.value })} />
+                            <Field
+                                key={lang}
+                                label={
+                                    lang === 'fr' ? t('Français') : t('Arabe')
+                                }
+                                error={errors[`portal_code_template.${lang}`]}
+                            >
+                                <Input
+                                    disabled={!canWrite}
+                                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                                    value={
+                                        data.portal_code_template?.[lang] ?? ''
+                                    }
+                                    onChange={(e) =>
+                                        setData('portal_code_template', {
+                                            ...data.portal_code_template,
+                                            [lang]: e.target.value,
+                                        })
+                                    }
+                                />
                             </Field>
                         ))}
                     </div>
                     {canWrite && (
                         <div>
-                            <Button type="submit" disabled={form.processing}>{t('Enregistrer')}</Button>
+                            <Button type="submit" disabled={form.processing}>
+                                {t('Enregistrer')}
+                            </Button>
                         </div>
                     )}
                 </form>
@@ -902,29 +2538,68 @@ function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
             <Panel title={t('État')}>
                 <ul className="grid gap-2 text-sm">
                     <li className="flex items-start gap-2">
-                        {settings.portal_enabled && settings.url ? <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" /> : <ShieldAlert className="mt-0.5 size-4 text-amber-600" />}
+                        {settings.portal_enabled && settings.url ? (
+                            <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" />
+                        ) : (
+                            <ShieldAlert className="mt-0.5 size-4 text-amber-600" />
+                        )}
                         <span>
                             {settings.portal_enabled && settings.url ? (
-                                <>{t('Page publiée :')} <a className="break-all text-primary underline" href={settings.url} target="_blank" rel="noreferrer">{settings.url}</a></>
+                                <>
+                                    {t('Page publiée :')}{' '}
+                                    <a
+                                        className="break-all text-primary underline"
+                                        href={settings.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        {settings.url}
+                                    </a>
+                                </>
                             ) : (
                                 t('Page non publiée.')
                             )}
                         </span>
                     </li>
                     <li className="flex items-start gap-2">
-                        {hasSchedules ? <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" /> : <ShieldAlert className="mt-0.5 size-4 text-amber-600" />}
-                        <span>{hasSchedules ? t('Horaires renseignés.') : t('Renseignez les horaires des médecins pour proposer des créneaux.')}</span>
+                        {hasSchedules ? (
+                            <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" />
+                        ) : (
+                            <ShieldAlert className="mt-0.5 size-4 text-amber-600" />
+                        )}
+                        <span>
+                            {hasSchedules
+                                ? t('Horaires renseignés.')
+                                : t(
+                                      'Renseignez les horaires des médecins pour proposer des créneaux.',
+                                  )}
+                        </span>
                     </li>
                     <li className="flex items-start gap-2">
-                        {onlineTypes.length > 0 ? <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" /> : <ShieldAlert className="mt-0.5 size-4 text-amber-600" />}
+                        {onlineTypes.length > 0 ? (
+                            <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" />
+                        ) : (
+                            <ShieldAlert className="mt-0.5 size-4 text-amber-600" />
+                        )}
                         <span>
                             {onlineTypes.length > 0
-                                ? t('Types réservables en ligne : :list', { list: onlineTypes.map((ty) => ty.name).join(', ') })
-                                : t('Aucun type de rendez-vous n\'est réservable en ligne. Cochez-le dans Horaires et types de RDV.')}
+                                ? t('Types réservables en ligne : :list', {
+                                      list: onlineTypes
+                                          .map((ty) => ty.name)
+                                          .join(', '),
+                                  })
+                                : t(
+                                      "Aucun type de rendez-vous n'est réservable en ligne. Cochez-le dans Horaires et types de RDV.",
+                                  )}
                         </span>
                     </li>
                 </ul>
-                <Link href="/parametres/horaires" className="mt-3 inline-block text-sm text-primary underline">{t('Horaires et types de RDV')}</Link>
+                <Link
+                    href="/parametres/horaires"
+                    className="mt-3 inline-block text-sm text-primary underline"
+                >
+                    {t('Horaires et types de RDV')}
+                </Link>
             </Panel>
         </div>
     );

@@ -38,6 +38,7 @@ GESDOC_DB_PASSWORD=ton-mot-de-passe docker compose up -d --build
 Ouvre ensuite http://localhost:8080.
 
 Au premier démarrage :
+
 - la base est créée avec un rôle PostgreSQL **non super-utilisateur** (sinon la sécurité au niveau des lignes ne s'applique pas) ;
 - les migrations tournent ;
 - le cabinet de démonstration est chargé si `GESDOC_SEED_DEMO=true` et que la base est vide ;
@@ -57,12 +58,12 @@ Rendu PDF optionnel avec Gotenberg : `docker compose --profile pdf up -d`, puis 
 
 Cabinet fictif « Cabinet Dr Alami » à Casablanca. Mot de passe pour tous : `password`.
 
-| Compte | Rôle |
-|---|---|
-| dr.alami@gesdoc.test | Médecin titulaire (tous les droits) |
-| dr.bennani@gesdoc.test | Médecin collaborateur |
-| accueil@gesdoc.test | Assistante (agenda, salle d'attente, caisse, pas de dossier médical) |
-| admin@gesdoc.test | Administrateur (paramètres, pas de dossier médical) |
+| Compte                 | Rôle                                                                 |
+| ---------------------- | -------------------------------------------------------------------- |
+| dr.alami@gesdoc.test   | Médecin titulaire (tous les droits)                                  |
+| dr.bennani@gesdoc.test | Médecin collaborateur                                                |
+| accueil@gesdoc.test    | Assistante (agenda, salle d'attente, caisse, pas de dossier médical) |
+| admin@gesdoc.test      | Administrateur (paramètres, pas de dossier médical)                  |
 
 Les 8 patients et leurs données sont fictifs. Change ces mots de passe avant toute utilisation réelle, et mets `GESDOC_SEED_DEMO=false` en production.
 

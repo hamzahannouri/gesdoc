@@ -16,7 +16,9 @@ export default function Appearance() {
                 <Heading
                     variant="small"
                     title={t('Apparence')}
-                    description={t("Choisissez le thème clair, sombre ou celui de l'appareil")}
+                    description={t(
+                        "Choisissez le thème clair, sombre ou celui de l'appareil",
+                    )}
                 />
                 <AppearanceTabs />
             </div>

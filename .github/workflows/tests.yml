@@ -13,6 +13,25 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    # GesDoc runs on PostgreSQL (row level security), so CI needs a real server.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,12 +43,24 @@ jobs:
         with:
           php-version: '8.3'
           tools: composer:v2
+          extensions: pdo_pgsql, pgsql, redis
           coverage: none
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+
+      # Same role as docker/postgres/10-gesdoc-role.sh: no superuser, so RLS applies.
+      - name: Create database role
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE gesdoc LOGIN PASSWORD 'secret' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+          CREATE DATABASE gesdoc OWNER gesdoc;
+          CREATE DATABASE gesdoc_test OWNER gesdoc;
+          SQL
 
       - name: Setup Application
         run: composer setup

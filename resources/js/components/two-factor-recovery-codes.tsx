@@ -62,7 +62,9 @@ export default function TwoFactorRecoveryCodes({
                     {t('Codes de secours')}
                 </CardTitle>
                 <CardDescription>
-                    {t('Les codes de secours permettent de vous connecter si vous perdez votre téléphone. Gardez-les dans un endroit sûr.')}
+                    {t(
+                        'Les codes de secours permettent de vous connecter si vous perdez votre téléphone. Gardez-les dans un endroit sûr.',
+                    )}
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -77,7 +79,9 @@ export default function TwoFactorRecoveryCodes({
                             className="size-4"
                             aria-hidden="true"
                         />
-                        {codesAreVisible ? t('Masquer les codes de secours') : t('Afficher les codes de secours')}
+                        {codesAreVisible
+                            ? t('Masquer les codes de secours')
+                            : t('Afficher les codes de secours')}
                     </Button>
 
                     {canRegenerateCodes && (
@@ -93,7 +97,8 @@ export default function TwoFactorRecoveryCodes({
                                     disabled={processing}
                                     aria-describedby="regenerate-warning"
                                 >
-                                    <RefreshCw /> {t('Générer de nouveaux codes')}
+                                    <RefreshCw />{' '}
+                                    {t('Générer de nouveaux codes')}
                                 </Button>
                             )}
                         </Form>
@@ -128,7 +133,9 @@ export default function TwoFactorRecoveryCodes({
                                     ) : (
                                         <div
                                             className="space-y-2"
-                                            aria-label={t('Chargement des codes de secours')}
+                                            aria-label={t(
+                                                'Chargement des codes de secours',
+                                            )}
                                         >
                                             {Array.from(
                                                 { length: 8 },
@@ -146,7 +153,9 @@ export default function TwoFactorRecoveryCodes({
 
                                 <div className="text-xs text-muted-foreground select-none">
                                     <p id="regenerate-warning">
-                                        {t('Chaque code ne sert qu\'une fois. S\'il vous en faut d\'autres, générez de nouveaux codes.')}
+                                        {t(
+                                            "Chaque code ne sert qu'une fois. S'il vous en faut d'autres, générez de nouveaux codes.",
+                                        )}
                                     </p>
                                 </div>
                             </>

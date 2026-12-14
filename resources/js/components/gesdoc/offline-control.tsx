@@ -4,11 +4,24 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Field } from '@/components/gesdoc/fields';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { formatTime, useTimezone } from '@/lib/format';
 import { useT } from '@/lib/i18n';
-import { enableOffline, offlineMeta, registerServiceWorker, syncSnapshot, wipeOffline } from '@/lib/offline';
+import {
+    enableOffline,
+    offlineMeta,
+    registerServiceWorker,
+    syncSnapshot,
+    wipeOffline,
+} from '@/lib/offline';
 
 /** 4.16: keeps an encrypted copy of today's agenda for members allowed offline. */
 export function OfflineControl() {
@@ -29,7 +42,7 @@ export function OfflineControl() {
             return;
         }
         let timer: number | undefined;
-        (async () => {
+        void (async () => {
             const meta = await offlineMeta();
             if (meta && meta.userId !== userId) {
                 await wipeOffline();
@@ -68,7 +81,9 @@ export function OfflineControl() {
 
     const activate = async () => {
         if (!/^\d{6}$/.test(pin) || pin !== pin2) {
-            toast.error(t('Le code doit avoir 6 chiffres et être saisi deux fois.'));
+            toast.error(
+                t('Le code doit avoir 6 chiffres et être saisi deux fois.'),
+            );
 
             return;
         }
@@ -91,32 +106,74 @@ export function OfflineControl() {
                 title={t('Copie hors ligne')}
             >
                 <HardDriveDownload className="size-4" />
-                {enabled && savedAt ? t('Copie de :h', { h: formatTime(savedAt, tz) }) : t('Hors ligne')}
+                {enabled && savedAt
+                    ? t('Copie de :h', { h: formatTime(savedAt, tz) })
+                    : t('Hors ligne')}
             </button>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>{t('Copie hors ligne de l\'agenda')}</DialogTitle>
+                        <DialogTitle>
+                            {t("Copie hors ligne de l'agenda")}
+                        </DialogTitle>
                         <DialogDescription>
-                            {t("En cas de coupure d'internet, l'agenda du jour et de demain reste lisible sur ce poste, chiffré avec votre code personnel. Aucune modification n'est possible hors ligne.")}
+                            {t(
+                                "En cas de coupure d'internet, l'agenda du jour et de demain reste lisible sur ce poste, chiffré avec votre code personnel. Aucune modification n'est possible hors ligne.",
+                            )}
                         </DialogDescription>
                     </DialogHeader>
-                    {enabled && <p className="text-sm">{savedAt ? t('Dernière mise à jour : :h', { h: formatTime(savedAt, tz) }) : t('Pas encore synchronisée.')}</p>}
+                    {enabled && (
+                        <p className="text-sm">
+                            {savedAt
+                                ? t('Dernière mise à jour : :h', {
+                                      h: formatTime(savedAt, tz),
+                                  })
+                                : t('Pas encore synchronisée.')}
+                        </p>
+                    )}
                     <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label={enabled ? t('Nouveau code (6 chiffres)') : t('Code (6 chiffres)')}>
-                            <Input type="password" inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value)} />
+                        <Field
+                            label={
+                                enabled
+                                    ? t('Nouveau code (6 chiffres)')
+                                    : t('Code (6 chiffres)')
+                            }
+                        >
+                            <Input
+                                type="password"
+                                inputMode="numeric"
+                                maxLength={6}
+                                value={pin}
+                                onChange={(e) => setPin(e.target.value)}
+                            />
                         </Field>
                         <Field label={t('Confirmer le code')}>
-                            <Input type="password" inputMode="numeric" maxLength={6} value={pin2} onChange={(e) => setPin2(e.target.value)} />
+                            <Input
+                                type="password"
+                                inputMode="numeric"
+                                maxLength={6}
+                                value={pin2}
+                                onChange={(e) => setPin2(e.target.value)}
+                            />
                         </Field>
                     </div>
                     <DialogFooter>
                         {enabled && (
-                            <Button variant="outline" onClick={async () => { await wipeOffline(); setEnabled(false); setSavedAt(null); setOpen(false); }}>
+                            <Button
+                                variant="outline"
+                                onClick={async () => {
+                                    await wipeOffline();
+                                    setEnabled(false);
+                                    setSavedAt(null);
+                                    setOpen(false);
+                                }}
+                            >
                                 {t('Effacer la copie')}
                             </Button>
                         )}
-                        <Button onClick={activate}>{enabled ? t('Changer le code') : t('Activer')}</Button>
+                        <Button onClick={activate}>
+                            {enabled ? t('Changer le code') : t('Activer')}
+                        </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

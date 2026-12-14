@@ -13,7 +13,15 @@ type Recognition = {
     lang: string;
     continuous: boolean;
     interimResults: boolean;
-    onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+    onresult:
+        | ((e: {
+              resultIndex: number;
+              results: ArrayLike<{
+                  isFinal: boolean;
+                  0: { transcript: string };
+              }>;
+          }) => void)
+        | null;
     onerror: ((e: { error: string }) => void) | null;
     onend: (() => void) | null;
     start: () => void;
@@ -24,7 +32,10 @@ const MAX_SECONDS = 120;
 const LANG_KEY = 'gesdoc.dictation.lang';
 
 function recognitionClass(): (new () => Recognition) | null {
-    const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+    const w = window as unknown as {
+        SpeechRecognition?: new () => Recognition;
+        webkitSpeechRecognition?: new () => Recognition;
+    };
 
     return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
@@ -32,21 +43,44 @@ function recognitionClass(): (new () => Recognition) | null {
 export function useDictation() {
     const { cabinet } = usePage().props;
     const mode = cabinet?.dictation ?? null;
-    if (mode === 'browser' && typeof window !== 'undefined' && !recognitionClass()) {
+    if (
+        mode === 'browser' &&
+        typeof window !== 'undefined' &&
+        !recognitionClass()
+    ) {
         return null;
     }
-    if (mode === 'server' && typeof window !== 'undefined' && !('MediaRecorder' in window)) {
+    if (
+        mode === 'server' &&
+        typeof window !== 'undefined' &&
+        !('MediaRecorder' in window)
+    ) {
         return null;
     }
 
     return mode;
 }
 
-export function DictationButton({ onText, disabled, className = '' }: { onText: (text: string) => void; disabled?: boolean; className?: string }) {
+export function DictationButton({
+    onText,
+    disabled,
+    className = '',
+}: {
+    onText: (text: string) => void;
+    disabled?: boolean;
+    className?: string;
+}) {
     const t = useT();
     const mode = useDictation();
-    const [lang, setLang] = useState<Lang>(() => (typeof window !== 'undefined' && window.localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'fr'));
-    const [state, setState] = useState<'idle' | 'listening' | 'sending'>('idle');
+    const [lang, setLang] = useState<Lang>(() =>
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem(LANG_KEY) === 'ar'
+            ? 'ar'
+            : 'fr',
+    );
+    const [state, setState] = useState<'idle' | 'listening' | 'sending'>(
+        'idle',
+    );
     const stopRef = useRef<(() => void) | null>(null);
     const onTextRef = useRef(onText);
     onTextRef.current = onText;
@@ -80,10 +114,15 @@ export function DictationButton({ onText, disabled, className = '' }: { onText: 
             }
         };
         rec.onerror = (e) => {
-            if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-                fail(t('Le micro est bloqué. Autorisez-le dans le navigateur.'));
+            if (
+                e.error === 'not-allowed' ||
+                e.error === 'service-not-allowed'
+            ) {
+                fail(
+                    t('Le micro est bloqué. Autorisez-le dans le navigateur.'),
+                );
             } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
-                fail(t('La dictée s\'est arrêtée. Réessayez.'));
+                fail(t("La dictée s'est arrêtée. Réessayez."));
             }
         };
         rec.onend = () => {
@@ -106,8 +145,12 @@ export function DictationButton({ onText, disabled, className = '' }: { onText: 
         }
         const recorder = new MediaRecorder(stream);
         const chunks: Blob[] = [];
-        const timer = window.setTimeout(() => recorder.state === 'recording' && recorder.stop(), MAX_SECONDS * 1000);
-        recorder.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
+        const timer = window.setTimeout(
+            () => recorder.state === 'recording' && recorder.stop(),
+            MAX_SECONDS * 1000,
+        );
+        recorder.ondataavailable = (e) =>
+            e.data.size > 0 && chunks.push(e.data);
         recorder.onstop = async () => {
             window.clearTimeout(timer);
             stream.getTracks().forEach((track) => track.stop());
@@ -119,8 +162,14 @@ export function DictationButton({ onText, disabled, className = '' }: { onText: 
             }
             setState('sending');
             const form = new FormData();
-            const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-            form.append('audio', blob, `dictee.${blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'}`);
+            const blob = new Blob(chunks, {
+                type: recorder.mimeType || 'audio/webm',
+            });
+            form.append(
+                'audio',
+                blob,
+                `dictee.${blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'}`,
+            );
             form.append('language', lang);
             try {
                 const res = await postForm<{ text: string }>('/dictee', form);
@@ -129,11 +178,18 @@ export function DictationButton({ onText, disabled, className = '' }: { onText: 
                 }
                 setState('idle');
             } catch (e) {
-                fail(e instanceof HttpError ? e.firstError() : t('La dictée n\'a pas pu être transcrite. Réessayez ou tapez le texte.'));
+                fail(
+                    e instanceof HttpError
+                        ? e.firstError()
+                        : t(
+                              "La dictée n'a pas pu être transcrite. Réessayez ou tapez le texte.",
+                          ),
+                );
             }
         };
         recorder.start();
-        stopRef.current = () => recorder.state === 'recording' && recorder.stop();
+        stopRef.current = () =>
+            recorder.state === 'recording' && recorder.stop();
         setState('listening');
     };
 
@@ -173,10 +229,18 @@ export function DictationButton({ onText, disabled, className = '' }: { onText: 
                 onClick={toggle}
                 disabled={disabled || state === 'sending'}
                 aria-pressed={state === 'listening'}
-                title={state === 'listening' ? t('Arrêter la dictée') : t('Dicter')}
+                title={
+                    state === 'listening' ? t('Arrêter la dictée') : t('Dicter')
+                }
                 className={`flex size-7 items-center justify-center rounded-full border bg-background shadow-xs disabled:opacity-50 ${state === 'listening' ? 'animate-pulse border-red-400 text-red-600' : 'text-muted-foreground hover:text-foreground'}`}
             >
-                {state === 'sending' ? <Loader2 className="size-3.5 animate-spin" /> : state === 'listening' ? <Square className="size-3" /> : <Mic className="size-3.5" />}
+                {state === 'sending' ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                ) : state === 'listening' ? (
+                    <Square className="size-3" />
+                ) : (
+                    <Mic className="size-3.5" />
+                )}
             </button>
         </div>
     );
@@ -188,5 +252,7 @@ export function appendDictation(current: string, text: string): string {
         return current;
     }
 
-    return current && !/\s$/.test(current) ? `${current} ${text}` : `${current}${text}`;
+    return current && !/\s$/.test(current)
+        ? `${current} ${text}`
+        : `${current}${text}`;
 }

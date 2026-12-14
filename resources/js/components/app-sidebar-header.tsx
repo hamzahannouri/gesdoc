@@ -14,7 +14,9 @@ export function AppSidebarHeader({
 }) {
     const t = useT();
     const { locale, cabinet, cabinets } = usePage().props;
-    const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+    const [online, setOnline] = useState(
+        typeof navigator === 'undefined' ? true : navigator.onLine,
+    );
 
     useEffect(() => {
         const up = () => setOnline(true);
@@ -36,7 +38,10 @@ export function AppSidebarHeader({
             </div>
             <div className="flex items-center gap-2 text-sm">
                 {!online && (
-                    <a href="/hors-ligne" className="flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-amber-900">
+                    <a
+                        href="/hors-ligne"
+                        className="flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-amber-900"
+                    >
                         <WifiOff className="size-4" /> {t('Hors ligne')}
                     </a>
                 )}
@@ -45,18 +50,28 @@ export function AppSidebarHeader({
                     <select
                         className="h-8 rounded-md border bg-transparent px-2 text-sm"
                         value={cabinet?.id}
-                        onChange={(e) => router.post(`/cabinets/${e.target.value}/switch`)}
+                        onChange={(e) =>
+                            router.post(`/cabinets/${e.target.value}/switch`)
+                        }
                         aria-label={t('Cabinet')}
                     >
                         {cabinets.map((c) => (
-                            <option key={c.id} value={c.id}>{c.name}</option>
+                            <option key={c.id} value={c.id}>
+                                {c.name}
+                            </option>
                         ))}
                     </select>
                 )}
                 <button
                     type="button"
                     className="flex h-8 items-center gap-1 rounded-md border px-2 hover:bg-accent"
-                    onClick={() => router.post('/locale', { locale: locale === 'ar' ? 'fr' : 'ar' }, { onSuccess: () => window.location.reload() })}
+                    onClick={() =>
+                        router.post(
+                            '/locale',
+                            { locale: locale === 'ar' ? 'fr' : 'ar' },
+                            { onSuccess: () => window.location.reload() },
+                        )
+                    }
                     title={t('Langue')}
                 >
                     <Languages className="size-4" />

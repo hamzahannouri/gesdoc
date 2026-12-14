@@ -12,6 +12,21 @@ const tones: Record<PillTone, string> = {
 };
 
 /** A small coloured label, for statuses that have no entry in StatusPill. */
-export function Pill({ tone = 'gray', children }: { tone?: PillTone; children: ReactNode }) {
-    return <span className={cn('inline-flex rounded-full px-2 py-0.5 text-xs font-medium', tones[tone])}>{children}</span>;
+export function Pill({
+    tone = 'gray',
+    children,
+}: {
+    tone?: PillTone;
+    children: ReactNode;
+}) {
+    return (
+        <span
+            className={cn(
+                'inline-flex rounded-full px-2 py-0.5 text-xs font-medium',
+                tones[tone],
+            )}
+        >
+            {children}
+        </span>
+    );
 }

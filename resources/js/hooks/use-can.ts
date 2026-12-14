@@ -12,5 +12,6 @@ export function useFeature() {
     const { cabinet } = usePage().props;
     const features = cabinet?.features;
 
-    return (feature: string) => features === undefined || features.includes(feature);
+    return (feature: string) =>
+        features === undefined || features.includes(feature);
 }

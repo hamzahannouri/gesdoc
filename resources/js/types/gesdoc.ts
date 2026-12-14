@@ -4,7 +4,13 @@ export type CabinetRef = {
     id: number;
     name: string;
     timezone: string;
-    status?: 'active' | 'trial' | 'read_only' | 'suspended' | 'cancelled' | 'closed';
+    status?:
+        | 'active'
+        | 'trial'
+        | 'read_only'
+        | 'suspended'
+        | 'cancelled'
+        | 'closed';
     plan?: string | null;
     features?: string[];
     trial_ends_at?: string | null;
@@ -13,7 +19,13 @@ export type CabinetRef = {
     dictation?: 'browser' | 'server' | null;
 };
 
-export type Announcement = { id: number; level: 'info' | 'maintenance'; message: string; starts_at: string; ends_at: string | null };
+export type Announcement = {
+    id: number;
+    level: 'info' | 'maintenance';
+    message: string;
+    starts_at: string;
+    ends_at: string | null;
+};
 
 export type PatientSummary = {
     id: number;
@@ -34,7 +46,12 @@ export type PatientSummary = {
 
 export type Doctor = { id: number; name: string; color: string | null };
 
-export type AppointmentType = { id: number; name: string; duration_minutes: number; color: string };
+export type AppointmentType = {
+    id: number;
+    name: string;
+    duration_minutes: number;
+    color: string;
+};
 
 export type AppointmentEvent = {
     id: number;
@@ -43,7 +60,12 @@ export type AppointmentEvent = {
     status: string;
     doctor_id: number;
     doctor: string | null;
-    patient: { id: number; full_name: string; file_number: string; phone: string | null } | null;
+    patient: {
+        id: number;
+        full_name: string;
+        file_number: string;
+        phone: string | null;
+    } | null;
     type: { id: number; name: string; color: string } | null;
     reason: string | null;
     notes: string | null;

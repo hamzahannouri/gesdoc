@@ -13,7 +13,10 @@ export default function AuthLayout({
     const t = useT();
 
     return (
-        <AuthLayoutTemplate title={title ? t(title) : ''} description={description ? t(description) : ''}>
+        <AuthLayoutTemplate
+            title={title ? t(title) : ''}
+            description={description ? t(description) : ''}
+        >
             {children}
         </AuthLayoutTemplate>
     );
