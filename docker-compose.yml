@@ -71,6 +71,12 @@ services:
     profiles: ["pdf"]
     restart: unless-stopped
 
+  # Antivirus for uploaded documents (docker compose --profile antivirus up -d), then set GESDOC_CLAMAV_HOST=clamav
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["antivirus"]
+    restart: unless-stopped
+
 volumes:
   pgdata:
   storage:

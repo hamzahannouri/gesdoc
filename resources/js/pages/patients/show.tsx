@@ -2,6 +2,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import { AlertTriangle, Archive, FileDown, Pencil, Stethoscope, Trash2, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { Empty, Field, NativeSelect, PageHeader, Panel, StatusPill, Textarea } from '@/components/gesdoc/fields';
+import { PatientFilesPanel, type PatientFileRow } from '@/components/gesdoc/patient-files';
+import { KeyResults, LabEntryDialog, LabPanel, type KeyResult, type LabResultRow, type LabTestRow } from '@/components/gesdoc/patient-lab';
 import { Sparkline } from '@/components/gesdoc/sparkline';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,10 +26,15 @@ type Props = {
     consultations?: ConsultationRow[];
     prescriptions?: { id: number; number: string; type: string; status: string; issued_at: string }[];
     documents?: { id: number; number: string; type: string; title: string; issued_at: string }[];
+    files?: PatientFileRow[];
+    fileCategories?: string[];
+    labTests?: LabTestRow[];
+    labResults?: LabResultRow[];
+    keyResults?: KeyResult[];
     vitalsSeries?: { date: string; weight: number | null; bp_systolic: number | null; bp_diastolic: number | null; glycemia: number | null; bmi: number | null }[];
 };
 
-type Tab = 'resume' | 'antecedents' | 'consultations' | 'documents' | 'courbes' | 'rdv' | 'factures';
+type Tab = 'resume' | 'antecedents' | 'consultations' | 'documents' | 'fichiers' | 'resultats' | 'courbes' | 'rdv' | 'factures';
 
 export default function PatientShow(props: Props) {
     const { patient, appointments, balanceCents, invoices, clinical, historyTypes, noShowThreshold } = props;
@@ -35,6 +42,8 @@ export default function PatientShow(props: Props) {
     const tz = useTimezone();
     const can = useCan();
     const [tab, setTab] = useState<Tab>('resume');
+    const [openFile, setOpenFile] = useState<number | null>(null);
+    const [labEntry, setLabEntry] = useState(false);
     const [newHistory, setNewHistory] = useState({ type: 'medical', label: '', icd10: '', date: '', note: '' });
 
     const allergies = (props.history ?? []).filter((h) => h.type === 'allergy' && h.active);
@@ -43,6 +52,8 @@ export default function PatientShow(props: Props) {
         ['antecedents', 'Antécédents', clinical],
         ['consultations', 'Consultations', clinical],
         ['documents', 'Ordonnances et documents', clinical],
+        ['fichiers', 'Documents scannés', props.files !== undefined],
+        ['resultats', 'Résultats', clinical && props.labResults !== undefined],
         ['courbes', 'Courbes', clinical],
         ['rdv', 'Rendez-vous', true],
         ['factures', 'Factures', balanceCents !== null],
@@ -173,6 +184,11 @@ export default function PatientShow(props: Props) {
                                 )}
                             </Panel>
                         )}
+                        {clinical && props.keyResults !== undefined && (
+                            <Panel title={t('Derniers résultats clés')}>
+                                <KeyResults items={props.keyResults} />
+                            </Panel>
+                        )}
                         {clinical && (
                             <Panel title={t('Dernières consultations')}>
                                 <ConsultationList items={(props.consultations ?? []).slice(0, 5)} />
@@ -277,6 +293,38 @@ export default function PatientShow(props: Props) {
                             )}
                         </Panel>
                     </div>
+                )}
+
+                {tab === 'fichiers' && props.files && (
+                    <div className="flex flex-col gap-3">
+                        {!clinical && (props.labTests ?? []).length > 0 && (
+                            <Button variant="outline" className="self-start" onClick={() => setLabEntry(true)}>{t('Saisir des résultats')}</Button>
+                        )}
+                        <PatientFilesPanel
+                            patientId={patient.id}
+                            files={props.files}
+                            categories={props.fileCategories ?? []}
+                            canOpen={clinical}
+                            canDelete={can('clinical.write')}
+                            viewRequest={openFile}
+                        />
+                        {labEntry && <LabEntryDialog patientId={patient.id} tests={props.labTests ?? []} files={props.files} onClose={() => setLabEntry(false)} />}
+                    </div>
+                )}
+
+                {tab === 'resultats' && clinical && props.labResults && (
+                    <LabPanel
+                        patientId={patient.id}
+                        tests={props.labTests ?? []}
+                        results={props.labResults}
+                        files={props.files ?? []}
+                        canCorrect={can('clinical.write')}
+                        onOpenFile={(id) => {
+                            setOpenFile(null);
+                            setTab('fichiers');
+                            setTimeout(() => setOpenFile(id), 0);
+                        }}
+                    />
                 )}
 
                 {tab === 'courbes' && clinical && (

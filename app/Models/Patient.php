@@ -67,6 +67,16 @@ class Patient extends Model
         return $this->hasMany(MedicalDocument::class);
     }
 
+    public function files(): HasMany
+    {
+        return $this->hasMany(PatientFile::class);
+    }
+
+    public function labResults(): HasMany
+    {
+        return $this->hasMany(LabResult::class);
+    }
+
     public function organism(): BelongsTo
     {
         return $this->belongsTo(InsuranceOrganism::class, 'insurance_organism_id');

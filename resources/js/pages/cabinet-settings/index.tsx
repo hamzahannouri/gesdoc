@@ -8,7 +8,7 @@ import { formatDateTime, money, toCents, useTimezone } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import type { Paginated } from '@/types/gesdoc';
 
-type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'conventions' | 'rappels' | 'modeles' | 'journal' | 'export';
+type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'conventions' | 'rappels' | 'analyses' | 'modeles' | 'journal' | 'export';
 type Props = {
     tab: Tab;
     canWrite: boolean;
@@ -25,6 +25,7 @@ const TABS: [Tab, string, (p: Props) => boolean][] = [
     ['actes', 'Actes et tarifs', () => true],
     ['conventions', 'Tiers payant', () => true],
     ['rappels', 'Rappels', () => true],
+    ['analyses', 'Analyses biologiques', () => true],
     ['modeles', 'Modèles de documents', () => true],
     ['journal', "Journal d'audit", (p) => p.canAudit],
     ['export', 'Export des données', (p) => p.canExport],
@@ -55,6 +56,7 @@ export default function CabinetSettings(props: Props) {
                 {props.tab === 'actes' && <ActsTab {...props} />}
                 {props.tab === 'conventions' && <ConventionsTab {...props} />}
                 {props.tab === 'rappels' && <RemindersTab {...props} />}
+                {props.tab === 'analyses' && <LabTestsTab {...props} />}
                 {props.tab === 'modeles' && <TemplatesTab {...props} />}
                 {props.tab === 'journal' && <AuditTab {...props} />}
                 {props.tab === 'export' && <ExportTab />}
@@ -455,6 +457,111 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
             </table>
             {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
         </Panel>
+    );
+}
+
+function LabTestsTab({ labTests, canEditLab }: Props) {
+    const t = useT();
+    const empty = { id: null as number | null, code: '', name: '', name_ar: '', unit: '', decimals: '1', low: '', high: '', key: false, active: true };
+    const [form, setForm] = useState<typeof empty | null>(null);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const save = () =>
+        form &&
+        router.post(
+            '/parametres/analyses',
+            { ...form, decimals: Number(form.decimals), low: form.low === '' ? null : Number(form.low), high: form.high === '' ? null : Number(form.high), name_ar: form.name_ar || null } as never,
+            { preserveScroll: true, onSuccess: () => { setForm(null); setErrors({}); }, onError: (e) => setErrors(e as Record<string, string>) },
+        );
+    const range = (r: any[] | null) => {
+        if (!r?.length) return '—';
+        return r.map((x) => `${x.sex ? x.sex + ' ' : ''}${x.min_age != null ? `≥${x.min_age} ${t('ans')} ` : ''}${x.low ?? '…'} – ${x.high ?? '…'}`).join(' · ');
+    };
+
+    return (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <Panel title={t('Référentiel des analyses')}>
+                <p className="mb-3 text-sm text-muted-foreground">
+                    {t('Les valeurs normales du référentiel commun sont indicatives (adulte) et doivent être vérifiées avec le laboratoire du patient. Les analyses marquées « clé » s’affichent dans la fiche patient et pendant la consultation.')}
+                </p>
+                <table className="w-full text-sm">
+                    <thead className="text-xs text-muted-foreground">
+                        <tr className="border-b">
+                            <th className="py-2 text-start font-medium">{t('Code')}</th>
+                            <th className="py-2 text-start font-medium">{t('Analyse')}</th>
+                            <th className="py-2 text-start font-medium">{t('Unité')}</th>
+                            <th className="py-2 text-start font-medium">{t('Valeurs normales')}</th>
+                            <th />
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {(labTests as any[]).map((l) => (
+                            <tr key={l.id} className={`border-b last:border-0 ${l.active ? '' : 'opacity-50'}`}>
+                                <td className="py-1.5 font-mono text-xs">{l.code}</td>
+                                <td className="py-1.5">
+                                    {l.name} {l.key && <span className="ms-1 rounded bg-primary/10 px-1 text-xs text-primary">{t('clé')}</span>}
+                                    {!l.own && <span className="ms-1 text-xs text-muted-foreground">({t('commun')})</span>}
+                                </td>
+                                <td className="py-1.5">{[l.unit, ...((l.alt_units ?? []) as any[]).map((a) => a.unit)].join(', ')}</td>
+                                <td className="py-1.5 text-xs">{range(l.ranges)}</td>
+                                <td className="py-1.5 text-end">
+                                    {canEditLab && l.own && (
+                                        <button
+                                            type="button"
+                                            className="text-primary underline"
+                                            onClick={() => setForm({ id: l.id, code: l.code, name: l.name, name_ar: l.name_ar ?? '', unit: l.unit, decimals: String(l.decimals), low: String(l.ranges?.[0]?.low ?? ''), high: String(l.ranges?.[0]?.high ?? ''), key: l.key, active: l.active })}
+                                        >
+                                            {t('Modifier')}
+                                        </button>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </Panel>
+            {canEditLab && (
+                <Panel title={form?.id ? t('Modifier une analyse') : t('Ajouter une analyse')}>
+                    {!form ? (
+                        <Button variant="outline" onClick={() => setForm(empty)}>
+                            <Plus className="size-4" /> {t('Nouvelle analyse du cabinet')}
+                        </Button>
+                    ) : (
+                        <div className="flex flex-col gap-3">
+                            <Field label={t('Code')} error={errors.code}>
+                                <Input value={form.code} disabled={!!form.id} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="VITD" />
+                            </Field>
+                            <Field label={t('Nom')} error={errors.name}>
+                                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                            </Field>
+                            <Field label={t('Nom en arabe')} error={errors.name_ar}>
+                                <Input dir="rtl" value={form.name_ar} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} />
+                            </Field>
+                            <div className="grid grid-cols-2 gap-2">
+                                <Field label={t('Unité')} error={errors.unit}>
+                                    <Input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} />
+                                </Field>
+                                <Field label={t('Décimales')} error={errors.decimals}>
+                                    <Input type="number" min={0} max={4} value={form.decimals} onChange={(e) => setForm({ ...form, decimals: e.target.value })} />
+                                </Field>
+                                <Field label={t('Valeur normale basse')} error={errors.low}>
+                                    <Input type="number" step="any" value={form.low} onChange={(e) => setForm({ ...form, low: e.target.value })} />
+                                </Field>
+                                <Field label={t('Valeur normale haute')} error={errors.high}>
+                                    <Input type="number" step="any" value={form.high} onChange={(e) => setForm({ ...form, high: e.target.value })} />
+                                </Field>
+                            </div>
+                            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.key} onChange={(e) => setForm({ ...form, key: e.target.checked })} /> {t('Résultat clé (affiché dans la fiche)')}</label>
+                            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> {t('Active')}</label>
+                            <div className="flex gap-2">
+                                <Button onClick={save}>{t('Enregistrer')}</Button>
+                                <Button variant="outline" onClick={() => { setForm(null); setErrors({}); }}>{t('Annuler')}</Button>
+                            </div>
+                        </div>
+                    )}
+                </Panel>
+            )}
+        </div>
     );
 }
 

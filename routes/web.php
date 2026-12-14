@@ -11,10 +11,12 @@ use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\LabController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\OfflineController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\PatientFileController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SettingsController;
@@ -148,10 +150,27 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('rappels/suivi/{followUp}', [ReminderController::class, 'updateFollowUp'])->name('follow-ups.update');
     });
 
+    // 4.10 Documents and lab results
+    Route::middleware('can:documents.upload')->group(function () {
+        Route::post('patients/{patient}/fichiers', [PatientFileController::class, 'store'])->name('patient-files.store');
+        Route::put('fichiers/{file}', [PatientFileController::class, 'update'])->name('patient-files.update');
+        Route::post('patients/{patient}/analyses', [LabController::class, 'store'])->name('lab-results.store');
+    });
+    Route::middleware('can:clinical.read')->group(function () {
+        Route::get('fichiers/{file}/lien', [PatientFileController::class, 'link'])->name('patient-files.link');
+        Route::get('fichiers/{file}/contenu', [PatientFileController::class, 'content'])->middleware('signed')->name('patient-files.content');
+    });
+    Route::middleware('can:clinical.write')->group(function () {
+        Route::delete('fichiers/{file}', [PatientFileController::class, 'destroy'])->name('patient-files.destroy');
+        Route::put('analyses/{result}', [LabController::class, 'update'])->name('lab-results.update');
+        Route::post('patients/{patient}/objectifs', [LabController::class, 'saveTarget'])->name('lab-targets.save');
+        Route::post('parametres/analyses', [LabController::class, 'saveTest'])->name('lab-tests.save');
+    });
+
     // 4.12 Users and cabinet settings
     Route::middleware('can:settings.read')->group(function () {
         Route::get('parametres/{tab?}', [SettingsController::class, 'index'])
-            ->where('tab', 'cabinet|equipe|horaires|actes|conventions|rappels|modeles|journal|export')->name('cabinet-settings.index');
+            ->where('tab', 'cabinet|equipe|horaires|actes|conventions|rappels|analyses|modeles|journal|export')->name('cabinet-settings.index');
     });
     Route::middleware('can:settings.write')->group(function () {
         Route::put('parametres/cabinet', [SettingsController::class, 'updateCabinet'])->name('cabinet-settings.update');

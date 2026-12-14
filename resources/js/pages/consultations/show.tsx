@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import type { PrescriptionTemplate } from '@/components/gesdoc/consultation/prescription-editor';
 import { PrescriptionEditor } from '@/components/gesdoc/consultation/prescription-editor';
 import { Field, NativeSelect, Panel, Textarea } from '@/components/gesdoc/fields';
+import { KeyResults, type KeyResult } from '@/components/gesdoc/patient-lab';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -39,6 +40,7 @@ type Props = {
     patient: { id: number; file_number: string; full_name: string; sex: string; age: number | null; phone: string | null; birth_date: string | null; is_minor: boolean; coverage_type: string };
     allergies: { id: number; label: string; note: string | null }[];
     history: { id: number; type: string; label: string; note: string | null; date: string | null }[];
+    keyResults: KeyResult[];
     previous: { id: number; started_at: string; doctor: string | null; reason: string | null; diagnosis: string | null; plan: string | null; weight: number | null; bp_systolic: number | null; bp_diastolic: number | null }[];
     prescriptions: Prescription[];
     documents: { id: number; number: string; type: string; title: string; issued_at: string }[];
@@ -490,6 +492,10 @@ export default function ConsultationShow(props: Props) {
                                     ))}
                                 </ul>
                             )}
+                        </Panel>
+
+                        <Panel title={t('Derniers résultats clés')}>
+                            <KeyResults items={props.keyResults} />
                         </Panel>
 
                         <Panel title={t('Antécédents')}>

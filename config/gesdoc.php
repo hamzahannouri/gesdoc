@@ -19,6 +19,12 @@ return [
         'day_before_from' => '10:00',    // the day-before reminder leaves from this hour
     ],
 
+    // RG-DO-02: optional ClamAV daemon (docker compose --profile antivirus).
+    'clamav' => [
+        'host' => env('GESDOC_CLAMAV_HOST'),
+        'port' => env('GESDOC_CLAMAV_PORT', 3310),
+    ],
+
     'default_settings' => [
         'no_show_threshold' => 3,          // RG-AG-04
         'no_show_window_months' => 12,
@@ -40,6 +46,7 @@ return [
             'bmi' => [18.5, 25],
         ],
         'vaccine_booster_days' => 365,     // default proposal for RG-CO-06
+        'storage_quota_mb' => 2048,        // RG-DO-01, replaced by the plan's quota in lot 2 SaaS
         'reminders_enabled' => true,       // RA-01, only for patients who consented (RG-RA-01)
         'reminder_two_hours' => true,
         // RA-03. Variables: {patient} {date} {heure} {cabinet} {telephone} {lien}. No reason, no specialty (RG-RA-02).

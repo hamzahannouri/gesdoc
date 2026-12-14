@@ -8,6 +8,7 @@ use App\Models\Consultation;
 use App\Models\InsuranceOrganism;
 use App\Models\MedicalHistory;
 use App\Models\Patient;
+use App\Models\PatientFile;
 use App\Services\Audit;
 use App\Services\Sequence;
 use App\Support\CurrentCabinet;
@@ -100,6 +101,22 @@ class PatientController extends Controller
             $data['vitalsSeries'] = $patient->consultations()->orderBy('started_at')
                 ->get(['started_at', 'weight', 'bp_systolic', 'bp_diastolic', 'glycemia', 'bmi'])
                 ->map(fn ($c) => ['date' => local_dt($c->started_at, 'Y-m-d', $tz)] + $c->only(['weight', 'bp_systolic', 'bp_diastolic', 'glycemia', 'bmi']));
+        }
+
+        // 4.10: the assistant scans documents and enters values; only clinical roles open them.
+        if ($clinical || $this->current->can('documents.upload')) {
+            $data['files'] = $patient->files()->with('uploader:id,name')->orderByDesc('document_date')->orderByDesc('id')->get()
+                ->map(fn (PatientFile $f) => [
+                    'id' => $f->id, 'category' => $f->category, 'title' => $f->title, 'document_date' => $f->document_date->toDateString(),
+                    'mime' => $f->mime, 'size' => $f->size, 'scan_status' => $f->scan_status, 'uploaded_by' => $f->uploader?->name,
+                ]);
+            $data['fileCategories'] = PatientFile::CATEGORIES;
+            $lab = LabController::patientData($patient);
+            $data['labTests'] = $clinical ? $lab['labTests'] : $lab['labTests']->map(fn ($t) => [...$t, 'target' => null]);
+            if ($clinical) {
+                $data['labResults'] = $lab['labResults'];
+                $data['keyResults'] = LabController::latestKey($patient);
+            }
         }
 
         return Inertia::render('patients/show', $data);

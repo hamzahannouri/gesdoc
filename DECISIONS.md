@@ -81,6 +81,17 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 - **Crédits SMS** : chaque cabinet a un solde ; un SMS consomme 1 crédit par tranche de 160 caractères (70 en arabe). Sans crédit, le rappel est noté en échec avec la raison. Recharge pour l'instant par la commande `gesdoc:sms-credits {cabinet} {nombre}`, en attendant la console SaaS. WhatsApp et e-mail ne consomment pas de crédits.
 - **Rappels de suivi** : le médecin ou l'assistante programme une date ; le patient reçoit une invitation à prendre RDV, sans le motif (le motif reste interne).
 
+## Lot 2 : documents et résultats d'analyses (section 4.10)
+
+- Les fichiers sont chiffrés par l'application (clé `APP_KEY`) avant d'être écrits sur le disque privé, avec leur empreinte SHA-256 vérifiée à chaque lecture. Ils ne sont jamais servis en direct : la visionneuse demande un lien signé valable 5 minutes, réservé à un membre connecté du cabinet qui a l'accès clinique.
+- L'antivirus est ClamAV (`docker compose --profile antivirus`). Sans `GESDOC_CLAMAV_HOST`, le fichier est accepté et marqué « non analysé ». Si ClamAV est configuré mais injoignable, l'envoi est refusé plutôt qu'accepté sans contrôle.
+- L'assistante peut ajouter des documents et saisir des résultats (DO-01, DO-05), mais elle ne les ouvre pas et ne voit pas les courbes, sauf si le médecin lui donne l'accès clinique temporaire. Seul un médecin retire un document ; le retrait est réversible (suppression douce).
+- Quota de stockage : 2 Go par cabinet en attendant les formules du SaaS (section 4.13).
+- Référentiel commun de 10 analyses (DO-05) avec unités de conversion (glycémie et cholestérol en g/L ou mmol/L, hémoglobine en g/dL ou g/L). Les valeurs normales sont des valeurs adultes indicatives, à vérifier par le médecin. Chaque cabinet peut ajouter ses propres analyses ; un code déjà présent dans le référentiel commun est refusé.
+- La courbe utilise la valeur convertie dans l'unité de référence ; la valeur et l'unité saisies restent affichées (RG-DO-03). Une correction garde l'ancienne valeur, son auteur, la date et le motif (RG-DO-04).
+- La visionneuse affiche les PDF, JPEG et PNG. Le HEIC (photos d'iPhone) est accepté mais proposé en téléchargement, car beaucoup de navigateurs ne l'affichent pas.
+- DO-04 (visionneuse DICOM, priorité « Could ») est repoussé.
+
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.

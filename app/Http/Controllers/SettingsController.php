@@ -80,6 +80,7 @@ class SettingsController extends Controller
                 'conventions' => CabinetConvention::query()->get(['id', 'insurance_organism_id', 'rate', 'active', 'notes']),
             ],
             'rappels' => ReminderController::settingsProps($this->current, app(ReminderService::class)),
+            'analyses' => LabController::settingsProps() + ['canEditLab' => $this->current->can('clinical.write')],
             'export' => [],
             default => abort(404),
         };

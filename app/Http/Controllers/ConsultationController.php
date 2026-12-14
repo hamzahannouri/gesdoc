@@ -81,6 +81,7 @@ class ConsultationController extends Controller
             'allergies' => $history->where('type', 'allergy')->map(fn ($h) => ['id' => $h->id, 'label' => $h->label, 'note' => $h->note])->values(),
             'history' => $history->where('type', '!=', 'allergy')->map(fn (MedicalHistory $h) => $h->only(['id', 'type', 'label', 'note']) + ['date' => $h->date?->toDateString()])->values(),
             'historyTypes' => MedicalHistory::TYPES,
+            'keyResults' => LabController::latestKey($patient),
             'previous' => $previous->map(fn ($c) => [
                 'id' => $c->id,
                 'started_at' => $c->started_at->toIso8601String(),
