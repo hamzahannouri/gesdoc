@@ -90,7 +90,10 @@ export default function Dashboard({ appointments, counts, cashToday, alerts }: P
                     </Panel>
 
                     {cashToday && (
-                        <Panel title={t('Encaissements du jour')} actions={<Link href="/caisse" className="text-sm text-primary">{t('Caisse')}</Link>}>
+                        <Panel
+                            title={can('billing.read') ? t('Encaissements du jour') : t('Mes encaissements du jour')}
+                            actions={can('billing.read') ? <Link href="/caisse" className="text-sm text-primary">{t('Caisse')}</Link> : <Link href="/statistiques" className="text-sm text-primary">{t('Mes statistiques')}</Link>}
+                        >
                             <ul className="space-y-1 text-sm">
                                 {Object.entries(METHOD_LABELS).map(([k, label]) => (
                                     <li key={k} className="flex justify-between">

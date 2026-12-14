@@ -92,6 +92,15 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 - La visionneuse affiche les PDF, JPEG et PNG. Le HEIC (photos d'iPhone) est accepté mais proposé en téléchargement, car beaucoup de navigateurs ne l'affichent pas.
 - DO-04 (visionneuse DICOM, priorité « Could ») est repoussé.
 
+## Lot 2 : statistiques (section 4.11)
+
+- Un « nouveau patient » est un patient dont la première consultation au cabinet tombe dans la période (et, avec le filtre, chez ce médecin). C'est plus utile que la date de création de la fiche, qui peut précéder la première venue.
+- Le taux d'absence compte seulement les rendez-vous déjà passés et non annulés.
+- La recette est ce qui a été encaissé dans la période (régularisations comprises), rattaché au médecin de la note d'honoraires. Le facturé et la part attendue des organismes sont donnés à côté.
+- RG-ST-01 : l'assistante n'a pas de statistiques. Le collaborateur voit uniquement ses propres chiffres. L'administrateur voit l'activité et l'argent, sans les diagnostics. Les diagnostics et la répartition par âge et par sexe sont réservés aux médecins.
+- Les diagnostics sont comptés par code CIM-10, car le diagnostic en texte libre est chiffré en base. Les consultations sans code sont signalées, pas devinées.
+- Export Excel : un vrai fichier .xlsx écrit sans bibliothèque externe (5 onglets). Export PDF : une page imprimable, enregistrée en PDF depuis le navigateur, comme les autres impressions. Période limitée à deux ans.
+
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.

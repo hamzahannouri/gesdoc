@@ -52,8 +52,10 @@ class DashboardController extends Controller
         }
 
         $cashToday = null;
-        if ($current->can('billing.read')) {
+        // ST-01: a collaborating doctor sees the receipts of his own notes only (RG-ST-01).
+        if ($current->can('billing.read') || $current->can('billing.read_own')) {
             $cashToday = Payment::query()->whereBetween('paid_at', [$dayStart, $dayEnd])
+                ->when(! $current->can('billing.read'), fn ($q) => $q->whereHas('invoice', fn ($i) => $i->where('doctor_id', auth()->id())))
                 ->selectRaw('method, sum(amount_cents) as total')->groupBy('method')->pluck('total', 'method');
         }
 

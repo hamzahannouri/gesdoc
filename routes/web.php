@@ -20,6 +20,7 @@ use App\Http\Controllers\PatientFileController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StatsController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\WaitingRoomController;
 use Illuminate\Support\Facades\Route;
@@ -166,6 +167,11 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('patients/{patient}/objectifs', [LabController::class, 'saveTarget'])->name('lab-targets.save');
         Route::post('parametres/analyses', [LabController::class, 'saveTest'])->name('lab-tests.save');
     });
+
+    // 4.11 Statistics (access checked in the controller: stats.read or stats.read_own)
+    Route::get('statistiques', [StatsController::class, 'index'])->name('stats.index');
+    Route::get('statistiques/excel', [StatsController::class, 'export'])->name('stats.export');
+    Route::get('statistiques/imprimer', [StatsController::class, 'print'])->name('stats.print');
 
     // 4.12 Users and cabinet settings
     Route::middleware('can:settings.read')->group(function () {

@@ -19,6 +19,7 @@ Stack : Laravel 13, React 19 + TypeScript via Inertia, Tailwind 4, PostgreSQL 16
 - **Sécurité** : isolation stricte par cabinet (code + sécurité au niveau des lignes PostgreSQL), journal d'audit chaîné et non modifiable, notes cliniques chiffrées, 2FA disponible.
 - **Rappels** (lot 2) : la veille et 2 heures avant, par SMS, WhatsApp ou e-mail, avec un lien pour confirmer ou annuler, modèles FR/AR, crédits SMS, rappels de suivi. Aucun fournisseur d'envoi n'est branché : les messages sont écrits dans le journal (`storage/logs`).
 - **Documents et résultats d'analyses** (lot 2) : PDF et photos chiffrés dans le dossier, classés par type et par date, visionneuse avec zoom et liens signés de 5 minutes, antivirus ClamAV en option, saisie des résultats biologiques avec conversion d'unités, courbes avec valeurs normales et objectifs du patient, derniers résultats clés dans la fiche et la consultation.
+- **Statistiques** (lot 2) : activité par période, par médecin et par acte, nouveaux patients, taux d'absence, recette par mode de paiement, diagnostics fréquents et patientèle par âge et par sexe, export Excel et PDF.
 - **AMO et tiers payant** (lot 2) : organismes, conventions, part organisme et suivi des remboursements, feuille de soins, accords préalables.
 - **Interface FR/AR** avec affichage de droite à gauche en arabe.
 - **Mode hors ligne** en lecture seule : copie chiffrée par code PIN des rendez-vous d'aujourd'hui et de demain et des fiches essentielles, ouverte sur /hors-ligne quand le réseau tombe.
