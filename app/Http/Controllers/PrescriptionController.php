@@ -12,6 +12,7 @@ use App\Models\PrescriptionTemplate;
 use App\Services\Audit;
 use App\Services\Sequence;
 use App\Support\CurrentCabinet;
+use App\Support\Verification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -249,6 +250,7 @@ class PrescriptionController extends Controller
             $prescription->number = Sequence::nextFormatted($prescription->cabinet_id, 'prescription', 'ORD');
             $prescription->issued_at = now();
             $prescription->status = 'issued';
+            $prescription->verify_token = Verification::token();
             $prescription->snapshot_html = $this->render($prescription);
             $prescription->save();
 

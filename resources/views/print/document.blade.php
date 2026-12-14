@@ -6,5 +6,6 @@
 @if($document->recipient)<p><strong>{{ $locale === 'ar' ? 'إلى' : 'À l\'attention de' }} :</strong> {{ $document->recipient }}</p>@endif
 <div style="white-space:pre-wrap;font-size:13px;margin-top:12px">{{ $document->body }}</div>
 <div class="sign"><div>{{ $locale === 'ar' ? 'توقيع وختم الطبيب' : 'Signature et cachet du médecin' }}</div></div>
+@include('print._verify', ['token' => $document->verify_token, 'locale' => $locale])
 <div class="foot">{{ $cabinet->name }} · {{ $document->number }}</div>
 @endsection

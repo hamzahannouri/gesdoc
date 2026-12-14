@@ -8,6 +8,7 @@ use App\Models\MedicalDocument;
 use App\Services\Audit;
 use App\Services\Sequence;
 use App\Support\CurrentCabinet;
+use App\Support\Verification;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -81,6 +82,7 @@ class DocumentController extends Controller
             'rest_days' => $data['rest_days'] ?? null,
             'recipient' => $data['recipient'] ?? null,
             'issued_at' => now(),
+            'verify_token' => Verification::token(),
         ]));
         Audit::log('document.issue', $document, ['number' => $document->number, 'type' => $document->type]);
 

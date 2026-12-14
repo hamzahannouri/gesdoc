@@ -22,6 +22,8 @@ th{background:#f3f4f6}
 .box{border:1px solid #ccc;padding:8px;margin:8px 0}
 .sign{margin-top:36px;display:flex;justify-content:flex-end}
 .sign div{width:45%;border-top:1px solid #999;padding-top:4px;text-align:center}
+.verify{display:flex;align-items:center;gap:8px;margin-top:10px}
+.verify svg{width:22mm;height:22mm}
 .foot{margin-top:24px;border-top:1px solid #ccc;padding-top:6px;font-size:10px;color:#555}
 .cancelled{color:#b91c1c;font-weight:bold;font-size:16px;border:2px solid #b91c1c;padding:4px 8px;display:inline-block;margin:6px 0}
 .toolbar{position:fixed;top:8px;inset-inline-end:8px}

@@ -37,5 +37,6 @@
 </ol>
 @if($prescription->notes)<div class="box">{{ $prescription->notes }}</div>@endif
 <div class="sign"><div>{{ $rtl ? 'توقيع وختم الطبيب' : 'Signature et cachet du médecin' }}</div></div>
+@include('print._verify', ['token' => $prescription->verify_token, 'locale' => $locale])
 <div class="foot">{{ $cabinet->name }} · {{ $prescription->number }}</div>
 @endsection

@@ -13,10 +13,12 @@ use App\Http\Controllers\OfflineController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\WaitingRoomController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('locale', LocaleController::class)->name('locale.update');
+Route::get('verifier/{token}', [VerificationController::class, 'show'])->middleware('throttle:30,1')->name('verify.show');
 Route::get('hors-ligne', [OfflineController::class, 'page'])->name('offline.page');
 
 Route::middleware(['auth', '2fa'])->group(function () {
