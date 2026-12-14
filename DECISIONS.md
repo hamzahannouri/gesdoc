@@ -138,6 +138,14 @@ Le travail du lot 3 est sur la branche `feature/lot3`, partie de `feature/lot2`.
 - **Droits** : médecins et assistante. L'administrateur n'y a pas accès.
 - **Pas de lien automatique** avec les actes au cabinet ni avec les dépenses pour l'instant : un vaccin fait en consultation ne sort pas du stock tout seul. À décider avec l'assistante.
 
+## Lot 3 : dictée vocale (CO-08)
+
+- **Désactivée par défaut**, à deux niveaux : la plateforme choisit un mode (`GESDOC_DICTATION_DRIVER`), puis chaque cabinet l'active dans Paramètres > Cabinet. Seuls les médecins (droit d'écrire au dossier) la voient.
+- **Mode `server`** (recommandé) : le navigateur enregistre au plus 2 minutes, GesDoc envoie l'audio à un serveur de transcription compatible OpenAI (par exemple Whisper auto-hébergé au Maroc, `GESDOC_STT_URL`), puis renvoie le texte. L'audio n'est jamais stocké ; le journal d'audit garde seulement la taille et la langue.
+- **Mode `browser`** : reconnaissance vocale du navigateur, sans serveur. La voix part chez l'éditeur du navigateur, hors de l'hébergement GesDoc, d'où un avertissement dans les paramètres.
+- **Langues** : français et arabe (ar-MA), au choix sur le bouton. Le texte s'ajoute à la fin du champ et s'enregistre comme une saisie normale.
+- **Interactions médicamenteuses** : non faites, le cahier des charges les réserve au choix d'une base sous licence.
+
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.
@@ -145,5 +153,7 @@ Les points de la section 11.1 du cahier des charges : spécialité, accès de l'
 Pour le stock : sortie automatique quand un acte (vaccin, injection) est saisi en consultation, ou sortie à la main comme aujourd'hui.
 
 Pour le portail patient : ouvert à toutes les formules ou réservé au Pro, délai minimum et délai de déplacement par défaut, création de fiches par les patients eux-mêmes.
+
+Pour la dictée : mode `browser` acceptable ou non au regard de la loi 09-08 (la voix sort de l'hébergement), sinon prévoir un serveur de transcription hébergé au Maroc pour le mode `server`.
 
 Pour le SaaS : prix hors taxes ou TTC, coordonnées bancaires et mentions légales de l'éditeur, conditions générales d'utilisation, choix d'un prestataire de paiement par carte.

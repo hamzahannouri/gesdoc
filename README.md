@@ -120,6 +120,10 @@ Chaque cabinet peut publier une page publique à l'adresse `/c/<adresse>` (Param
 
 Le menu Stock suit les consommables et vaccins : entrées par lot avec date de péremption, sorties qui prennent d'abord les lots qui périment le plus tôt, inventaire et mise au rebut. Les alertes de seuil et de péremption apparaissent aussi sur le tableau de bord.
 
+## Dictée vocale (lot 3)
+
+Le bouton « Dicter » des notes de consultation est désactivé par défaut. Mets `GESDOC_DICTATION_DRIVER=server` avec `GESDOC_STT_URL` (serveur de transcription compatible OpenAI, par exemple Whisper auto-hébergé), ou `browser` pour la reconnaissance vocale du navigateur, puis coche l'option dans Paramètres > Cabinet. L'audio n'est jamais stocké.
+
 ## Antivirus des documents
 
 Lancez ClamAV avec `docker compose --profile antivirus up -d`, puis mettez `GESDOC_CLAMAV_HOST=clamav` dans `.env`. Sans antivirus, les documents sont acceptés et marqués « non analysé ».
@@ -133,7 +137,7 @@ createdb -O gesdoc gesdoc_test
 php artisan test
 ```
 
-109 tests couvrent : portail patient (code SMS, créneaux, déplacement), stock (lots, péremption, inventaire), isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
+114 tests couvrent : dictée vocale (modes, droits, aucun audio gardé), portail patient (code SMS, créneaux, déplacement), stock (lots, péremption, inventaire), isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
 
 ## Structure
 

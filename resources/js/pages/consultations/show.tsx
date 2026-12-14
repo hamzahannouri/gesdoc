@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { PrescriptionTemplate } from '@/components/gesdoc/consultation/prescription-editor';
 import { PrescriptionEditor } from '@/components/gesdoc/consultation/prescription-editor';
+import { DictationButton, appendDictation } from '@/components/gesdoc/dictation-button';
 import { Field, NativeSelect, Panel, Textarea } from '@/components/gesdoc/fields';
 import { KeyResults, type KeyResult } from '@/components/gesdoc/patient-lab';
 import { Button } from '@/components/ui/button';
@@ -337,7 +338,21 @@ export default function ConsultationShow(props: Props) {
                                     ['plan', 'Conduite à tenir', 3],
                                 ] as const).map(([k, label, rows]) => (
                                     <Field key={k} label={t(label)}>
-                                        <Textarea rows={rows} disabled={!editable} value={form[k]} onChange={(e) => set(k, e.target.value)} onBlur={() => save(true)} />
+                                        <div className="relative">
+                                            <Textarea rows={rows} disabled={!editable} value={form[k]} onChange={(e) => set(k, e.target.value)} onBlur={() => save(true)} className="pe-20" />
+                                            {editable && (
+                                                <DictationButton
+                                                    className="absolute end-1.5 top-1.5"
+                                                    onText={(text) => {
+                                                        const value = appendDictation(formRef.current[k] ?? '', text);
+                                                        set(k, value);
+                                                        formRef.current = { ...formRef.current, [k]: value };
+                                                        dirtyRef.current = true;
+                                                        void save(true);
+                                                    }}
+                                                />
+                                            )}
+                                        </div>
                                     </Field>
                                 ))}
                                 <Field label={t('Codes CIM-10 (facultatif, séparés par des virgules)')}>

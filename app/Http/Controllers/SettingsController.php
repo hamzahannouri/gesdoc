@@ -46,7 +46,7 @@ class SettingsController extends Controller
         ];
 
         $props += match ($tab) {
-            'cabinet' => ['cabinet' => $cabinet->only(['id', 'name', 'specialty', 'address', 'city', 'phone', 'email', 'inpe', 'ordre_number', 'ice', 'tax_id', 'timezone', 'locale']), 'settings' => $cabinet->allSettings()],
+            'cabinet' => ['cabinet' => $cabinet->only(['id', 'name', 'specialty', 'address', 'city', 'phone', 'email', 'inpe', 'ordre_number', 'ice', 'tax_id', 'timezone', 'locale']), 'settings' => $cabinet->allSettings(), 'dictationDriver' => config('gesdoc.dictation.driver')],
             'equipe' => ['members' => Membership::query()->where('cabinet_id', $cabinet->id)->with('user')->orderBy('role')->get()->map(fn (Membership $m) => [
                 'id' => $m->id,
                 'user_id' => $m->user_id,
@@ -110,6 +110,7 @@ class SettingsController extends Controller
             'settings.session_timeout_minutes' => ['integer', 'between:15,60'],
             'settings.consultation_edit_hours' => ['integer', 'between:1,72'],
             'settings.collaborators_see_all_patients' => ['boolean'],
+            'settings.dictation_enabled' => ['boolean'],
             'settings.assistant_discount_cap_cents' => ['integer', 'min:0'],
             'settings.vat_mode' => [Rule::in(['exempt', 'standard'])],
             'settings.vaccine_booster_days' => ['integer', 'between:7,3650'],

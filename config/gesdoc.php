@@ -9,6 +9,19 @@ return [
     // Empty = documents open as print-ready HTML pages (browser "Save as PDF").
     'gotenberg_url' => env('GOTENBERG_URL'),
 
+    // CO-08 (lot 3): voice dictation of consultation notes. Off by default.
+    //  - "browser": speech recognition built into the browser (Chrome, Edge, Safari). The browser
+    //    maker processes the audio on its own servers, outside GesDoc's hosting.
+    //  - "server": the audio goes to a transcription server you host (any endpoint compatible with
+    //    POST /v1/audio/transcriptions, such as a Whisper server). Nothing is kept by GesDoc.
+    'dictation' => [
+        'driver' => env('GESDOC_DICTATION_DRIVER', 'off'),
+        'url' => env('GESDOC_STT_URL'),
+        'token' => env('GESDOC_STT_TOKEN'),
+        'model' => env('GESDOC_STT_MODEL', 'whisper-1'),
+        'timeout' => (int) env('GESDOC_STT_TIMEOUT', 60),
+    ],
+
     // Section 4.9. Real SMS / WhatsApp providers are not wired yet: the "log" driver writes
     // each message to the application log instead of sending it.
     'reminders' => [
@@ -84,6 +97,7 @@ return [
             'fr' => '{code} est votre code pour le {cabinet}. Il expire dans 10 minutes.',
             'ar' => '{code} هو رمزكم لدى {cabinet}. ينتهي بعد 10 دقائق.',
         ],
+        'dictation_enabled' => false,      // CO-08, only if the platform has a dictation driver
         'reminders_enabled' => true,       // RA-01, only for patients who consented (RG-RA-01)
         'reminder_two_hours' => true,
         // RA-03. Variables: {patient} {date} {heure} {cabinet} {telephone} {lien}. No reason, no specialty (RG-RA-02).

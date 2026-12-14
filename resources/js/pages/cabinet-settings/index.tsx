@@ -67,7 +67,7 @@ export default function CabinetSettings(props: Props) {
     );
 }
 
-function CabinetTab({ cabinet, settings, canWrite }: Props) {
+function CabinetTab({ cabinet, settings, canWrite, dictationDriver }: Props) {
     const t = useT();
     const form = useForm({
         name: cabinet.name ?? '', specialty: cabinet.specialty ?? '', address: cabinet.address ?? '', city: cabinet.city ?? '',
@@ -83,6 +83,7 @@ function CabinetTab({ cabinet, settings, canWrite }: Props) {
             vaccine_booster_days: settings.vaccine_booster_days,
             opening_time: settings.opening_time,
             closing_time: settings.closing_time,
+            dictation_enabled: Boolean(settings.dictation_enabled),
         },
     });
     const { data, setData, errors } = form;
@@ -134,6 +135,19 @@ function CabinetTab({ cabinet, settings, canWrite }: Props) {
                         <input type="checkbox" disabled={!canWrite} checked={data.settings.collaborators_see_all_patients} onChange={(e) => s('collaborators_see_all_patients', e.target.checked)} />
                         {t('Les médecins collaborateurs voient tous les patients du cabinet')}
                     </label>
+                    {(dictationDriver === 'browser' || dictationDriver === 'server') && (
+                        <div className="grid gap-1 sm:col-span-2">
+                            <label className="flex items-center gap-2 text-sm">
+                                <input type="checkbox" disabled={!canWrite} checked={data.settings.dictation_enabled} onChange={(e) => s('dictation_enabled', e.target.checked)} />
+                                {t('Permettre la dictée vocale des notes de consultation')}
+                            </label>
+                            <p className="text-xs text-muted-foreground">
+                                {dictationDriver === 'browser'
+                                    ? t('La dictée utilise la reconnaissance vocale du navigateur : la voix est traitée par l\'éditeur du navigateur (Google, Apple ou Microsoft), hors de l\'hébergement GesDoc. À valider au regard de la loi 09-08 avant de l\'activer.')
+                                    : t('La voix est envoyée au serveur de transcription de la plateforme, puis effacée. Ni l\'enregistrement ni le texte ne sont gardés en dehors du dossier.')}
+                            </p>
+                        </div>
+                    )}
                 </div>
             </Panel>
             {canWrite && (

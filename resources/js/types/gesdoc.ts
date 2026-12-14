@@ -10,6 +10,7 @@ export type CabinetRef = {
     trial_ends_at?: string | null;
     cancelled_at?: string | null;
     period_ends_at?: string | null;
+    dictation?: 'browser' | 'server' | null;
 };
 
 export type Announcement = { id: number; level: 'info' | 'maintenance'; message: string; starts_at: string; ends_at: string | null };

@@ -11,6 +11,7 @@ use App\Http\Controllers\Console\OrganismController;
 use App\Http\Controllers\Console\PlatformController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DictationController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\LabController;
@@ -165,6 +166,9 @@ Route::middleware(['auth', '2fa'])->group(function () {
     });
 
     // FA-07 / FA-08 Expenses and monthly export
+    // CO-08 Voice dictation through a self-hosted transcription server
+    Route::post('dictee', [DictationController::class, 'transcribe'])->middleware(['can:clinical.write', 'throttle:30,1'])->name('dictation.transcribe');
+
     // 4.15 Simple stock (SK-01)
     Route::middleware('can:stock.manage')->group(function () {
         Route::get('stock', [StockController::class, 'index'])->name('stock.index');

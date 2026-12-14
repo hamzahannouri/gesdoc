@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\DictationController;
 use App\Models\Announcement;
 use App\Models\Plan;
 use App\Support\CurrentCabinet;
@@ -57,6 +58,7 @@ class HandleInertiaRequests extends Middleware
                 'trial_ends_at' => $current->cabinet()->trial_ends_at?->toIso8601String(),
                 'cancelled_at' => $current->cabinet()->cancelled_at?->toIso8601String(),
                 'period_ends_at' => $current->cabinet()->period_ends_at?->toIso8601String(),
+                'dictation' => DictationController::mode($current),
             ] : null,
             'announcements' => fn () => $user ? Announcement::query()->current()->latest('starts_at')->limit(3)->get()
                 ->map(fn (Announcement $a) => ['id' => $a->id, 'level' => $a->level,
