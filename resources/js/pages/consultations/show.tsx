@@ -276,6 +276,11 @@ export default function ConsultationShow(props: Props) {
                             </span>
                         )}
                         {editable && <Button variant="outline" onClick={() => save(false)}>{t('Enregistrer')}</Button>}
+                        {patient.coverage_type && patient.coverage_type !== 'none' && (
+                            <Button variant="outline" asChild>
+                                <a href={`/consultations/${c.id}/feuille-de-soins`} target="_blank" rel="noreferrer"><Printer className="size-4" /> {t('Feuille de soins')}</a>
+                            </Button>
+                        )}
                         <Button variant="outline" onClick={() => setFuOpen(true)}><CalendarPlus className="size-4" /> {t('Prochain RDV')}</Button>
                         {c.status === 'open' && <Button onClick={close}><CheckCircle2 className="size-4" /> {t('Clôturer')}</Button>}
                         {c.status === 'closed' && <span className="flex items-center gap-1 rounded bg-muted px-2 py-1 text-sm"><Lock className="size-4" /> {t('Clôturée')}</span>}

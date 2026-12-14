@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'locale' => $user->locale,
                     'two_factor_enabled' => $user->hasEnabledTwoFactorAuthentication(),
+                    'is_super_admin' => (bool) $user->is_super_admin,
                 ] : null,
                 'role' => $current->role()?->value,
                 'role_label' => $current->role()?->label(),

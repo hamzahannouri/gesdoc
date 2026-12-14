@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarDays, Clock3, HandCoins, LayoutGrid, Receipt, Settings2, Users, Wallet } from 'lucide-react';
+import { Building2, CalendarDays, Clock3, FileCheck2, HandCoins, LayoutGrid, Receipt, Settings2, Users, Wallet } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -20,7 +20,7 @@ export function AppSidebar() {
     const t = useT();
     const can = useCan();
     const { dir } = useLocale();
-    const { cabinet } = usePage().props;
+    const { cabinet, auth } = usePage().props;
 
     const items: (NavItem & { ability?: string })[] = [
         { title: t('Tableau de bord'), href: '/dashboard', icon: LayoutGrid },
@@ -29,6 +29,7 @@ export function AppSidebar() {
         { title: t('Patients'), href: '/patients', icon: Users, ability: 'patients.read' },
         { title: t('Caisse'), href: '/caisse', icon: Wallet, ability: 'billing.read' },
         { title: t("Notes d'honoraires"), href: '/factures', icon: Receipt, ability: 'billing.read' },
+        { title: t('Accords préalables'), href: '/accords-prealables', icon: FileCheck2, ability: 'amo.manage' },
         { title: t('Dépenses'), href: '/depenses', icon: HandCoins, ability: 'expenses.manage' },
         { title: t('Paramètres du cabinet'), href: '/parametres', icon: Settings2, ability: 'settings.read' },
     ];
@@ -49,7 +50,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={items.filter((i) => !i.ability || can(i.ability))} />
+                <NavMain items={[
+                    ...items.filter((i) => !i.ability || can(i.ability)),
+                    ...(auth.user?.is_super_admin ? [{ title: t('Organismes (console)'), href: '/console/organismes', icon: Building2 }] : []),
+                ]} />
             </SidebarContent>
 
             <SidebarFooter>

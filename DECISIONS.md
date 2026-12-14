@@ -61,6 +61,16 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 - **Écrans en arabe** : les écrans de sécurité (2FA, mot de passe, apparence) sont traduits.
 - **Dépôt Git** : la version Laravel + React est sur `main`. L'ancienne version Next.js est gardée telle quelle sur la branche `archive/nextjs`.
 
+## Lot 2 : AMO et tiers payant (section 4.8)
+
+- **Organismes** : une liste commune à tous les cabinets (CNSS, CNOPS, mutuelles, assurances), tenue par l'administrateur de la plateforme dans la console `/console/organismes`. La console exige la double authentification. La CNOPS reste dans la liste avec une note sur son passage à la CNSS (loi 54-23, confirmée seulement par la presse).
+- **Patient** : le type de couverture choisit l'organisme par défaut ; choisir un organisme met le type à jour. « Aucune » efface l'organisme et le numéro.
+- **Conventions** : chaque cabinet déclare dans Paramètres > Tiers payant les organismes avec qui il a une convention et la part payée par l'organisme. Sans convention active, le tiers payant n'est pas proposé à la caisse.
+- **Tiers payant** : la part de l'organisme est calculée sur le total (arrondi au centime) et le patient ne peut payer que le reste. Le suivi se fait note par note : à envoyer, envoyée (référence du bordereau), payée (montant reçu), rejetée. Un rejet remet tout le montant à la charge du patient. Si l'organisme paie moins que prévu, l'écart est noté mais pas refacturé automatiquement.
+- **Transmission** : sur papier pour l'instant. Aucun échange électronique avec la CNSS ou la CNOPS, faute d'interface publique.
+- **Feuille de soins** : pré-remplie depuis la consultation (patient, organisme, actes avec cotation lettre clé + coefficient, ordonnances émises). Elle ne montre jamais le diagnostic ; le médecin le remplit à la main s'il le faut.
+- **Accords préalables** : demandes suivies par statut (en attente, accordé, refusé, annulé). Une demande en attente sans nouvelles depuis 15 jours (réglable) est signalée « à relancer ».
+
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.

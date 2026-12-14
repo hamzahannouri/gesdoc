@@ -112,6 +112,14 @@ export type InvoiceSummary = {
     credited_cents: number;
     due_cents: number;
     status: string;
+    organism_share_cents?: number;
+    organism?: string | null;
+    organism_rate?: number | null;
+    claim_status?: string | null;
+    claim_reference?: string | null;
+    claim_sent_on?: string | null;
+    organism_paid_on?: string | null;
+    organism_paid_cents?: number | null;
 };
 
 export type CashSessionInfo = {

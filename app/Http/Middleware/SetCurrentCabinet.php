@@ -31,6 +31,9 @@ class SetCurrentCabinet
         $membership = $user->current_cabinet_id ? $user->membershipFor($user->current_cabinet_id) : null;
         if (! $membership) {
             $membership = $user->memberships()->where('is_active', true)->orderBy('id')->first();
+            if (! $membership && $user->is_super_admin && $request->is('console', 'console/*')) {
+                return $next($request); // platform staff need no cabinet for the console
+            }
             if (! $membership) {
                 return $this->signOut($request, __('Aucun cabinet actif n\'est associé à votre compte.'));
             }

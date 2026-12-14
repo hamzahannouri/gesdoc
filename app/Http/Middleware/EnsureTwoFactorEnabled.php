@@ -16,7 +16,9 @@ class EnsureTwoFactorEnabled
         $role = app(CurrentCabinet::class)->role();
         $user = $request->user();
 
-        if (config('gesdoc.enforce_2fa') && $user && $role && $role->value !== 'assistante'
+        $needs = ($role && $role->value !== 'assistante') || ($user?->is_super_admin && $request->is('console', 'console/*'));
+
+        if (config('gesdoc.enforce_2fa') && $user && $needs
             && ! $user->hasEnabledTwoFactorAuthentication()
             && ! $request->routeIs('security.*', 'two-factor.*', 'password.*', 'user-password.*', 'logout', 'locale.update')) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('Activez la double authentification pour continuer.')]);

@@ -8,7 +8,7 @@ import { formatDateTime, money, toCents, useTimezone } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import type { Paginated } from '@/types/gesdoc';
 
-type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'modeles' | 'journal' | 'export';
+type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'conventions' | 'modeles' | 'journal' | 'export';
 type Props = {
     tab: Tab;
     canWrite: boolean;
@@ -23,6 +23,7 @@ const TABS: [Tab, string, (p: Props) => boolean][] = [
     ['equipe', 'Équipe et droits', () => true],
     ['horaires', 'Horaires et types de RDV', () => true],
     ['actes', 'Actes et tarifs', () => true],
+    ['conventions', 'Tiers payant', () => true],
     ['modeles', 'Modèles de documents', () => true],
     ['journal', "Journal d'audit", (p) => p.canAudit],
     ['export', 'Export des données', (p) => p.canExport],
@@ -51,6 +52,7 @@ export default function CabinetSettings(props: Props) {
                 {props.tab === 'equipe' && <TeamTab {...props} />}
                 {props.tab === 'horaires' && <ScheduleTab {...props} />}
                 {props.tab === 'actes' && <ActsTab {...props} />}
+                {props.tab === 'conventions' && <ConventionsTab {...props} />}
                 {props.tab === 'modeles' && <TemplatesTab {...props} />}
                 {props.tab === 'journal' && <AuditTab {...props} />}
                 {props.tab === 'export' && <ExportTab />}
@@ -303,7 +305,7 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
 
 function ActsTab({ acts, kinds, canWrite }: Props) {
     const t = useT();
-    const empty = { id: null as number | null, code: '', label: '', kind: 'consultation', key_letter: '', price: '', min: '', max: '', active: true };
+    const empty = { id: null as number | null, code: '', label: '', kind: 'consultation', key_letter: '', coefficient: '', price: '', min: '', max: '', active: true };
     const [form, setForm] = useState(empty);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const KIND_LABELS: Record<string, string> = { consultation: 'Consultation', technique: 'Acte technique', vaccination: 'Vaccination', chirurgie: 'Petite chirurgie', produit: 'Produit fourni' };
@@ -312,7 +314,7 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
         router.post(
             '/parametres/actes',
             {
-                id: form.id, code: form.code, label: form.label, kind: form.kind, key_letter: form.key_letter || null,
+                id: form.id, code: form.code, label: form.label, kind: form.kind, key_letter: form.key_letter || null, coefficient: form.coefficient === '' ? null : form.coefficient,
                 price_cents: toCents(form.price), min_price_cents: form.min ? toCents(form.min) : null, max_price_cents: form.max ? toCents(form.max) : null, active: form.active,
             } as never,
             { preserveScroll: true, onSuccess: () => { setForm(empty); setErrors({}); }, onError: (e) => setErrors(e as Record<string, string>) },
@@ -327,6 +329,7 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                             <th className="py-2 text-start font-medium">{t('Code')}</th>
                             <th className="py-2 text-start font-medium">{t('Libellé')}</th>
                             <th className="py-2 text-start font-medium">{t('Type')}</th>
+                            <th className="py-2 text-start font-medium">{t('Cotation')}</th>
                             <th className="py-2 text-end font-medium">{t('Tarif')}</th>
                             <th className="py-2 text-end font-medium">{t('Fourchette')}</th>
                             <th />
@@ -338,10 +341,11 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                                 <td className="py-1.5">{a.code}</td>
                                 <td className="py-1.5">{a.label}</td>
                                 <td className="py-1.5">{t(KIND_LABELS[a.kind] ?? a.kind)}</td>
+                                <td className="py-1.5">{[a.key_letter, a.coefficient !== null ? Number(a.coefficient) : null].filter((x) => x !== null && x !== '').join(' ') || '—'}</td>
                                 <td className="py-1.5 text-end tabular-nums">{money(a.price_cents)}</td>
                                 <td className="py-1.5 text-end text-xs text-muted-foreground tabular-nums">{a.min_price_cents !== null || a.max_price_cents !== null ? `${money(a.min_price_cents ?? a.price_cents)} – ${money(a.max_price_cents ?? a.price_cents)}` : '—'}</td>
                                 <td className="py-1.5 text-end">
-                                    {canWrite && <button type="button" className="text-primary underline" onClick={() => setForm({ id: a.id, code: a.code, label: a.label, kind: a.kind, key_letter: a.key_letter ?? '', price: String(a.price_cents / 100), min: a.min_price_cents !== null ? String(a.min_price_cents / 100) : '', max: a.max_price_cents !== null ? String(a.max_price_cents / 100) : '', active: a.active })}>{t('Modifier')}</button>}
+                                    {canWrite && <button type="button" className="text-primary underline" onClick={() => setForm({ id: a.id, code: a.code, label: a.label, kind: a.kind, key_letter: a.key_letter ?? '', coefficient: a.coefficient !== null ? String(Number(a.coefficient)) : '', price: String(a.price_cents / 100), min: a.min_price_cents !== null ? String(a.min_price_cents / 100) : '', max: a.max_price_cents !== null ? String(a.max_price_cents / 100) : '', active: a.active })}>{t('Modifier')}</button>}
                                 </td>
                             </tr>
                         ))}
@@ -355,6 +359,9 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                             <Field label={t('Code')} error={errors.code} required><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></Field>
                             <Field label={t('Lettre clé')}><Input value={form.key_letter} onChange={(e) => setForm({ ...form, key_letter: e.target.value })} /></Field>
                         </div>
+                        <Field label={t('Coefficient (cotation)')} error={errors.coefficient} hint={t('Exemple : lettre clé K et coefficient 20 pour K 20.')}>
+                            <Input type="number" step="0.01" min={0} value={form.coefficient} onChange={(e) => setForm({ ...form, coefficient: e.target.value })} />
+                        </Field>
                         <Field label={t('Libellé')} error={errors.label} required><Input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} /></Field>
                         <Field label={t('Type')}>
                             <NativeSelect value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
@@ -375,6 +382,77 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                 </Panel>
             )}
         </div>
+    );
+}
+
+function ConventionsTab({ organisms, conventions, canWrite }: Props) {
+    const t = useT();
+    const byOrganism = Object.fromEntries((conventions as any[]).map((c) => [c.insurance_organism_id, c]));
+    const [edit, setEdit] = useState<{ id: number; rate: string; active: boolean; notes: string } | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const KIND: Record<string, string> = { amo: 'AMO', mutuelle: 'Mutuelle', assurance: 'Assurance' };
+
+    const save = () =>
+        edit &&
+        router.post('/parametres/conventions', { insurance_organism_id: edit.id, rate: Number(edit.rate), active: edit.active, notes: edit.notes || null } as never, {
+            preserveScroll: true,
+            onSuccess: () => { setEdit(null); setError(null); },
+            onError: (e) => setError(Object.values(e)[0] as string),
+        });
+
+    return (
+        <Panel title={t('Conventions de tiers payant')}>
+            <p className="mb-3 text-sm text-muted-foreground">{t('Le tiers payant est proposé à la caisse seulement pour les organismes avec une convention active. Le taux est la part payée par l’organisme.')}</p>
+            <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground">
+                    <tr className="border-b">
+                        <th className="py-2 text-start font-medium">{t('Organisme')}</th>
+                        <th className="py-2 text-start font-medium">{t('Type')}</th>
+                        <th className="py-2 text-end font-medium">{t('Part organisme')}</th>
+                        <th className="py-2 text-start font-medium">{t('Convention')}</th>
+                        <th />
+                    </tr>
+                </thead>
+                <tbody>
+                    {(organisms as any[]).map((o) => {
+                        const c = byOrganism[o.id];
+                        const editing = edit !== null && edit.id === o.id ? edit : null;
+
+                        return (
+                            <tr key={o.id} className="border-b last:border-0">
+                                <td className="py-1.5">{o.name}</td>
+                                <td className="py-1.5">{t(KIND[o.kind] ?? o.kind)}</td>
+                                <td className="py-1.5 text-end tabular-nums">
+                                    {editing ? <Input className="ms-auto w-20" type="number" min={1} max={100} value={editing.rate} onChange={(e) => setEdit({ ...editing, rate: e.target.value })} /> : c ? `${c.rate} %` : '—'}
+                                </td>
+                                <td className="py-1.5">
+                                    {editing ? (
+                                        <div className="flex items-center gap-2">
+                                            <label className="flex items-center gap-1"><input type="checkbox" checked={editing.active} onChange={(e) => setEdit({ ...editing, active: e.target.checked })} /> {t('Active')}</label>
+                                            <Input value={editing.notes} placeholder={t('Note (n° de convention…)')} onChange={(e) => setEdit({ ...editing, notes: e.target.value })} />
+                                        </div>
+                                    ) : c ? (c.active ? t('Active') : t('Suspendue')) + (c.notes ? ` · ${c.notes}` : '') : t('Aucune')}
+                                </td>
+                                <td className="py-1.5 text-end whitespace-nowrap">
+                                    {canWrite && !editing && (
+                                        <button type="button" className="text-primary underline" onClick={() => setEdit({ id: o.id, rate: String(c?.rate ?? o.default_rate ?? 70), active: c?.active ?? true, notes: c?.notes ?? '' })}>
+                                            {c ? t('Modifier') : t('Ajouter')}
+                                        </button>
+                                    )}
+                                    {editing && (
+                                        <span className="flex justify-end gap-2">
+                                            <Button size="sm" onClick={save}>{t('Enregistrer')}</Button>
+                                            <Button size="sm" variant="outline" onClick={() => setEdit(null)}>{t('Annuler')}</Button>
+                                        </span>
+                                    )}
+                                </td>
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </table>
+            {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+        </Panel>
     );
 }
 

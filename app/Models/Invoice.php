@@ -6,7 +6,6 @@ use App\Models\Concerns\BelongsToCabinet;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Note d'honoraires (FA-03). Never deleted: cancelled by a credit note (RG-FA-01). */
 class Invoice extends Model
@@ -17,7 +16,7 @@ class Invoice extends Model
 
     protected function casts(): array
     {
-        return ['issued_at' => 'datetime'];
+        return ['issued_at' => 'datetime', 'claim_sent_on' => 'date:Y-m-d', 'organism_paid_on' => 'date:Y-m-d'];
     }
 
     protected static function booted(): void
@@ -48,6 +47,11 @@ class Invoice extends Model
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
+    }
+
+    public function organism(): BelongsTo
+    {
+        return $this->belongsTo(InsuranceOrganism::class, 'insurance_organism_id');
     }
 
     public function doctor(): BelongsTo

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Role;
+use App\Models\CabinetConvention;
 use App\Models\CashSession;
 use App\Models\Consultation;
 use App\Models\CreditNote;
@@ -71,14 +72,18 @@ class BillingController extends Controller
         $invoices = $this->invoiceScope()
             ->with('patient:id,first_name,last_name,file_number')
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
+            ->when($request->query('tiers'), fn ($q, $c) => $c === 'all' ? $q->whereNotNull('claim_status') : $q->where('claim_status', $c))
             ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('number', 'ilike', '%'.$term.'%')
                 ->orWhereHas('patient', fn ($p) => $p->search($term))))
-            ->latest('issued_at')->paginate(30)->withQueryString()
+            ->with('organism:id,name')->latest('issued_at')->paginate(30)->withQueryString()
             ->through(fn (Invoice $i) => $this->serializeInvoice($i));
 
         return Inertia::render('billing/invoices', [
             'invoices' => $invoices,
-            'filters' => $request->only(['status', 'q']),
+            'filters' => $request->only(['status', 'q', 'tiers']),
+            'claimTotals' => $this->invoiceScope()->whereIn('claim_status', ['to_send', 'sent'])->where('status', '!=', 'cancelled')
+                ->selectRaw('claim_status, count(*) as n, sum(organism_share_cents) as cents')->groupBy('claim_status')->get()
+                ->mapWithKeys(fn ($r) => [$r->claim_status => ['count' => (int) $r->n, 'cents' => (int) $r->cents]]),
         ]);
     }
 
@@ -91,7 +96,8 @@ class BillingController extends Controller
         $membership = $this->current->membership();
 
         return Inertia::render('billing/checkout', [
-            'patient' => $patient->only(['id', 'file_number', 'full_name', 'phone', 'coverage_type', 'coverage_organism']),
+            'patient' => $patient->only(['id', 'file_number', 'full_name', 'phone', 'coverage_type', 'coverage_organism', 'coverage_number']),
+            'convention' => ($c = CabinetConvention::activeFor($patient->insurance_organism_id)) ? ['organism' => $c->organism->name, 'rate' => $c->rate] : null,
             'acts' => $acts->map(fn ($a) => ConsultationController::serializeAct($a) + ['doctor' => $a->doctor?->displayName(), 'performed_at' => $a->performed_at->toIso8601String()]),
             'openInvoices' => $open->map(fn (Invoice $i) => $this->serializeInvoice($i)),
             'session' => ($s = CashSession::current()) ? $this->serializeSession($s) : null,
@@ -112,6 +118,7 @@ class BillingController extends Controller
             'payments.*.amount_cents' => ['required', 'integer', 'min:1'],
             'payments.*.method' => ['required', Rule::in(Payment::METHODS)],
             'payments.*.reference' => ['nullable', 'string', 'max:100'],
+            'third_party' => ['boolean'],
         ]);
 
         $acts = PerformedAct::query()->unbilled()->where('patient_id', $patient->id)->whereIn('id', $data['act_ids'])->get();
@@ -138,8 +145,22 @@ class BillingController extends Controller
         }
         $total = $subtotal - $discount;
 
+        // AM-03: tiers payant needs an active convention with the patient's organism.
+        $convention = null;
+        $organismShare = 0;
+        if (! empty($data['third_party'])) {
+            $convention = CabinetConvention::activeFor($patient->insurance_organism_id);
+            if (! $convention) {
+                throw ValidationException::withMessages(['third_party' => __('Pas de convention active avec l\'organisme du patient : le tiers payant n\'est pas possible.')]);
+            }
+            if (empty($patient->coverage_number)) {
+                throw ValidationException::withMessages(['third_party' => __('Renseignez le numéro d\'immatriculation du patient avant le tiers payant.')]);
+            }
+            $organismShare = (int) round($total * $convention->rate / 100);
+        }
+
         $paymentsTotal = collect($data['payments'] ?? [])->sum('amount_cents');
-        if ($paymentsTotal > $total) {
+        if ($paymentsTotal > $total - $organismShare) {
             throw ValidationException::withMessages(['payments' => __('Le montant encaissé dépasse le total.')]);
         }
         $session = CashSession::current();
@@ -147,7 +168,7 @@ class BillingController extends Controller
             throw ValidationException::withMessages(['payments' => __('Ouvrez la caisse avant d\'encaisser.')]);
         }
 
-        $invoice = DB::transaction(function () use ($patient, $acts, $subtotal, $discount, $total, $data, $approvedBy, $session) {
+        $invoice = DB::transaction(function () use ($patient, $acts, $subtotal, $discount, $total, $data, $approvedBy, $session, $convention, $organismShare) {
             $invoice = Invoice::create([
                 'patient_id' => $patient->id,
                 'doctor_id' => $acts->first()->doctor_id,
@@ -158,6 +179,10 @@ class BillingController extends Controller
                 'discount_reason' => $discount > 0 ? $data['discount_reason'] : null,
                 'discount_approved_by' => $approvedBy,
                 'total_cents' => $total,
+                'organism_share_cents' => $organismShare,
+                'insurance_organism_id' => $convention?->insurance_organism_id,
+                'organism_rate' => $convention?->rate,
+                'claim_status' => $convention ? 'to_send' : null,
                 'status' => 'unpaid',
                 'created_by' => auth()->id(),
             ]);
@@ -182,7 +207,7 @@ class BillingController extends Controller
 
             return $invoice;
         });
-        Audit::log('invoice.create', $invoice, ['number' => $invoice->number, 'total_cents' => $total, 'discount_cents' => $discount]);
+        Audit::log('invoice.create', $invoice, ['number' => $invoice->number, 'total_cents' => $total, 'discount_cents' => $discount, 'organism_share_cents' => $organismShare]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Note d\'honoraires :n émise.', ['n' => $invoice->number])]);
         Inertia::flash('print_url', route('invoices.print', $invoice));
@@ -254,12 +279,52 @@ class BillingController extends Controller
                     'paid_at' => now(),
                 ]);
             }
-            $invoice->update(['status' => 'cancelled']);
+            $invoice->update(['status' => 'cancelled', 'claim_status' => $invoice->claim_status === 'to_send' ? null : $invoice->claim_status]);
             // Non-cancelled acts can be billed again.
             PerformedAct::query()->where('invoice_id', $invoice->id)->whereNull('cancelled_at')->update(['invoice_id' => null]);
         });
         Audit::log('invoice.cancel', $invoice, ['reason' => $data['reason'], 'refund_cents' => $paid]);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Note annulée par un avoir.')]);
+
+        return back();
+    }
+
+    /** AM-03: follow the organism's share of a tiers payant note (sent, paid or rejected). */
+    public function claim(Request $request, Invoice $invoice)
+    {
+        abort_if($invoice->claim_status === null || $invoice->status === 'cancelled', 422);
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['sent', 'paid', 'rejected'])],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'date' => ['required', 'date'],
+            'amount_cents' => ['nullable', 'integer', 'min:0'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $allowed = ['sent' => ['to_send'], 'paid' => ['to_send', 'sent'], 'rejected' => ['to_send', 'sent']];
+        if (! in_array($invoice->claim_status, $allowed[$data['action']], true)) {
+            throw ValidationException::withMessages(['action' => __('Cette étape n\'est pas possible pour cette note.')]);
+        }
+
+        if ($data['action'] === 'paid' && ($data['amount_cents'] ?? null) !== null && $data['amount_cents'] > $invoice->organism_share_cents) {
+            throw ValidationException::withMessages(['amount_cents' => __('Le montant dépasse la part de l\'organisme.')]);
+        }
+
+        DB::transaction(function () use ($invoice, $data) {
+            match ($data['action']) {
+                'sent' => $invoice->update(['claim_status' => 'sent', 'claim_sent_on' => $data['date'], 'claim_reference' => $data['reference'] ?? $invoice->claim_reference]),
+                'paid' => $invoice->update([
+                    'claim_status' => 'paid', 'organism_paid_on' => $data['date'],
+                    'organism_paid_cents' => $data['amount_cents'] ?? $invoice->organism_share_cents,
+                    'claim_note' => $data['note'] ?? null,
+                ]),
+                // The organism refuses: the whole amount is owed by the patient again.
+                'rejected' => $invoice->update(['claim_status' => 'rejected', 'organism_share_cents' => 0, 'claim_note' => $data['note'] ?? null]),
+            };
+            $invoice->refreshStatus();
+        });
+        Audit::log('invoice.claim_'.$data['action'], $invoice, ['amount_cents' => $data['amount_cents'] ?? null]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Suivi de la part organisme mis à jour.')]);
 
         return back();
     }
@@ -362,6 +427,14 @@ class BillingController extends Controller
             'credited_cents' => $i->creditedCents(),
             'due_cents' => $i->dueCents(),
             'status' => $i->status,
+            'organism_share_cents' => $i->organism_share_cents,
+            'organism' => $i->relationLoaded('organism') ? $i->organism?->name : null,
+            'organism_rate' => $i->organism_rate,
+            'claim_status' => $i->claim_status,
+            'claim_reference' => $i->claim_reference,
+            'claim_sent_on' => $i->claim_sent_on?->toDateString(),
+            'organism_paid_on' => $i->organism_paid_on?->toDateString(),
+            'organism_paid_cents' => $i->organism_paid_cents,
         ];
     }
 

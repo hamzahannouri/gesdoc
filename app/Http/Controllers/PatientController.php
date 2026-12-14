@@ -4,15 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Models\Appointment;
+use App\Models\Consultation;
+use App\Models\InsuranceOrganism;
 use App\Models\MedicalHistory;
 use App\Models\Patient;
 use App\Services\Audit;
 use App\Services\Sequence;
 use App\Support\CurrentCabinet;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 /** 4.3 Patient record (E-05, E-06). */
@@ -86,7 +90,7 @@ class PatientController extends Controller
                     'doctor' => $c->doctor?->displayName(),
                     'reason' => $c->reason,
                     'diagnosis' => $c->diagnosis,
-                    'vitals' => collect(\App\Models\Consultation::VITALS)->mapWithKeys(fn ($k) => [$k => $c->{$k}])->put('bmi', $c->bmi),
+                    'vitals' => collect(Consultation::VITALS)->mapWithKeys(fn ($k) => [$k => $c->{$k}])->put('bmi', $c->bmi),
                 ]);
             $data['prescriptions'] = $patient->prescriptions()->where('status', '!=', 'draft')->orderByDesc('issued_at')->limit(50)
                 ->get(['id', 'number', 'type', 'status', 'issued_at']);
@@ -103,7 +107,7 @@ class PatientController extends Controller
 
     public function create(Request $request)
     {
-        return Inertia::render('patients/form', ['patient' => null, 'prefill' => $request->only(['last_name', 'first_name', 'phone'])]);
+        return Inertia::render('patients/form', ['patient' => null, 'prefill' => $request->only(['last_name', 'first_name', 'phone']), 'organisms' => InsuranceOrganism::options()]);
     }
 
     public function store(Request $request)
@@ -166,7 +170,7 @@ class PatientController extends Controller
     {
         $this->authorizeVisible($patient);
 
-        return Inertia::render('patients/form', ['patient' => $patient->toArray(), 'prefill' => []]);
+        return Inertia::render('patients/form', ['patient' => $patient->toArray(), 'prefill' => [], 'organisms' => InsuranceOrganism::options()]);
     }
 
     public function update(Request $request, Patient $patient)
@@ -213,6 +217,27 @@ class PatientController extends Controller
         ]);
     }
 
+    /** AM-01: the organism comes from the reference list; the coverage type follows it. */
+    private function coverage(array $data): array
+    {
+        if (($data['coverage_type'] ?? 'none') === 'none') {
+            return ['insurance_organism_id' => null, 'coverage_organism' => null, 'coverage_number' => null] + $data;
+        }
+        $organism = ! empty($data['insurance_organism_id']) ? InsuranceOrganism::query()->find($data['insurance_organism_id']) : null;
+        if (! $organism) {
+            $code = ['amo_cnss' => 'CNSS', 'cnops' => 'CNOPS', 'mutuelle' => 'MUTUELLE', 'assurance' => 'ASSURANCE'][$data['coverage_type']] ?? null;
+            $organism = $code ? InsuranceOrganism::query()->where('code', $code)->first() : null;
+        }
+        $data['insurance_organism_id'] = $organism?->id;
+        if ($organism && in_array($organism->code, array_keys(InsuranceOrganism::COVERAGE_TYPES), true)) {
+            $data['coverage_type'] = $organism->coverageType();
+        } elseif ($organism && $organism->kind !== 'amo') {
+            $data['coverage_type'] = $organism->kind;
+        }
+
+        return $data;
+    }
+
     private function validated(Request $request, ?Patient $patient = null): array
     {
         $data = $request->validate([
@@ -237,6 +262,7 @@ class PatientController extends Controller
             'coverage_type' => ['required', Rule::in(['none', 'amo_cnss', 'cnops', 'mutuelle', 'assurance'])],
             'coverage_organism' => ['nullable', 'string', 'max:100'],
             'coverage_number' => ['nullable', 'string', 'max:50'],
+            'insurance_organism_id' => ['nullable', 'integer', 'exists:insurance_organisms,id'],
             'consent_data' => ['boolean'],
             'consent_reminders' => ['boolean'],
             'admin_notes' => ['nullable', 'string', 'max:2000'],
@@ -245,8 +271,8 @@ class PatientController extends Controller
         ]);
 
         // RG-DP-04: a minor needs a guardian (name and phone).
-        if (! empty($data['birth_date']) && \Carbon\Carbon::parse($data['birth_date'])->age < 18 && (empty($data['guardian_name']) || empty($data['guardian_phone']))) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['guardian_name' => __('Pour un mineur, le nom et le téléphone du tuteur sont obligatoires.')]);
+        if (! empty($data['birth_date']) && Carbon::parse($data['birth_date'])->age < 18 && (empty($data['guardian_name']) || empty($data['guardian_phone']))) {
+            throw ValidationException::withMessages(['guardian_name' => __('Pour un mineur, le nom et le téléphone du tuteur sont obligatoires.')]);
         }
 
         // RG-DP-03: CIN unique within the cabinet.
@@ -254,7 +280,7 @@ class PatientController extends Controller
             $data['cin'] = mb_strtoupper(trim($data['cin']));
             $exists = Patient::query()->where('cin', $data['cin'])->when($patient, fn ($q) => $q->where('id', '!=', $patient->id))->exists();
             if ($exists) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['cin' => __('Un patient avec ce numéro de CIN existe déjà.')]);
+                throw ValidationException::withMessages(['cin' => __('Un patient avec ce numéro de CIN existe déjà.')]);
             }
         }
 
@@ -263,6 +289,7 @@ class PatientController extends Controller
                 $data[$field] = Patient::normalizePhone($data[$field]);
             }
         }
+        $data = $this->coverage($data);
         $data['last_name'] = trim($data['last_name']);
         $data['first_name'] = trim($data['first_name']);
 

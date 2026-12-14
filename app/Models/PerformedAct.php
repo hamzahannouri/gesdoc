@@ -33,6 +33,11 @@ class PerformedAct extends Model
         return $this->belongsTo(Consultation::class);
     }
 
+    public function act(): BelongsTo
+    {
+        return $this->belongsTo(Act::class);
+    }
+
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');

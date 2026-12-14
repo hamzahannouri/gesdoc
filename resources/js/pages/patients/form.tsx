@@ -10,12 +10,16 @@ import type { PatientSummary } from '@/types/gesdoc';
 
 type PatientData = Record<string, string | null> & { id?: number; consent_data_at?: string | null; consent_reminders_at?: string | null };
 
-type Props = { patient: PatientData | null; prefill: Record<string, string> };
+type Organism = { id: number; code: string; name: string; name_ar: string | null; kind: string };
+
+type Props = { patient: PatientData | null; prefill: Record<string, string>; organisms: Organism[] };
+
+const KIND_OF: Record<string, string> = { amo_cnss: 'amo', cnops: 'amo', mutuelle: 'mutuelle', assurance: 'assurance' };
 
 const FIELDS = [
     'last_name', 'first_name', 'last_name_ar', 'first_name_ar', 'sex', 'birth_date', 'cin', 'passport', 'phone', 'email', 'address', 'city',
     'profession', 'emergency_contact_name', 'emergency_contact_phone', 'guardian_name', 'guardian_relation', 'guardian_phone',
-    'coverage_type', 'coverage_organism', 'coverage_number', 'admin_notes',
+    'coverage_type', 'coverage_organism', 'coverage_number', 'insurance_organism_id', 'admin_notes',
 ] as const;
 
 function age(birth: string): number | null {
@@ -32,9 +36,9 @@ function age(birth: string): number | null {
     return a;
 }
 
-export default function PatientForm({ patient, prefill }: Props) {
+export default function PatientForm({ patient, prefill, organisms }: Props) {
     const t = useT();
-    const initial = Object.fromEntries(FIELDS.map((f) => [f, (patient?.[f] as string) ?? prefill[f] ?? ''])) as Record<(typeof FIELDS)[number], string>;
+    const initial = Object.fromEntries(FIELDS.map((f) => [f, patient?.[f] != null ? String(patient[f]) : (prefill[f] ?? '')])) as Record<(typeof FIELDS)[number], string>;
     if (!initial.sex) {
         initial.sex = 'F';
     }
@@ -164,12 +168,20 @@ export default function PatientForm({ patient, prefill }: Props) {
                     <Panel title={t('Couverture')}>
                         <div className="grid gap-3 sm:grid-cols-3">
                             <Field label={t('Type')} error={errors.coverage_type}>
-                                <NativeSelect value={data.coverage_type} onChange={(e) => setData('coverage_type', e.target.value)}>
+                                <NativeSelect value={data.coverage_type} onChange={(e) => { const v = e.target.value; setData((d) => ({ ...d, coverage_type: v, insurance_organism_id: '' })); }}>
                                     {Object.entries(COVERAGE_LABELS).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}
                                 </NativeSelect>
                             </Field>
-                            {data.coverage_type !== 'none' && text('coverage_organism', 'Organisme')}
+                            {data.coverage_type !== 'none' && (
+                                <Field label={t('Organisme')} error={errors.insurance_organism_id}>
+                                    <NativeSelect value={data.insurance_organism_id} onChange={(e) => setData('insurance_organism_id', e.target.value)}>
+                                        <option value="">{t('Choisir')}</option>
+                                        {organisms.filter((o) => o.kind === KIND_OF[data.coverage_type]).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                                    </NativeSelect>
+                                </Field>
+                            )}
                             {data.coverage_type !== 'none' && text('coverage_number', "N° d'immatriculation")}
+                            {(data.coverage_type === 'mutuelle' || data.coverage_type === 'assurance') && text('coverage_organism', 'Nom de la mutuelle ou assurance')}
                         </div>
                     </Panel>
                     <Panel title={t('Consentements et notes')}>

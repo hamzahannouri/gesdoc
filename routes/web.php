@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\AmoController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CabinetSwitchController;
+use App\Http\Controllers\Console\OrganismController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
@@ -114,9 +116,18 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('caisse/patients/{patient}/invoices', [BillingController::class, 'storeInvoice'])->name('invoices.store');
         Route::post('factures/{invoice}/payments', [BillingController::class, 'pay'])->name('invoices.pay');
         Route::post('factures/{invoice}/cancel', [BillingController::class, 'cancel'])->name('invoices.cancel');
+        Route::post('factures/{invoice}/organisme', [BillingController::class, 'claim'])->name('invoices.claim');
         Route::post('caisse/sessions', [BillingController::class, 'openSession'])->name('cash-sessions.open');
     });
     Route::post('caisse/sessions/{session}/close', [BillingController::class, 'closeSession'])->middleware('can:cash.close')->name('cash-sessions.close');
+
+    // 4.8 AMO: care sheet summary and prior authorizations
+    Route::get('consultations/{consultation}/feuille-de-soins', [AmoController::class, 'careSheet'])->middleware('can:prescriptions.print')->name('consultations.care-sheet');
+    Route::middleware('can:amo.manage')->group(function () {
+        Route::get('accords-prealables', [AmoController::class, 'index'])->name('prior-auth.index');
+        Route::post('accords-prealables', [AmoController::class, 'store'])->name('prior-auth.store');
+        Route::post('accords-prealables/{authorization}', [AmoController::class, 'update'])->name('prior-auth.update');
+    });
 
     // FA-07 / FA-08 Expenses and monthly export
     Route::middleware('can:expenses.manage')->group(function () {
@@ -129,7 +140,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
     // 4.12 Users and cabinet settings
     Route::middleware('can:settings.read')->group(function () {
         Route::get('parametres/{tab?}', [SettingsController::class, 'index'])
-            ->where('tab', 'cabinet|equipe|horaires|actes|modeles|journal|export')->name('cabinet-settings.index');
+            ->where('tab', 'cabinet|equipe|horaires|actes|conventions|modeles|journal|export')->name('cabinet-settings.index');
     });
     Route::middleware('can:settings.write')->group(function () {
         Route::put('parametres/cabinet', [SettingsController::class, 'updateCabinet'])->name('cabinet-settings.update');
@@ -137,12 +148,19 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('parametres/types-rdv', [SettingsController::class, 'saveAppointmentType'])->name('appointment-types.save');
         Route::post('parametres/actes', [SettingsController::class, 'saveAct'])->name('acts.save');
         Route::post('parametres/modeles', [SettingsController::class, 'saveTemplate'])->name('document-templates.save');
+        Route::post('parametres/conventions', [SettingsController::class, 'saveConvention'])->name('conventions.save');
     });
     Route::middleware('can:users.manage')->group(function () {
         Route::post('parametres/equipe', [SettingsController::class, 'invite'])->name('members.invite');
         Route::put('parametres/equipe/{membership}', [SettingsController::class, 'updateMember'])->name('members.update');
     });
     Route::get('parametres/export/telecharger', [SettingsController::class, 'export'])->middleware('can:data.export')->name('cabinet-settings.export');
+});
+
+// Platform console (super-administrator of GesDoc, not of a cabinet).
+Route::middleware(['auth', '2fa', 'can:platform-admin'])->prefix('console')->group(function () {
+    Route::get('organismes', [OrganismController::class, 'index'])->name('console.organisms');
+    Route::post('organismes', [OrganismController::class, 'save'])->name('console.organisms.save');
 });
 
 require __DIR__.'/settings.php';
