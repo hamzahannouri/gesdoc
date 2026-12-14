@@ -1,0 +1,340 @@
+// GesDoc — gestion de cabinet médical (SaaS multi-cabinets).
+// Every business table carries `cabinetId`: all queries MUST be scoped by it.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Specialty {
+  GENERALISTE
+  DENTISTE
+  DERMATOLOGUE
+  PEDIATRE
+  GYNECOLOGUE
+  OPHTALMOLOGUE
+  CARDIOLOGUE
+  ORL
+  KINESITHERAPEUTE
+  AUTRE
+}
+
+enum Role {
+  ADMIN // médecin titulaire / gérant du cabinet
+  MEDECIN
+  SECRETAIRE
+}
+
+enum Sex {
+  M
+  F
+}
+
+enum Insurance {
+  AUCUNE
+  CNSS
+  CNOPS
+  AMO_TADAMON
+  FAR
+  MUTUELLE_PRIVEE
+  AUTRE
+}
+
+enum AppointmentStatus {
+  PLANIFIE
+  CONFIRME
+  ARRIVE
+  EN_CONSULTATION
+  TERMINE
+  ANNULE
+  ABSENT
+}
+
+enum PaymentMethod {
+  ESPECES
+  CHEQUE
+  CARTE
+  VIREMENT
+  TIERS_PAYANT
+}
+
+enum ToothStatus {
+  SAIN
+  CARIE
+  OBTURE
+  COURONNE
+  DEVITALISE
+  EXTRAIT
+  IMPLANT
+  A_EXTRAIRE
+  ABSENT
+}
+
+enum TreatmentStatus {
+  PLANIFIE
+  EN_COURS
+  TERMINE
+}
+
+model Cabinet {
+  id        String    @id @default(cuid())
+  name      String
+  specialty Specialty @default(GENERALISTE)
+  phone     String?
+  email     String?
+  address   String?
+  city      String?
+  inpe      String? // Identifiant National des Professionnels de Santé
+  ice       String? // Identifiant Commun de l'Entreprise
+  footer    String? // texte en bas des ordonnances / factures
+  createdAt DateTime  @default(now())
+
+  // compteurs pour numérotation par cabinet
+  nextPatientNumber Int @default(1)
+  nextInvoiceNumber Int @default(1)
+
+  users          User[]
+  patients       Patient[]
+  appointments   Appointment[]
+  consultations  Consultation[]
+  prescriptions  Prescription[]
+  acts           Act[]
+  invoices       Invoice[]
+  payments       Payment[]
+  teeth          ToothRecord[]
+  dentalPlans    DentalTreatment[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  cabinetId    String
+  cabinet      Cabinet  @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(MEDECIN)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  appointments  Appointment[]
+  consultations Consultation[]
+  prescriptions Prescription[]
+
+  @@index([cabinetId])
+}
+
+model Patient {
+  id              String    @id @default(cuid())
+  cabinetId       String
+  cabinet         Cabinet   @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  fileNumber      Int // n° de dossier, unique par cabinet
+  firstName       String
+  lastName        String
+  sex             Sex?
+  birthDate       DateTime? @db.Date
+  cin             String?
+  phone           String?
+  email           String?
+  address         String?
+  city            String?
+  profession      String?
+  insurance       Insurance @default(AUCUNE)
+  insuranceNumber String?
+  bloodGroup      String?
+  allergies       String?
+  medicalHistory  String? // antécédents médicaux
+  surgicalHistory String? // antécédents chirurgicaux
+  familyHistory   String? // antécédents familiaux
+  currentTreatment String?
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  appointments  Appointment[]
+  consultations Consultation[]
+  prescriptions Prescription[]
+  invoices      Invoice[]
+  teeth         ToothRecord[]
+  dentalPlans   DentalTreatment[]
+
+  @@unique([cabinetId, fileNumber])
+  @@index([cabinetId, lastName])
+}
+
+model Appointment {
+  id        String            @id @default(cuid())
+  cabinetId String
+  cabinet   Cabinet           @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  patientId String
+  patient   Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId  String?
+  doctor    User?             @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  start     DateTime
+  end       DateTime
+  reason    String?
+  status    AppointmentStatus @default(PLANIFIE)
+  notes     String?
+  createdAt DateTime          @default(now())
+
+  consultation Consultation?
+
+  @@index([cabinetId, start])
+}
+
+model Consultation {
+  id            String       @id @default(cuid())
+  cabinetId     String
+  cabinet       Cabinet      @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  patientId     String
+  patient       Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId      String?
+  doctor        User?        @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  appointmentId String?      @unique
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  date          DateTime     @default(now())
+  reason        String? // motif
+  history       String? // histoire de la maladie / anamnèse
+  examination   String? // examen clinique
+  diagnosis     String?
+  plan          String? // conduite à tenir
+  notes         String?
+  // constantes
+  weightKg      Float?
+  heightCm      Float?
+  temperatureC  Float?
+  systolic      Int?
+  diastolic     Int?
+  pulse         Int?
+  glycemia      Float?
+  // données propres à la spécialité (ex. dermato: localisation, type de lésion)
+  specialtyData Json?
+  createdAt     DateTime     @default(now())
+
+  prescriptions Prescription[]
+
+  @@index([cabinetId, patientId, date])
+}
+
+model Prescription {
+  id             String             @id @default(cuid())
+  cabinetId      String
+  cabinet        Cabinet            @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId       String?
+  doctor         User?              @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  consultationId String?
+  consultation   Consultation?      @relation(fields: [consultationId], references: [id], onDelete: SetNull)
+  date           DateTime           @default(now())
+  notes          String?
+  createdAt      DateTime           @default(now())
+  items          PrescriptionItem[]
+
+  @@index([cabinetId, patientId])
+}
+
+model PrescriptionItem {
+  id             String       @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  position       Int          @default(0)
+  medication     String
+  dosage         String? // ex. 500 mg
+  posology       String? // ex. 1 cp x 3/j après les repas
+  duration       String? // ex. 7 jours
+  quantity       String? // ex. 2 boîtes
+}
+
+// Catalogue des actes et tarifs du cabinet
+model Act {
+  id        String   @id @default(cuid())
+  cabinetId String
+  cabinet   Cabinet  @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  code      String?
+  label     String
+  price     Decimal  @db.Decimal(10, 2)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([cabinetId])
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  cabinetId String
+  cabinet   Cabinet       @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  patientId String
+  patient   Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  number    Int
+  date      DateTime      @default(now())
+  total     Decimal       @db.Decimal(10, 2)
+  discount  Decimal       @default(0) @db.Decimal(10, 2)
+  notes     String?
+  createdAt DateTime      @default(now())
+  items     InvoiceItem[]
+  payments  Payment[]
+
+  @@unique([cabinetId, number])
+  @@index([cabinetId, date])
+}
+
+model InvoiceItem {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  label     String
+  quantity  Int     @default(1)
+  unitPrice Decimal @db.Decimal(10, 2)
+  tooth     Int? // n° de dent (FDI) pour les dentistes
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  cabinetId String
+  cabinet   Cabinet       @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  invoiceId String
+  invoice   Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount    Decimal       @db.Decimal(10, 2)
+  method    PaymentMethod @default(ESPECES)
+  reference String? // n° de chèque, etc.
+  date      DateTime      @default(now())
+
+  @@index([cabinetId, date])
+}
+
+// --- Module dentaire ---
+
+model ToothRecord {
+  id        String      @id @default(cuid())
+  cabinetId String
+  cabinet   Cabinet     @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  patientId String
+  patient   Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  tooth     Int // numérotation FDI (11-48, 51-85 pour dents de lait)
+  status    ToothStatus @default(SAIN)
+  notes     String?
+  updatedAt DateTime    @updatedAt
+
+  @@unique([patientId, tooth])
+}
+
+model DentalTreatment {
+  id        String          @id @default(cuid())
+  cabinetId String
+  cabinet   Cabinet         @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  patientId String
+  patient   Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  tooth     Int?
+  label     String
+  price     Decimal?        @db.Decimal(10, 2)
+  status    TreatmentStatus @default(PLANIFIE)
+  date      DateTime        @default(now())
+  notes     String?
+  invoiceId String? // renseigné une fois l'acte facturé
+
+  @@index([cabinetId, patientId])
+}
