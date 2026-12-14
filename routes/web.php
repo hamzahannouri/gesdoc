@@ -26,6 +26,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatsController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\WaitingRoomController;
@@ -36,7 +37,7 @@ Route::post('locale', LocaleController::class)->name('locale.update');
 Route::get('verifier/{token}', [VerificationController::class, 'show'])->middleware('throttle:30,1')->name('verify.show');
 Route::get('r/{token}', [AppointmentAnswerController::class, 'show'])->middleware('throttle:30,1')->name('appointments.answer');
 Route::post('r/{token}', [AppointmentAnswerController::class, 'answer'])->middleware('throttle:10,1')->name('appointments.answer.store');
-Route::get('r/{token}/deplacer', [PortalController::class, 'moveForm'])->middleware('throttle:30,1')->name('appointments.move');
+Route::get('r/{token}/deplacer', [PortalController::class, 'editMove'])->middleware('throttle:30,1')->name('appointments.move');
 Route::post('r/{token}/deplacer', [PortalController::class, 'move'])->middleware('throttle:10,1')->name('appointments.move.store');
 
 // 4.14 Patient portal: public page, online booking, the patient's own appointments.
@@ -164,6 +165,16 @@ Route::middleware(['auth', '2fa'])->group(function () {
     });
 
     // FA-07 / FA-08 Expenses and monthly export
+    // 4.15 Simple stock (SK-01)
+    Route::middleware('can:stock.manage')->group(function () {
+        Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+        Route::post('stock', [StockController::class, 'store'])->name('stock.store');
+        Route::put('stock/{item}', [StockController::class, 'update'])->name('stock.update');
+        Route::post('stock/{item}/entree', [StockController::class, 'receive'])->name('stock.receive');
+        Route::post('stock/{item}/sortie', [StockController::class, 'use'])->name('stock.use');
+        Route::put('stock/lots/{lot}', [StockController::class, 'adjust'])->name('stock.adjust');
+        Route::post('stock/lots/{lot}/rebut', [StockController::class, 'discard'])->name('stock.discard');
+    });
     Route::middleware('can:expenses.manage')->group(function () {
         Route::get('depenses', [ExpenseController::class, 'index'])->name('expenses.index');
         Route::post('depenses', [ExpenseController::class, 'store'])->name('expenses.store');

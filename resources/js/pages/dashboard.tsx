@@ -17,7 +17,7 @@ type Props = {
     }[];
     counts: Record<string, number>;
     cashToday: Record<string, number> | null;
-    alerts: { type: 'info' | 'warning'; message: string; count?: number }[];
+    alerts: { type: 'info' | 'warning'; message: string; count?: number; href?: string }[];
 };
 
 export default function Dashboard({ appointments, counts, cashToday, alerts }: Props) {
@@ -48,7 +48,7 @@ export default function Dashboard({ appointments, counts, cashToday, alerts }: P
                         {alerts.map((a, i) => (
                             <div key={i} className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${a.type === 'warning' ? 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100' : 'bg-muted/50'}`}>
                                 {a.type === 'warning' ? <AlertTriangle className="size-4" /> : <Info className="size-4" />}
-                                {t(a.message, { count: a.count ?? 0 })}
+                                {a.href ? <Link href={a.href} className="underline-offset-2 hover:underline">{t(a.message, { count: a.count ?? 0 })}</Link> : t(a.message, { count: a.count ?? 0 })}
                             </div>
                         ))}
                     </div>

@@ -116,6 +116,10 @@ La commande `gesdoc:subscriptions` (planifiée chaque nuit à 3 h 30) fait passe
 
 Chaque cabinet peut publier une page publique à l'adresse `/c/<adresse>` (Paramètres > Portail patient). Le patient y voit les horaires, prend rendez-vous en ligne et retrouve ses rendez-vous après un code SMS. Le portail est désactivé par défaut. Pour tester en local, active-le, renseigne les horaires d'un médecin et coche « Réservable en ligne » sur un type de rendez-vous. Avec le pilote SMS `log`, le code apparaît dans `storage/logs/laravel.log`.
 
+## Stock (lot 3)
+
+Le menu Stock suit les consommables et vaccins : entrées par lot avec date de péremption, sorties qui prennent d'abord les lots qui périment le plus tôt, inventaire et mise au rebut. Les alertes de seuil et de péremption apparaissent aussi sur le tableau de bord.
+
 ## Antivirus des documents
 
 Lancez ClamAV avec `docker compose --profile antivirus up -d`, puis mettez `GESDOC_CLAMAV_HOST=clamav` dans `.env`. Sans antivirus, les documents sont acceptés et marqués « non analysé ».
@@ -129,7 +133,7 @@ createdb -O gesdoc gesdoc_test
 php artisan test
 ```
 
-105 tests couvrent : portail patient (code SMS, créneaux, déplacement), isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
+109 tests couvrent : portail patient (code SMS, créneaux, déplacement), stock (lots, péremption, inventaire), isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
 
 ## Structure
 

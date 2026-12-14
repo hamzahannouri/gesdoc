@@ -157,7 +157,7 @@ class PortalController extends Controller
     }
 
     /** PP-02: the slots to move an appointment to, reached from its private link. */
-    public function moveForm(Request $request, string $token)
+    public function editMove(Request $request, string $token)
     {
         [$appointment, $cabinet] = $this->movable($request, $token);
 

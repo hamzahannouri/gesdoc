@@ -37,17 +37,17 @@ enum Role: string
                 'clinical.read', 'clinical.write', 'prescriptions.write', 'prescriptions.print',
                 'documents.upload', 'billing.read', 'billing.write', 'billing.approve_discount',
                 'cash.close', 'stats.read', 'users.manage', 'settings.read', 'settings.write',
-                'audit.read', 'patients.merge', 'data.export', 'consult.perform', 'expenses.manage', 'amo.manage',
+                'audit.read', 'patients.merge', 'data.export', 'consult.perform', 'expenses.manage', 'amo.manage', 'stock.manage',
             ],
             self::Collaborateur => [
                 'agenda.read', 'agenda.write', 'patients.read', 'patients.write',
                 'clinical.read', 'clinical.write', 'prescriptions.write', 'prescriptions.print',
-                'documents.upload', 'billing.read_own', 'stats.read_own', 'settings.read', 'consult.perform', 'amo.manage',
+                'documents.upload', 'billing.read_own', 'stats.read_own', 'settings.read', 'consult.perform', 'amo.manage', 'stock.manage',
             ],
             self::Assistante => [
                 'agenda.read', 'agenda.write', 'patients.read', 'patients.write',
                 'prescriptions.print', 'documents.upload', 'billing.read', 'billing.write',
-                'cash.close', 'settings.read', 'amo.manage',
+                'cash.close', 'settings.read', 'amo.manage', 'stock.manage',
             ],
             self::Admin => [
                 'agenda.read', 'patients.read', 'billing.read', 'cash.read', 'stats.read',

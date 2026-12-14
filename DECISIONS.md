@@ -128,9 +128,21 @@ Le travail du lot 3 est sur la branche `feature/lot3`, partie de `feature/lot2`.
 - **Rappels après un déplacement** : un rappel appartient désormais à une date de rendez-vous. Quand un rendez-vous change d'heure, par le patient ou par le secrétariat, les rappels repartent pour la nouvelle date.
 - **Formules** : le portail est ouvert à toutes les formules, à confirmer.
 
+## Lot 3 : stock simple (section 4.15)
+
+- **Articles** : nom, catégorie (consommable, vaccin, médicament, autre), unité et seuil d'alerte. Un article qu'on ne suit plus s'archive ; rien n'est supprimé.
+- **Lots** : chaque entrée garde son numéro de lot et sa date de péremption. Une entrée du même lot à la même date s'ajoute au lot existant.
+- **Sorties** : elles prennent d'abord les lots qui périment le plus tôt et ne prennent jamais un lot périmé. Un lot périmé se met au rebut avec une raison.
+- **Inventaire** : on corrige la quantité comptée d'un lot avec une raison. Chaque mouvement est gardé avec son auteur, et passe dans le journal d'audit.
+- **Alertes** : le tableau de bord signale les articles sous le seuil ou en rupture, et les lots périmés ou qui périment dans 30 jours.
+- **Droits** : médecins et assistante. L'administrateur n'y a pas accès.
+- **Pas de lien automatique** avec les actes au cabinet ni avec les dépenses pour l'instant : un vaccin fait en consultation ne sort pas du stock tout seul. À décider avec l'assistante.
+
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.
+
+Pour le stock : sortie automatique quand un acte (vaccin, injection) est saisi en consultation, ou sortie à la main comme aujourd'hui.
 
 Pour le portail patient : ouvert à toutes les formules ou réservé au Pro, délai minimum et délai de déplacement par défaut, création de fiches par les patients eux-mêmes.
 

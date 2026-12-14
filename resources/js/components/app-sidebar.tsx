@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BarChart3, BellRing, Building2, CalendarDays, Clock3, CreditCard, FileCheck2, Gauge, HandCoins, LayoutGrid, Receipt, Settings2, Tags, Users, Wallet } from 'lucide-react';
+import { BarChart3, BellRing, Building2, CalendarDays, Clock3, CreditCard, FileCheck2, Gauge, HandCoins, LayoutGrid, Package, Receipt, Settings2, Tags, Users, Wallet } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -35,6 +35,7 @@ export function AppSidebar() {
         { title: t('Statistiques'), href: '/statistiques', icon: BarChart3, ability: 'stats.read', feature: 'advanced_stats' },
         { title: t('Mes statistiques'), href: '/statistiques', icon: BarChart3, ability: 'stats.read_own', feature: 'advanced_stats' },
         { title: t('Dépenses'), href: '/depenses', icon: HandCoins, ability: 'expenses.manage' },
+        { title: t('Stock'), href: '/stock', icon: Package, ability: 'stock.manage' },
         { title: t('Paramètres du cabinet'), href: '/parametres', icon: Settings2, ability: 'settings.read' },
         { title: t('Abonnement'), href: '/abonnement', icon: CreditCard, ability: 'settings.write' },
     ];
