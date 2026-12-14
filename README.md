@@ -21,6 +21,7 @@ Stack : Laravel 13, React 19 + TypeScript via Inertia, Tailwind 4, PostgreSQL 16
 - **Documents et résultats d'analyses** (lot 2) : PDF et photos chiffrés dans le dossier, classés par type et par date, visionneuse avec zoom et liens signés de 5 minutes, antivirus ClamAV en option, saisie des résultats biologiques avec conversion d'unités, courbes avec valeurs normales et objectifs du patient, derniers résultats clés dans la fiche et la consultation.
 - **Statistiques** (lot 2) : activité par période, par médecin et par acte, nouveaux patients, taux d'absence, recette par mode de paiement, diagnostics fréquents et patientèle par âge et par sexe, export Excel et PDF.
 - **AMO et tiers payant** (lot 2) : organismes, conventions, part organisme et suivi des remboursements, feuille de soins, accords préalables.
+- **SaaS** (lot 2) : inscription en ligne avec 14 jours d'essai Pro, assistant de démarrage (identité, horaires, tarifs, import Excel ou CSV des patients), formules Essentiel, Pro et Groupe, quotas d'utilisateurs, de stockage et de SMS, factures GesDoc avec TVA, paiement par virement confirmé dans la console (aucun prestataire de carte branché), lecture seule puis suspension en cas d'impayé, console GesDoc (comptes, revenu mensuel, annonces, formules et codes promo).
 - **Interface FR/AR** avec affichage de droite à gauche en arabe.
 - **Mode hors ligne** en lecture seule : copie chiffrée par code PIN des rendez-vous d'aujourd'hui et de demain et des fiches essentielles, ouverte sur /hors-ligne quand le réseau tombe.
 
@@ -99,6 +100,18 @@ Les rappels SMS consomment les crédits du cabinet. Pour en ajouter :
 docker compose exec app php artisan gesdoc:sms-credits 1 500
 ```
 
+## Abonnements (SaaS)
+
+L'inscription en ligne est fermée par défaut. Pour l'ouvrir, et pour les coordonnées affichées sur les factures GesDoc :
+
+```bash
+GESDOC_SIGNUP_ENABLED=true
+GESDOC_TRANSFER_HOLDER=...   GESDOC_TRANSFER_BANK=...   GESDOC_TRANSFER_RIB=...
+GESDOC_SELLER_NAME=...       GESDOC_SELLER_ADDRESS=...  GESDOC_SELLER_ICE=...
+```
+
+La commande `gesdoc:subscriptions` (planifiée chaque nuit à 3 h 30) fait passer les cabinets en lecture seule, suspendus ou fermés selon leurs échéances, émet les factures de renouvellement et crédite les SMS du mois. Un compte devient super-administrateur avec `is_super_admin = true` ; la console est sur `/console`.
+
 ## Antivirus des documents
 
 Lancez ClamAV avec `docker compose --profile antivirus up -d`, puis mettez `GESDOC_CLAMAV_HOST=clamav` dans `.env`. Sans antivirus, les documents sont acceptés et marqués « non analysé ».
@@ -112,7 +125,7 @@ createdb -O gesdoc gesdoc_test
 php artisan test
 ```
 
-47 tests couvrent : isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
+95 tests couvrent : isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
 
 ## Structure
 

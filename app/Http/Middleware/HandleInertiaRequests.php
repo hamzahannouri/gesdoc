@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Announcement;
+use App\Models\Plan;
 use App\Support\CurrentCabinet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -48,7 +50,18 @@ class HandleInertiaRequests extends Middleware
                 'id' => $current->cabinet()->id,
                 'name' => $current->cabinet()->name,
                 'timezone' => $current->cabinet()->timezone,
+                // Section 4.13: what the banner and the menus need to know about the subscription.
+                'status' => $current->cabinet()->status,
+                'plan' => $current->cabinet()->plan?->name,
+                'features' => $current->cabinet()->plan_id === null ? Plan::FEATURES : ($current->cabinet()->plan?->features ?? []),
+                'trial_ends_at' => $current->cabinet()->trial_ends_at?->toIso8601String(),
+                'cancelled_at' => $current->cabinet()->cancelled_at?->toIso8601String(),
+                'period_ends_at' => $current->cabinet()->period_ends_at?->toIso8601String(),
             ] : null,
+            'announcements' => fn () => $user ? Announcement::query()->current()->latest('starts_at')->limit(3)->get()
+                ->map(fn (Announcement $a) => ['id' => $a->id, 'level' => $a->level,
+                    'message' => $locale === 'ar' && $a->message_ar ? $a->message_ar : $a->message_fr,
+                    'starts_at' => $a->starts_at->toIso8601String(), 'ends_at' => $a->ends_at?->toIso8601String()]) : [],
             'cabinets' => fn () => $user ? $user->memberships()->where('is_active', true)->with('cabinet:id,name')->get()
                 ->map(fn ($m) => ['id' => $m->cabinet_id, 'name' => $m->cabinet->name, 'role' => $m->role])->values() : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

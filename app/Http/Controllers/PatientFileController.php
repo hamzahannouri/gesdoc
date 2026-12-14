@@ -37,7 +37,8 @@ class PatientFileController extends Controller
 
         $cabinet = $this->current->cabinet();
         $used = (int) PatientFile::query()->sum('size');
-        if ($used + strlen($contents) > (int) $cabinet->setting('storage_quota_mb') * 1024 * 1024) {
+        $quota = $cabinet->limit('storage_mb');
+        if ($quota !== null && $used + strlen($contents) > $quota * 1024 * 1024) {
             throw ValidationException::withMessages(['file' => __('L’espace de stockage du cabinet est plein.')]);
         }
 

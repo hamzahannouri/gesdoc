@@ -242,6 +242,8 @@ class SettingsController extends Controller
             abort(403);
         }
 
+        $this->checkSeats($data['role']);
+
         $user = User::query()->where('email', mb_strtolower($data['email']))->first();
         if ($user && Membership::query()->where('cabinet_id', $cabinet->id)->where('user_id', $user->id)->exists()) {
             throw ValidationException::withMessages(['email' => __('Cette personne fait déjà partie de l\'équipe.')]);
@@ -297,6 +299,14 @@ class SettingsController extends Controller
             abort(403);
         }
 
+        // Chapter 8.1: reactivating someone or making them a doctor takes a seat of the plan.
+        $becomesDoctor = in_array($data['role'] ?? $membership->role, ['titulaire', 'collaborateur'], true);
+        if (($data['is_active'] ?? null) === true && ! $membership->is_active) {
+            $this->checkSeats($data['role'] ?? $membership->role);
+        } elseif ($membership->is_active && $becomesDoctor && ! in_array($membership->role, ['titulaire', 'collaborateur'], true)) {
+            $this->checkSeats($data['role'], countUser: false);
+        }
+
         $changes = collect($data)->except('clinical_access_hours')->all();
         if (array_key_exists('clinical_access_hours', $data)) {
             // RG-ACC-03: delegation by a doctor, limited in time and traced.
@@ -313,6 +323,21 @@ class SettingsController extends Controller
         Audit::log('member.update', $membership->user, ['changes' => array_keys($changes), 'role' => $membership->role]);
 
         return back();
+    }
+
+    /** Chapter 8.1: users and doctors included in the cabinet's plan. */
+    private function checkSeats(string $role, bool $countUser = true): void
+    {
+        $cabinet = $this->current->cabinet();
+        $usage = $cabinet->usage();
+        $maxUsers = $cabinet->limit('max_users');
+        $maxDoctors = $cabinet->limit('max_doctors');
+        if ($countUser && $maxUsers !== null && $usage['users'] >= $maxUsers) {
+            throw ValidationException::withMessages(['email' => __('Votre formule comprend :n utilisateurs. Passez à une formule supérieure pour en ajouter.', ['n' => $maxUsers])]);
+        }
+        if (in_array($role, ['titulaire', 'collaborateur'], true) && $maxDoctors !== null && $usage['doctors'] >= $maxDoctors) {
+            throw ValidationException::withMessages(['role' => __('Votre formule comprend :n médecin(s). Passez à une formule supérieure pour en ajouter.', ['n' => $maxDoctors])]);
+        }
     }
 
     /** Data export (cabinet owns its data): zip of CSV files. */

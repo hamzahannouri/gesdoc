@@ -182,6 +182,10 @@ class ReminderService
     private function newMessage(Patient $patient, string $kind, string $body, array $attributes): ReminderMessage
     {
         $channel = in_array($patient->reminder_channel, ReminderMessage::CHANNELS, true) ? $patient->reminder_channel : 'sms';
+        // Chapter 8.1: the Essentiel plan sends reminders by e-mail only.
+        if ($channel !== 'email' && ! ($this->current->cabinet()?->hasFeature('sms_reminders') ?? true)) {
+            $channel = 'email';
+        }
         $recipient = $channel === 'email' ? $patient->email : $patient->phone;
 
         return ReminderMessage::create($attributes + [

@@ -2,17 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\Act;
 use App\Models\Appointment;
-use App\Models\AppointmentType;
 use App\Models\Cabinet;
 use App\Models\Consultation;
 use App\Models\DoctorSchedule;
-use App\Models\DocumentTemplate;
 use App\Models\MedicalHistory;
 use App\Models\Membership;
 use App\Models\Patient;
 use App\Models\PrescriptionTemplate;
+use App\Services\Saas\CabinetProvisioner;
 use App\Services\Sequence;
 use Carbon\CarbonImmutable;
 
@@ -31,17 +29,8 @@ class DemoCabinetSeeder
         $collab = $members['collaborateur']->user;
         $assistant = $members['assistante']->user;
 
-        // Appointment types (RG-AG-02 default durations).
-        $types = [];
-        foreach ([
-            ['Consultation', 20, '#2563eb'],
-            ['Contrôle', 15, '#16a34a'],
-            ['Première consultation', 30, '#9333ea'],
-            ['Vaccination', 15, '#0891b2'],
-            ['Petite chirurgie', 30, '#ea580c'],
-        ] as $i => [$name, $minutes, $color]) {
-            $types[$name] = AppointmentType::create(['name' => $name, 'duration_minutes' => $minutes, 'color' => $color, 'position' => $i]);
-        }
+        // Starter catalogues, the same as a cabinet created online (SP-01).
+        $types = app(CabinetProvisioner::class)->catalogues();
 
         // Doctor schedules: Mon–Fri 09:00–12:30 and 14:30–18:30, Sat 09:00–13:00.
         foreach ([$doctor, $collab] as $d) {
@@ -50,41 +39,6 @@ class DemoCabinetSeeder
                 DoctorSchedule::create(['doctor_id' => $d->id, 'weekday' => $weekday, 'starts_at' => '14:30', 'ends_at' => '18:30']);
             }
             DoctorSchedule::create(['doctor_id' => $d->id, 'weekday' => 6, 'starts_at' => '09:00', 'ends_at' => '13:00']);
-        }
-
-        // Act catalogue. Prices are fictional (in cents).
-        foreach ([
-            ['C', 'Consultation', 'consultation', 'C', 25000, 20000, 30000],
-            ['CS', 'Consultation de contrôle', 'consultation', 'C', 15000, 0, 20000],
-            ['CN', 'Consultation de nuit / dimanche', 'consultation', 'C', 35000, 30000, 40000],
-            ['ECG', 'Électrocardiogramme', 'technique', 'K', 15000, null, null],
-            ['GLY', 'Glycémie capillaire', 'technique', 'K', 3000, null, null],
-            ['INJ', 'Injection intramusculaire', 'technique', 'K', 5000, null, null],
-            ['PST', 'Pansement simple', 'technique', 'K', 8000, 5000, 15000],
-            ['VAC', 'Vaccination', 'vaccination', 'K', 10000, null, null],
-            ['SUT', 'Suture de plaie simple', 'chirurgie', 'K', 30000, 20000, 50000],
-            ['VERR', 'Ablation de verrue', 'chirurgie', 'K', 25000, null, null],
-        ] as [$code, $label, $kind, $letter, $price, $min, $max]) {
-            Act::create(['code' => $code, 'label' => $label, 'kind' => $kind, 'key_letter' => $letter, 'price_cents' => $price, 'min_price_cents' => $min, 'max_price_cents' => $max]);
-        }
-
-        // Document templates (FR/AR). Variables: see DocumentTemplate::VARIABLES.
-        $templates = [
-            ['certificat', 'REPOS', 'Certificat de repos', 'fr', true,
-                "Je soussigné(e), {{medecin.nom}}, certifie avoir examiné ce jour {{patient.nom_complet}}, né(e) le {{patient.date_naissance}}, et que son état de santé nécessite un repos de {{repos.jours}} jour(s), du {{repos.debut}} au {{repos.fin}} inclus, sauf complications.\n\nCertificat établi à la demande de l'intéressé(e) et remis en main propre pour servir et valoir ce que de droit.\n\nFait à {{cabinet.ville}}, le {{date}}."],
-            ['certificat', 'REPOS-AR', 'شهادة طبية للراحة', 'ar', true,
-                "أنا الموقع(ة) أسفله، {{medecin.nom}}، أشهد أنني فحصت اليوم {{patient.nom_complet}}، المزداد(ة) في {{patient.date_naissance}}، وأن حالته(ا) الصحية تستلزم راحة لمدة {{repos.jours}} يوم، من {{repos.debut}} إلى {{repos.fin}}، ما لم تطرأ مضاعفات.\n\nسلمت هذه الشهادة للمعني(ة) بالأمر بطلب منه(ا) للإدلاء بها عند الحاجة.\n\nحرر في {{cabinet.ville}}، بتاريخ {{date}}."],
-            ['certificat', 'APTITUDE', "Certificat d'aptitude au sport", 'fr', false,
-                "Je soussigné(e), {{medecin.nom}}, certifie avoir examiné ce jour {{patient.nom_complet}}, né(e) le {{patient.date_naissance}}, et n'avoir constaté à l'examen clinique aucune contre-indication apparente à la pratique du sport.\n\nCertificat établi à la demande de l'intéressé(e) et remis en main propre.\n\nFait à {{cabinet.ville}}, le {{date}}."],
-            ['certificat', 'PRESENCE', 'Certificat de présence', 'fr', false,
-                "Je soussigné(e), {{medecin.nom}}, certifie que {{patient.nom_complet}} s'est présenté(e) à mon cabinet ce jour, le {{date}}, pour une consultation médicale.\n\nFait à {{cabinet.ville}}, le {{date}}."],
-            ['lettre', 'ORIENTATION', "Lettre d'orientation", 'fr', false,
-                "Cher confrère, chère consœur,\n\nJe vous adresse {{patient.nom_complet}}, âgé(e) de {{patient.age}} ans, pour avis et prise en charge.\n\n{{resume}}\n\nJe vous remercie de bien vouloir me tenir informé(e) de votre avis.\n\nConfraternellement,\n{{medecin.nom}}"],
-            ['lettre', 'ORIENTATION-AR', 'رسالة توجيه', 'ar', false,
-                "زميلي العزيز، زميلتي العزيزة،\n\nأوجه إليكم {{patient.nom_complet}}، البالغ(ة) من العمر {{patient.age}} سنة، لإبداء الرأي والتكفل.\n\n{{resume}}\n\nأشكركم على إطلاعي على رأيكم.\n\nمع خالص التحيات،\n{{medecin.nom}}"],
-        ];
-        foreach ($templates as [$type, $code, $name, $lang, $rest, $body]) {
-            DocumentTemplate::create(['type' => $type, 'code' => $code, 'name' => $name, 'language' => $lang, 'requires_rest_days' => $rest, 'body' => $body]);
         }
 
         PrescriptionTemplate::create([

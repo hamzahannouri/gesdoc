@@ -101,6 +101,22 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 - Les diagnostics sont comptés par code CIM-10, car le diagnostic en texte libre est chiffré en base. Les consultations sans code sont signalées, pas devinées.
 - Export Excel : un vrai fichier .xlsx écrit sans bibliothèque externe (5 onglets). Export PDF : une page imprimable, enregistrée en PDF depuis le navigateur, comme les autres impressions. Période limitée à deux ans.
 
+## Lot 2 : SaaS, inscription et abonnements (section 4.13)
+
+- **Inscription libre** : `/inscription` crée le cabinet, le compte du médecin titulaire et les catalogues de départ (types de RDV, actes, modèles). Elle est fermée par défaut (`GESDOC_SIGNUP_ENABLED=false`) tant que les conditions d'utilisation ne sont pas rédigées.
+- **Essai** : 14 jours de la formule Pro, sans carte, avec 20 SMS offerts. Ensuite le cabinet passe en lecture seule, puis il est suspendu 30 jours plus tard.
+- **Formules** : Essentiel 349 MAD et Pro 649 MAD par mois, Groupe sur devis, comme au cahier. Ces prix sont pris **hors taxes, avec 20 % de TVA en plus** : à confirmer. L'annuel vaut 10 mois. Prix, quotas et modules se changent dans la console (Offre et codes promo), sans toucher au code.
+- **Changements** : une montée en gamme est immédiate et facturée au prorata des jours restants. Une descente, ou le passage de l'annuel au mensuel, attend la prochaine échéance. Le passage du mensuel à l'annuel démarre une nouvelle année et déduit les jours non utilisés.
+- **Paiement** : aucun prestataire de paiement n'est branché. Le virement est déclaré par le cabinet puis confirmé dans la console. Le paiement par carte passe par une interface `PaymentGateway` ; un pilote factice existe pour le développement seulement (`GESDOC_CARD_DRIVER=fake`, refusé en production).
+- **Coordonnées bancaires et vendeur** : le RIB, la raison sociale et l'ICE de l'éditeur sont des valeurs à remplir dans `.env` (`GESDOC_TRANSFER_*`, `GESDOC_SELLER_*`). Les factures GesDoc sont numérotées `GD-AAAA-000001`.
+- **Retard et résiliation** : 15 jours de grâce après l'échéance, puis lecture seule. Une résiliation garde l'abonnement jusqu'à la fin de la période payée ; les données restent ensuite exportables 90 jours, puis le compte est fermé. **Rien n'est supprimé automatiquement** : la suppression définitive reste une décision manuelle, à cadrer avec la loi 09-08.
+- **Lecture seule** : on peut tout consulter, imprimer et exporter, mais pas modifier. La page Abonnement, le profil et la déconnexion restent ouverts.
+- **Modules** : sans la formule Pro, les rappels partent par e-mail seulement, et l'AMO (feuilles de soins, tiers payant) et les statistiques sont masqués. Les cabinets pilotes (sans formule) gardent tout, sans quota.
+- **Console GesDoc** : réservée aux super-administrateurs. Elle montre les comptes, l'usage, le revenu mensuel récurrent, les virements à confirmer et les annonces, mais jamais les dossiers des patients.
+- **Reprise des patients** : import Excel (.xlsx) ou CSV pendant le démarrage, avec choix des colonnes. Seules l'identité et les coordonnées sont reprises ; les doublons (même nom et date de naissance, ou même nom et téléphone) sont ignorés.
+
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.
+
+Pour le SaaS : prix hors taxes ou TTC, coordonnées bancaires et mentions légales de l'éditeur, conditions générales d'utilisation, choix d'un prestataire de paiement par carte.

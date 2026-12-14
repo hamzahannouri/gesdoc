@@ -12,9 +12,10 @@ import { useLocale, useT } from '@/lib/i18n';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    canRegister?: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, canResetPassword, canRegister }: Props) {
     const t = useT();
     const { locale } = useLocale();
 
@@ -69,6 +70,12 @@ export default function Login({ status, canResetPassword }: Props) {
 
                         <p className="text-center text-xs text-muted-foreground">
                             {t("Pas de compte ? L'accès est créé par le médecin titulaire du cabinet.")}
+                            {canRegister && (
+                                <>
+                                    {' '}
+                                    <TextLink href="/inscription">{t('Créer un cabinet (essai gratuit)')}</TextLink>
+                                </>
+                            )}
                         </p>
                     </div>
                 )}

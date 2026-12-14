@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Middleware\CabinetSessionTimeout;
+use App\Http\Middleware\EnforceSubscription;
 use App\Http\Middleware\EnsureTwoFactorEnabled;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PlatformContext;
+use App\Http\Middleware\RequirePlanFeature;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCurrentCabinet;
 use App\Http\Middleware\SetLocale;
@@ -27,16 +30,19 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             SetCurrentCabinet::class,
             CabinetSessionTimeout::class,
+            EnforceSubscription::class,
             SecurityHeaders::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        $middleware->alias(['2fa' => EnsureTwoFactorEnabled::class]);
+        $middleware->alias(['2fa' => EnsureTwoFactorEnabled::class, 'feature' => RequirePlanFeature::class]);
 
         // The cabinet must be known before route-model binding, so that bound models are filtered.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentCabinet::class);
+        // The console looks across cabinets, so its bindings are resolved with no current cabinet.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: PlatformContext::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

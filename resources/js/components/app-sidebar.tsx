@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BarChart3, BellRing, Building2, CalendarDays, Clock3, FileCheck2, HandCoins, LayoutGrid, Receipt, Settings2, Users, Wallet } from 'lucide-react';
+import { BarChart3, BellRing, Building2, CalendarDays, Clock3, CreditCard, FileCheck2, Gauge, HandCoins, LayoutGrid, Receipt, Settings2, Tags, Users, Wallet } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -12,17 +12,18 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { useCan } from '@/hooks/use-can';
+import { useCan, useFeature } from '@/hooks/use-can';
 import { useLocale, useT } from '@/lib/i18n';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
     const t = useT();
     const can = useCan();
+    const feature = useFeature();
     const { dir } = useLocale();
     const { cabinet, auth } = usePage().props;
 
-    const items: (NavItem & { ability?: string })[] = [
+    const items: (NavItem & { ability?: string; feature?: string })[] = [
         { title: t('Tableau de bord'), href: '/dashboard', icon: LayoutGrid },
         { title: t('Agenda'), href: '/agenda', icon: CalendarDays, ability: 'agenda.read' },
         { title: t("Salle d'attente"), href: '/salle-attente', icon: Clock3, ability: 'agenda.read' },
@@ -30,11 +31,12 @@ export function AppSidebar() {
         { title: t('Caisse'), href: '/caisse', icon: Wallet, ability: 'billing.read' },
         { title: t("Notes d'honoraires"), href: '/factures', icon: Receipt, ability: 'billing.read' },
         { title: t('Rappels'), href: '/rappels', icon: BellRing, ability: 'agenda.read' },
-        { title: t('Accords préalables'), href: '/accords-prealables', icon: FileCheck2, ability: 'amo.manage' },
-        { title: t('Statistiques'), href: '/statistiques', icon: BarChart3, ability: 'stats.read' },
-        { title: t('Mes statistiques'), href: '/statistiques', icon: BarChart3, ability: 'stats.read_own' },
+        { title: t('Accords préalables'), href: '/accords-prealables', icon: FileCheck2, ability: 'amo.manage', feature: 'amo' },
+        { title: t('Statistiques'), href: '/statistiques', icon: BarChart3, ability: 'stats.read', feature: 'advanced_stats' },
+        { title: t('Mes statistiques'), href: '/statistiques', icon: BarChart3, ability: 'stats.read_own', feature: 'advanced_stats' },
         { title: t('Dépenses'), href: '/depenses', icon: HandCoins, ability: 'expenses.manage' },
         { title: t('Paramètres du cabinet'), href: '/parametres', icon: Settings2, ability: 'settings.read' },
+        { title: t('Abonnement'), href: '/abonnement', icon: CreditCard, ability: 'settings.write' },
     ];
 
     return (
@@ -54,8 +56,14 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={[
-                    ...items.filter((i) => !i.ability || can(i.ability)),
-                    ...(auth.user?.is_super_admin ? [{ title: t('Organismes (console)'), href: '/console/organismes', icon: Building2 }] : []),
+                    ...items.filter((i) => (!i.ability || can(i.ability)) && (!i.feature || feature(i.feature))),
+                    ...(auth.user?.is_super_admin
+                        ? [
+                              { title: t('Console GesDoc'), href: '/console', icon: Gauge },
+                              { title: t('Offre et codes promo'), href: '/console/offre', icon: Tags },
+                              { title: t('Organismes (console)'), href: '/console/organismes', icon: Building2 },
+                          ]
+                        : []),
                 ]} />
             </SidebarContent>
 

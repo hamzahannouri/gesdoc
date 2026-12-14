@@ -16,6 +16,10 @@ class DashboardController extends Controller
 {
     public function __invoke(CurrentCabinet $current)
     {
+        // SP-02: a cabinet created online starts with the set-up assistant.
+        if ($current->cabinet()->onboarded_at === null && $current->can('settings.write')) {
+            return redirect()->route('onboarding.show');
+        }
         $tz = $current->cabinet()->timezone;
         $dayStart = CarbonImmutable::now($tz)->startOfDay()->utc();
         $dayEnd = $dayStart->addDay();

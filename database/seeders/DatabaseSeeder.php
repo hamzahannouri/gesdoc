@@ -33,6 +33,7 @@ class DatabaseSeeder extends Seeder
             'timezone' => 'Africa/Casablanca',
             'locale' => 'fr',
             'settings' => [],
+            'onboarded_at' => now(), // pilot cabinet: no plan, no limits (RG-COM-06)
         ]);
 
         $users = [

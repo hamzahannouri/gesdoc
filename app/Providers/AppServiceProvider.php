@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Saas\Payments\PaymentManager;
 use App\Support\CurrentCabinet;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -15,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CurrentCabinet::class);
+        $this->app->singleton(PaymentManager::class);
     }
 
     public function boot(): void

@@ -25,6 +25,31 @@ return [
         'port' => env('GESDOC_CLAMAV_PORT', 3310),
     ],
 
+    // Section 4.13 and chapter 8: the SaaS offer. Prices live in the plans table (console).
+    'saas' => [
+        'signup_enabled' => env('GESDOC_SIGNUP_ENABLED', false),
+        'trial_plan' => 'pro',             // RG-COM-01
+        'trial_days' => 14,
+        'trial_sms' => 20,                 // a few SMS to try reminders; the plan's monthly SMS start once paid
+        'read_only_days' => 30,            // RG-SP-01
+        'export_days' => 90,               // RG-SP-02
+        'renewal_notice_days' => 7,        // the renewal invoice is issued this many days before the end of the period
+        'grace_days' => 15,                // unpaid renewal: read-only this many days after the end of the period
+        'vat_rate' => 20,                  // TVA on GesDoc's own invoices, to confirm with the accountant
+        'card_driver' => env('GESDOC_CARD_DRIVER'), // null: card payment off. 'fake' only for tests and demos.
+        // Bank details printed for transfers. Placeholders until the company is registered.
+        'transfer' => [
+            'holder' => env('GESDOC_TRANSFER_HOLDER', 'GesDoc SARL (à compléter)'),
+            'bank' => env('GESDOC_TRANSFER_BANK', 'À compléter'),
+            'rib' => env('GESDOC_TRANSFER_RIB', 'À compléter'),
+        ],
+        'seller' => [
+            'name' => env('GESDOC_SELLER_NAME', 'GesDoc'),
+            'address' => env('GESDOC_SELLER_ADDRESS', 'À compléter'),
+            'ice' => env('GESDOC_SELLER_ICE', 'À compléter'),
+        ],
+    ],
+
     'default_settings' => [
         'no_show_threshold' => 3,          // RG-AG-04
         'no_show_window_months' => 12,

@@ -6,7 +6,9 @@ use App\Http\Controllers\AppointmentAnswerController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CabinetSwitchController;
+use App\Http\Controllers\Console\OfferController;
 use App\Http\Controllers\Console\OrganismController;
+use App\Http\Controllers\Console\PlatformController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
@@ -15,14 +17,18 @@ use App\Http\Controllers\LabController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\OfflineController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientFileController;
 use App\Http\Controllers\PrescriptionController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatsController;
+use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\WaitingRoomController;
+use App\Http\Middleware\PlatformContext;
 use Illuminate\Support\Facades\Route;
 
 Route::post('locale', LocaleController::class)->name('locale.update');
@@ -30,6 +36,12 @@ Route::get('verifier/{token}', [VerificationController::class, 'show'])->middlew
 Route::get('r/{token}', [AppointmentAnswerController::class, 'show'])->middleware('throttle:30,1')->name('appointments.answer');
 Route::post('r/{token}', [AppointmentAnswerController::class, 'answer'])->middleware('throttle:10,1')->name('appointments.answer.store');
 Route::get('hors-ligne', [OfflineController::class, 'page'])->name('offline.page');
+
+// SP-01: online sign-up with a trial.
+Route::middleware('guest')->group(function () {
+    Route::get('inscription', [RegisterController::class, 'create'])->name('register');
+    Route::post('inscription', [RegisterController::class, 'store'])->middleware('throttle:5,60')->name('register.store');
+});
 
 Route::middleware(['auth', '2fa'])->group(function () {
     Route::redirect('/', '/dashboard')->name('home');
@@ -123,14 +135,14 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('caisse/patients/{patient}/invoices', [BillingController::class, 'storeInvoice'])->name('invoices.store');
         Route::post('factures/{invoice}/payments', [BillingController::class, 'pay'])->name('invoices.pay');
         Route::post('factures/{invoice}/cancel', [BillingController::class, 'cancel'])->name('invoices.cancel');
-        Route::post('factures/{invoice}/organisme', [BillingController::class, 'claim'])->name('invoices.claim');
+        Route::post('factures/{invoice}/organisme', [BillingController::class, 'claim'])->middleware('feature:amo')->name('invoices.claim');
         Route::post('caisse/sessions', [BillingController::class, 'openSession'])->name('cash-sessions.open');
     });
     Route::post('caisse/sessions/{session}/close', [BillingController::class, 'closeSession'])->middleware('can:cash.close')->name('cash-sessions.close');
 
     // 4.8 AMO: care sheet summary and prior authorizations
-    Route::get('consultations/{consultation}/feuille-de-soins', [AmoController::class, 'careSheet'])->middleware('can:prescriptions.print')->name('consultations.care-sheet');
-    Route::middleware('can:amo.manage')->group(function () {
+    Route::get('consultations/{consultation}/feuille-de-soins', [AmoController::class, 'careSheet'])->middleware(['can:prescriptions.print', 'feature:amo'])->name('consultations.care-sheet');
+    Route::middleware(['can:amo.manage', 'feature:amo'])->group(function () {
         Route::get('accords-prealables', [AmoController::class, 'index'])->name('prior-auth.index');
         Route::post('accords-prealables', [AmoController::class, 'store'])->name('prior-auth.store');
         Route::post('accords-prealables/{authorization}', [AmoController::class, 'update'])->name('prior-auth.update');
@@ -141,7 +153,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::get('depenses', [ExpenseController::class, 'index'])->name('expenses.index');
         Route::post('depenses', [ExpenseController::class, 'store'])->name('expenses.store');
         Route::delete('depenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
-        Route::get('depenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
+        Route::get('depenses/export', [ExpenseController::class, 'export'])->middleware('feature:advanced_stats')->name('expenses.export');
     });
 
     // 4.9 Reminders
@@ -169,9 +181,11 @@ Route::middleware(['auth', '2fa'])->group(function () {
     });
 
     // 4.11 Statistics (access checked in the controller: stats.read or stats.read_own)
-    Route::get('statistiques', [StatsController::class, 'index'])->name('stats.index');
-    Route::get('statistiques/excel', [StatsController::class, 'export'])->name('stats.export');
-    Route::get('statistiques/imprimer', [StatsController::class, 'print'])->name('stats.print');
+    Route::middleware('feature:advanced_stats')->group(function () {
+        Route::get('statistiques', [StatsController::class, 'index'])->name('stats.index');
+        Route::get('statistiques/excel', [StatsController::class, 'export'])->name('stats.export');
+        Route::get('statistiques/imprimer', [StatsController::class, 'print'])->name('stats.print');
+    });
 
     // 4.12 Users and cabinet settings
     Route::middleware('can:settings.read')->group(function () {
@@ -184,7 +198,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('parametres/types-rdv', [SettingsController::class, 'saveAppointmentType'])->name('appointment-types.save');
         Route::post('parametres/actes', [SettingsController::class, 'saveAct'])->name('acts.save');
         Route::post('parametres/modeles', [SettingsController::class, 'saveTemplate'])->name('document-templates.save');
-        Route::post('parametres/conventions', [SettingsController::class, 'saveConvention'])->name('conventions.save');
+        Route::post('parametres/conventions', [SettingsController::class, 'saveConvention'])->middleware('feature:amo')->name('conventions.save');
         Route::post('parametres/rappels', [ReminderController::class, 'saveSettings'])->name('reminders.settings');
     });
     Route::middleware('can:users.manage')->group(function () {
@@ -192,10 +206,43 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::put('parametres/equipe/{membership}', [SettingsController::class, 'updateMember'])->name('members.update');
     });
     Route::get('parametres/export/telecharger', [SettingsController::class, 'export'])->middleware('can:data.export')->name('cabinet-settings.export');
+
+    // SP-02: set-up assistant.
+    Route::middleware('can:settings.write')->group(function () {
+        Route::get('demarrage', [OnboardingController::class, 'show'])->name('onboarding.show');
+        Route::post('demarrage/identite', [OnboardingController::class, 'identity'])->name('onboarding.identity');
+        Route::post('demarrage/terminer', [OnboardingController::class, 'finish'])->name('onboarding.finish');
+    });
+    Route::middleware(['can:settings.write', 'throttle:20,1'])->group(function () {
+        Route::post('patients-import/apercu', [OnboardingController::class, 'preview'])->name('patients-import.preview');
+        Route::post('patients-import', [OnboardingController::class, 'import'])->name('patients-import.store');
+    });
+
+    // SP-04, SP-05: subscription. Every member sees the status; the admin manages it.
+    Route::get('abonnement', [SubscriptionController::class, 'index'])->name('subscription.index');
+    Route::middleware('can:settings.write')->group(function () {
+        Route::post('abonnement/devis', [SubscriptionController::class, 'quote'])->name('subscription.quote');
+        Route::post('abonnement/formule', [SubscriptionController::class, 'change'])->name('subscription.change');
+        Route::post('abonnement/factures/{invoice}/payer', [SubscriptionController::class, 'pay'])->name('subscription.pay');
+        Route::get('abonnement/factures/{invoice}', [SubscriptionController::class, 'print'])->name('subscription.invoice');
+        Route::post('abonnement/resilier', [SubscriptionController::class, 'cancel'])->name('subscription.cancel');
+        Route::post('abonnement/reprendre', [SubscriptionController::class, 'resume'])->name('subscription.resume');
+    });
 });
 
 // Platform console (super-administrator of GesDoc, not of a cabinet).
-Route::middleware(['auth', '2fa', 'can:platform-admin'])->prefix('console')->group(function () {
+Route::middleware(['auth', '2fa', 'can:platform-admin', PlatformContext::class])->prefix('console')->group(function () {
+    Route::get('/', [PlatformController::class, 'index'])->name('console.index');
+    Route::post('cabinets/{cabinet}/suspendre', [PlatformController::class, 'suspend'])->name('console.cabinets.suspend');
+    Route::post('cabinets/{cabinet}/reactiver', [PlatformController::class, 'reactivate'])->name('console.cabinets.reactivate');
+    Route::post('cabinets/{cabinet}/formule', [PlatformController::class, 'assignPlan'])->name('console.cabinets.plan');
+    Route::post('factures/{invoice}/payee', [PlatformController::class, 'markPaid'])->name('console.invoices.paid');
+    Route::post('factures/{invoice}/annuler', [PlatformController::class, 'voidInvoice'])->name('console.invoices.void');
+    Route::post('annonces', [PlatformController::class, 'saveAnnouncement'])->name('console.announcements.save');
+    Route::delete('annonces/{announcement}', [PlatformController::class, 'destroyAnnouncement'])->name('console.announcements.destroy');
+    Route::get('offre', [OfferController::class, 'index'])->name('console.offers');
+    Route::post('offre/formules', [OfferController::class, 'savePlan'])->name('console.plans.save');
+    Route::post('offre/codes', [OfferController::class, 'savePromo'])->name('console.promos.save');
     Route::get('organismes', [OrganismController::class, 'index'])->name('console.organisms');
     Route::post('organismes', [OrganismController::class, 'save'])->name('console.organisms.save');
 });
