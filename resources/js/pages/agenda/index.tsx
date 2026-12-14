@@ -384,6 +384,7 @@ export default function AgendaIndex({ doctors, types, blockKinds, settings, sche
                                     <StatusPill status={selected.status} label={t(STATUS_LABELS[selected.status])} />
                                     {selected.forced_overbooking && <span className="text-xs text-red-600">{t('Surbooking')}</span>}
                                     {selected.is_urgent && <span className="text-xs font-semibold text-red-600">{t('Urgence')}</span>}
+                                    {selected.source === 'online' && <span className="rounded bg-sky-100 px-1.5 text-xs text-sky-800">{t('Pris en ligne')}</span>}
                                 </div>
                                 <div>{formatDateTime(selected.starts_at, tz)} – {formatTime(selected.ends_at, tz)} · {selected.doctor}</div>
                                 <div className="text-muted-foreground">{selected.type?.name} {selected.reason ? `· ${selected.reason}` : ''}</div>

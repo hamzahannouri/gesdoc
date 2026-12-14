@@ -119,7 +119,9 @@ class ReminderService
             ->whereIn('status', ['planned', 'confirmed'])
             ->whereHas('patient', fn ($q) => $q->whereNotNull('consent_reminders_at')->whereNull('archived_at'))
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('reminder_messages')
-                ->whereColumn('reminder_messages.appointment_id', 'appointments.id')->where('kind', $kind));
+                ->whereColumn('reminder_messages.appointment_id', 'appointments.id')->where('kind', $kind)
+                // A moved appointment gets its reminders again for the new date.
+                ->whereColumn('reminder_messages.appointment_starts_at', 'appointments.starts_at'));
     }
 
     public function sendForAppointment(Appointment $appointment, string $kind, CarbonImmutable $now): ?ReminderMessage
@@ -140,9 +142,9 @@ class ReminderService
         ]);
 
         try {
-            $message = $this->newMessage($patient, $kind, $body, ['appointment_id' => $appointment->id]);
+            $message = $this->newMessage($patient, $kind, $body, ['appointment_id' => $appointment->id, 'appointment_starts_at' => $appointment->starts_at]);
         } catch (QueryException) {
-            return null; // already sent by a concurrent run (unique appointment + kind)
+            return null; // already sent by a concurrent run (unique appointment + kind + date)
         }
 
         return $this->deliver($message);
@@ -243,6 +245,34 @@ class ReminderService
         });
     }
 
+    /**
+     * An SMS that belongs to no reminder, such as the portal's confirmation code (RG-PP-01).
+     * Paid from the cabinet's credits like a reminder, refunded if the send fails.
+     */
+    public function sendText(string $phone, string $body, string $reason): SendResult
+    {
+        $credits = self::smsSegments($body);
+        $paid = DB::transaction(function () use ($credits, $reason) {
+            $cabinet = Cabinet::query()->lockForUpdate()->findOrFail($this->current->id());
+            if ($cabinet->sms_credits < $credits) {
+                return false;
+            }
+            $cabinet->decrement('sms_credits', $credits);
+            SmsCreditMovement::create(['amount' => -$credits, 'balance_after' => $cabinet->sms_credits, 'reason' => $reason]);
+
+            return true;
+        });
+        if (! $paid) {
+            return SendResult::failed(__('Crédits SMS épuisés'));
+        }
+        $result = $this->channel('sms')->send($phone, $body);
+        if (! $result->ok) {
+            $this->addCredits($credits, __('Remboursement d\'un SMS non envoyé'));
+        }
+
+        return $result;
+    }
+
     public function addCredits(int $credits, string $reason, ?ReminderMessage $message = null, ?int $userId = null): int
     {
         return DB::transaction(function () use ($credits, $reason, $message, $userId) {
@@ -267,7 +297,7 @@ class ReminderService
         return $length <= $single ? 1 : (int) ceil($length / $multi);
     }
 
-    private function newToken(): string
+    public function newToken(): string
     {
         do {
             $token = Str::random(16);

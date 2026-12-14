@@ -39,6 +39,8 @@ class Appointment extends Model
             'arrived_at' => 'datetime',
             'called_at' => 'datetime',
             'left_at' => 'datetime',
+            'moved_at' => 'datetime',
+            'patient_answered_at' => 'datetime',
             'forced_overbooking' => 'boolean',
             'is_urgent' => 'boolean',
         ];

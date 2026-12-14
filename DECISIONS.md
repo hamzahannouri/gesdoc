@@ -115,8 +115,23 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 - **Console GesDoc** : réservée aux super-administrateurs. Elle montre les comptes, l'usage, le revenu mensuel récurrent, les virements à confirmer et les annonces, mais jamais les dossiers des patients.
 - **Reprise des patients** : import Excel (.xlsx) ou CSV pendant le démarrage, avec choix des colonnes. Seules l'identité et les coordonnées sont reprises ; les doublons (même nom et date de naissance, ou même nom et téléphone) sont ignorés.
 
+## Lot 3 : portail patient (section 4.14)
+
+Le travail du lot 3 est sur la branche `feature/lot3`, partie de `feature/lot2`.
+
+- **Désactivé par défaut** : le cabinet le publie dans Paramètres > Portail patient, choisit l'adresse de sa page (`/c/dr-alami`) et décide s'il ouvre la prise de rendez-vous en ligne. Les adresses techniques (admin, api, console...) sont réservées.
+- **Page publique** : nom, spécialité, adresse, téléphone, message du cabinet, lien de plan d'accès et horaires. En français ou en arabe. Elle disparaît si le portail est coupé ou si le compte est suspendu ou fermé.
+- **Prise de rendez-vous** : seulement pour les types de rendez-vous cochés « réservable en ligne », dans les créneaux libres des horaires des médecins, à partir d'un délai minimum (2 heures) et sur 30 jours (réglables). Le motif n'est jamais demandé, et la page ne montre aucune donnée médicale (RG-PP-01).
+- **Code SMS** : le patient confirme son numéro avec un code à 6 chiffres, valable 10 minutes, 5 essais, 3 codes par numéro et par heure. Chaque code consomme un crédit SMS du cabinet. Le code est gardé haché, jamais en clair.
+- **Fiche patient** : si un patient a le même téléphone, le même nom et le même prénom, le rendez-vous lui est rattaché. Sinon une fiche est créée avec l'identité minimale (nom, prénom, sexe, téléphone) et l'accord pour les données, et l'accord pour les rappels s'il l'a coché. L'assistante complète le reste à l'arrivée.
+- **Mes rendez-vous** : après un code, le patient voit ses prochains rendez-vous (date, heure, médecin) et peut les annuler, ou les déplacer jusqu'à 24 heures avant (réglable).
+- **Rappels après un déplacement** : un rappel appartient désormais à une date de rendez-vous. Quand un rendez-vous change d'heure, par le patient ou par le secrétariat, les rappels repartent pour la nouvelle date.
+- **Formules** : le portail est ouvert à toutes les formules, à confirmer.
+
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.
+
+Pour le portail patient : ouvert à toutes les formules ou réservé au Pro, délai minimum et délai de déplacement par défaut, création de fiches par les patients eux-mêmes.
 
 Pour le SaaS : prix hors taxes ou TTC, coordonnées bancaires et mentions légales de l'éditeur, conditions générales d'utilisation, choix d'un prestataire de paiement par carte.

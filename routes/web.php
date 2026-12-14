@@ -20,6 +20,7 @@ use App\Http\Controllers\OfflineController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientFileController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReminderController;
@@ -35,6 +36,20 @@ Route::post('locale', LocaleController::class)->name('locale.update');
 Route::get('verifier/{token}', [VerificationController::class, 'show'])->middleware('throttle:30,1')->name('verify.show');
 Route::get('r/{token}', [AppointmentAnswerController::class, 'show'])->middleware('throttle:30,1')->name('appointments.answer');
 Route::post('r/{token}', [AppointmentAnswerController::class, 'answer'])->middleware('throttle:10,1')->name('appointments.answer.store');
+Route::get('r/{token}/deplacer', [PortalController::class, 'moveForm'])->middleware('throttle:30,1')->name('appointments.move');
+Route::post('r/{token}/deplacer', [PortalController::class, 'move'])->middleware('throttle:10,1')->name('appointments.move.store');
+
+// 4.14 Patient portal: public page, online booking, the patient's own appointments.
+Route::prefix('c/{slug}')->group(function () {
+    Route::get('/', [PortalController::class, 'show'])->middleware('throttle:60,1')->name('portal.show');
+    Route::get('rdv', [PortalController::class, 'booking'])->middleware('throttle:60,1')->name('portal.book');
+    Route::post('rdv', [PortalController::class, 'hold'])->middleware('throttle:10,1')->name('portal.hold');
+    Route::get('code', [PortalController::class, 'code'])->middleware('throttle:30,1')->name('portal.code');
+    Route::post('code', [PortalController::class, 'verify'])->middleware('throttle:10,1')->name('portal.verify');
+    Route::post('code/renvoyer', [PortalController::class, 'resend'])->middleware('throttle:3,10')->name('portal.resend');
+    Route::get('mes-rdv', [PortalController::class, 'mine'])->middleware('throttle:30,1')->name('portal.mine');
+    Route::post('mes-rdv', [PortalController::class, 'requestMine'])->middleware('throttle:5,10')->name('portal.mine.request');
+});
 Route::get('hors-ligne', [OfflineController::class, 'page'])->name('offline.page');
 
 // SP-01: online sign-up with a trial.
@@ -190,7 +205,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
     // 4.12 Users and cabinet settings
     Route::middleware('can:settings.read')->group(function () {
         Route::get('parametres/{tab?}', [SettingsController::class, 'index'])
-            ->where('tab', 'cabinet|equipe|horaires|actes|conventions|rappels|analyses|modeles|journal|export')->name('cabinet-settings.index');
+            ->where('tab', 'cabinet|equipe|horaires|actes|conventions|rappels|portail|analyses|modeles|journal|export')->name('cabinet-settings.index');
     });
     Route::middleware('can:settings.write')->group(function () {
         Route::put('parametres/cabinet', [SettingsController::class, 'updateCabinet'])->name('cabinet-settings.update');
@@ -200,6 +215,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('parametres/modeles', [SettingsController::class, 'saveTemplate'])->name('document-templates.save');
         Route::post('parametres/conventions', [SettingsController::class, 'saveConvention'])->middleware('feature:amo')->name('conventions.save');
         Route::post('parametres/rappels', [ReminderController::class, 'saveSettings'])->name('reminders.settings');
+        Route::post('parametres/portail', [SettingsController::class, 'savePortal'])->name('portal.settings');
     });
     Route::middleware('can:users.manage')->group(function () {
         Route::post('parametres/equipe', [SettingsController::class, 'invite'])->name('members.invite');

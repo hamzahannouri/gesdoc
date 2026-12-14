@@ -21,7 +21,11 @@ button.primary{background:#0f766e;color:#fff;border-color:#0f766e}
 <body>
 <div class="card">
     <h1>{{ $cabinet->name }}</h1>
-    @if($done === 'confirm' && $status === 'confirmed')
+    @if($done === 'new' && $open)
+        <p class="state ok">{{ $ar ? 'تم تسجيل موعدكم. احتفظوا بهذا الرابط للرجوع إليه.' : 'Votre rendez-vous est enregistré. Gardez ce lien pour le retrouver.' }}</p>
+    @elseif($done === 'moved' && $open)
+        <p class="state ok">{{ $ar ? 'تم تغيير موعدكم.' : 'Votre rendez-vous a été déplacé.' }}</p>
+    @elseif($done === 'confirm' && $status === 'confirmed')
         <p class="state ok">{{ $ar ? 'شكرا، تم تأكيد موعدكم.' : 'Merci, votre rendez-vous est confirmé.' }}</p>
     @elseif($status === 'cancelled')
         <p class="state ko">{{ $ar ? 'تم إلغاء هذا الموعد.' : 'Ce rendez-vous est annulé.' }}</p>
@@ -41,8 +45,13 @@ button.primary{background:#0f766e;color:#fff;border-color:#0f766e}
             <form method="post" action="{{ route('appointments.answer.store', $token) }}">@csrf<input type="hidden" name="action" value="confirm"><button class="primary" type="submit">{{ $ar ? 'أؤكد حضوري' : 'Je confirme' }}</button></form>
         @endif
         <form method="post" action="{{ route('appointments.answer.store', $token) }}" onsubmit="return confirm('{{ $ar ? 'هل تريدون فعلا إلغاء الموعد؟' : 'Annuler vraiment ce rendez-vous ?' }}')">@csrf<input type="hidden" name="action" value="cancel"><button type="submit">{{ $ar ? 'ألغي الموعد' : 'J\'annule' }}</button></form>
+        @if($canMove)
+            <a href="{{ route('appointments.move', $token) }}" style="display:inline-block;margin:4px;padding:10px 16px;border-radius:8px;border:1px solid #d1d5db;color:#1f2937;text-decoration:none">{{ $ar ? 'تغيير الموعد' : 'Déplacer' }}</a>
+        @endif
     @endif
+    @unless($canMove)
     <p class="note">{{ $ar ? 'لتغيير الموعد، اتصلوا بالعيادة.' : 'Pour changer d\'horaire, appelez le cabinet.' }}</p>
+    @endunless
 </div>
 </body>
 </html>

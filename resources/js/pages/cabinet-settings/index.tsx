@@ -8,7 +8,7 @@ import { formatDateTime, money, toCents, useTimezone } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import type { Paginated } from '@/types/gesdoc';
 
-type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'conventions' | 'rappels' | 'analyses' | 'modeles' | 'journal' | 'export';
+type Tab = 'cabinet' | 'equipe' | 'horaires' | 'actes' | 'conventions' | 'rappels' | 'portail' | 'analyses' | 'modeles' | 'journal' | 'export';
 type Props = {
     tab: Tab;
     canWrite: boolean;
@@ -25,6 +25,7 @@ const TABS: [Tab, string, (p: Props) => boolean][] = [
     ['actes', 'Actes et tarifs', () => true],
     ['conventions', 'Tiers payant', () => true],
     ['rappels', 'Rappels', () => true],
+    ['portail', 'Portail patient', () => true],
     ['analyses', 'Analyses biologiques', () => true],
     ['modeles', 'Modèles de documents', () => true],
     ['journal', "Journal d'audit", (p) => p.canAudit],
@@ -56,6 +57,7 @@ export default function CabinetSettings(props: Props) {
                 {props.tab === 'actes' && <ActsTab {...props} />}
                 {props.tab === 'conventions' && <ConventionsTab {...props} />}
                 {props.tab === 'rappels' && <RemindersTab {...props} />}
+                {props.tab === 'portail' && <PortalTab {...props} />}
                 {props.tab === 'analyses' && <LabTestsTab {...props} />}
                 {props.tab === 'modeles' && <TemplatesTab {...props} />}
                 {props.tab === 'journal' && <AuditTab {...props} />}
@@ -246,7 +248,8 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
     const initialSlots = (id: number) =>
         (schedules as any[]).filter((s) => s.doctor_id === id).map((s) => ({ weekday: s.weekday, starts_at: s.starts_at.slice(0, 5), ends_at: s.ends_at.slice(0, 5) }));
     const [slots, setSlots] = useState<{ weekday: number; starts_at: string; ends_at: string }[]>(initialSlots(doctorId));
-    const [type, setType] = useState({ id: null as number | null, name: '', duration_minutes: 20, color: '#0f766e', active: true });
+    const emptyType = { id: null as number | null, name: '', duration_minutes: 20, color: '#0f766e', active: true, online: false };
+    const [type, setType] = useState(emptyType);
 
     return (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -286,8 +289,9 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                         <li key={ty.id} className={`flex items-center gap-2 py-1.5 ${ty.active ? '' : 'opacity-50'}`}>
                             <span className="size-3 rounded-full" style={{ background: ty.color }} />
                             <span className="flex-1">{ty.name}</span>
+                            {ty.online && <span className="rounded bg-sky-100 px-1.5 text-xs text-sky-800">{t('En ligne')}</span>}
                             <span className="text-muted-foreground">{ty.duration_minutes} min</span>
-                            {canWrite && <button type="button" className="text-primary underline" onClick={() => setType({ id: ty.id, name: ty.name, duration_minutes: ty.duration_minutes, color: ty.color, active: ty.active })}>{t('Modifier')}</button>}
+                            {canWrite && <button type="button" className="text-primary underline" onClick={() => setType({ id: ty.id, name: ty.name, duration_minutes: ty.duration_minutes, color: ty.color, active: ty.active, online: !!ty.online })}>{t('Modifier')}</button>}
                         </li>
                     ))}
                 </ul>
@@ -297,7 +301,8 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                         <Input type="number" min={5} value={type.duration_minutes} onChange={(e) => setType({ ...type, duration_minutes: Number(e.target.value) })} />
                         <Input type="color" value={type.color} onChange={(e) => setType({ ...type, color: e.target.value })} />
                         <label className="col-span-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={type.active} onChange={(e) => setType({ ...type, active: e.target.checked })} /> {t('Actif')}</label>
-                        <Button className="col-span-3 justify-self-start" disabled={!type.name} onClick={() => router.post('/parametres/types-rdv', type as never, { preserveScroll: true, onSuccess: () => setType({ id: null, name: '', duration_minutes: 20, color: '#0f766e', active: true }) })}>
+                        <label className="col-span-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={type.online} onChange={(e) => setType({ ...type, online: e.target.checked })} /> {t('Réservable en ligne par les patients')}</label>
+                        <Button className="col-span-3 justify-self-start" disabled={!type.name} onClick={() => router.post('/parametres/types-rdv', type as never, { preserveScroll: true, onSuccess: () => setType(emptyType) })}>
                             {type.id ? t('Mettre à jour') : t('Ajouter le type')}
                         </Button>
                     </div>
@@ -794,6 +799,118 @@ function RemindersTab({ reminderSettings, smsCredits, creditMovements, sendingWi
                         ))}
                     </ul>
                 )}
+            </Panel>
+        </div>
+    );
+}
+
+type PortalSettings = {
+    slug: string | null;
+    url: string | null;
+    portal_enabled: boolean;
+    portal_booking: boolean;
+    portal_days_ahead: number;
+    portal_min_notice_hours: number;
+    portal_change_hours: number;
+    portal_message: string | null;
+    portal_map_url: string | null;
+    portal_code_template: Record<string, string>;
+};
+
+function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
+    const t = useT();
+    const settings = portal as PortalSettings;
+    const form = useForm({ ...settings, slug: settings.slug ?? '', portal_message: settings.portal_message ?? '', portal_map_url: settings.portal_map_url ?? '' });
+    const { data, setData } = form;
+    const errors = form.errors as Record<string, string | undefined>;
+    const onlineTypes = (types as any[]).filter((ty) => ty.active && ty.online);
+
+    return (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <Panel title={t('Portail patient')}>
+                <form
+                    className="grid gap-4"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.post('/parametres/portail', { preserveScroll: true });
+                    }}
+                >
+                    <p className="text-sm text-muted-foreground">
+                        {t('Une page publique du cabinet : adresse, horaires et, si vous le voulez, prise de rendez-vous en ligne. Le patient confirme son numéro par un code SMS. Aucune donnée médicale n\'y est visible.')}
+                    </p>
+                    <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" disabled={!canWrite} checked={data.portal_enabled} onChange={(e) => setData('portal_enabled', e.target.checked)} />
+                        {t('Publier la page du cabinet')}
+                    </label>
+                    <Field label={t('Adresse de la page')} error={errors.slug} hint={t('Lettres minuscules sans accents, chiffres et tirets. Exemple : dr-alami-casablanca')}>
+                        <div className="flex items-center gap-1 text-sm" dir="ltr">
+                            <span className="text-muted-foreground">{window.location.origin}/c/</span>
+                            <Input disabled={!canWrite} value={data.slug} onChange={(e) => setData('slug', e.target.value.toLowerCase())} />
+                        </div>
+                    </Field>
+                    <Field label={t('Message affiché sur la page')} error={errors.portal_message}>
+                        <Textarea rows={2} disabled={!canWrite} value={data.portal_message} onChange={(e) => setData('portal_message', e.target.value)} />
+                    </Field>
+                    <Field label={t('Lien du plan d\'accès')} error={errors.portal_map_url} hint={t('Lien Google Maps ou autre, commençant par https://')}>
+                        <Input disabled={!canWrite} dir="ltr" value={data.portal_map_url} onChange={(e) => setData('portal_map_url', e.target.value)} />
+                    </Field>
+                    <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" disabled={!canWrite} checked={data.portal_booking} onChange={(e) => setData('portal_booking', e.target.checked)} />
+                        {t('Permettre la prise de rendez-vous en ligne')}
+                    </label>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        <Field label={t('Jours ouverts à l\'avance')} error={errors.portal_days_ahead}>
+                            <Input type="number" min={1} max={90} disabled={!canWrite} value={data.portal_days_ahead} onChange={(e) => setData('portal_days_ahead', Number(e.target.value))} />
+                        </Field>
+                        <Field label={t('Délai minimum (heures)')} error={errors.portal_min_notice_hours}>
+                            <Input type="number" min={0} max={72} disabled={!canWrite} value={data.portal_min_notice_hours} onChange={(e) => setData('portal_min_notice_hours', Number(e.target.value))} />
+                        </Field>
+                        <Field label={t('Déplacement possible jusqu\'à (heures avant)')} error={errors.portal_change_hours}>
+                            <Input type="number" min={0} max={168} disabled={!canWrite} value={data.portal_change_hours} onChange={(e) => setData('portal_change_hours', Number(e.target.value))} />
+                        </Field>
+                    </div>
+                    <div className="grid gap-2 rounded-md border p-3">
+                        <div className="text-sm font-medium">{t('SMS du code de confirmation')}</div>
+                        <p className="text-xs text-muted-foreground">{t('Variables : {code}, {cabinet}. Chaque code consomme un crédit SMS.')}</p>
+                        {['fr', 'ar'].map((lang) => (
+                            <Field key={lang} label={lang === 'fr' ? t('Français') : t('Arabe')} error={errors[`portal_code_template.${lang}`]}>
+                                <Input disabled={!canWrite} dir={lang === 'ar' ? 'rtl' : 'ltr'} value={data.portal_code_template?.[lang] ?? ''} onChange={(e) => setData('portal_code_template', { ...data.portal_code_template, [lang]: e.target.value })} />
+                            </Field>
+                        ))}
+                    </div>
+                    {canWrite && (
+                        <div>
+                            <Button type="submit" disabled={form.processing}>{t('Enregistrer')}</Button>
+                        </div>
+                    )}
+                </form>
+            </Panel>
+            <Panel title={t('État')}>
+                <ul className="grid gap-2 text-sm">
+                    <li className="flex items-start gap-2">
+                        {settings.portal_enabled && settings.url ? <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" /> : <ShieldAlert className="mt-0.5 size-4 text-amber-600" />}
+                        <span>
+                            {settings.portal_enabled && settings.url ? (
+                                <>{t('Page publiée :')} <a className="break-all text-primary underline" href={settings.url} target="_blank" rel="noreferrer">{settings.url}</a></>
+                            ) : (
+                                t('Page non publiée.')
+                            )}
+                        </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                        {hasSchedules ? <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" /> : <ShieldAlert className="mt-0.5 size-4 text-amber-600" />}
+                        <span>{hasSchedules ? t('Horaires renseignés.') : t('Renseignez les horaires des médecins pour proposer des créneaux.')}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                        {onlineTypes.length > 0 ? <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" /> : <ShieldAlert className="mt-0.5 size-4 text-amber-600" />}
+                        <span>
+                            {onlineTypes.length > 0
+                                ? t('Types réservables en ligne : :list', { list: onlineTypes.map((ty) => ty.name).join(', ') })
+                                : t('Aucun type de rendez-vous n\'est réservable en ligne. Cochez-le dans Horaires et types de RDV.')}
+                        </span>
+                    </li>
+                </ul>
+                <Link href="/parametres/horaires" className="mt-3 inline-block text-sm text-primary underline">{t('Horaires et types de RDV')}</Link>
             </Panel>
         </div>
     );

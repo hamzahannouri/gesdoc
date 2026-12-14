@@ -72,6 +72,18 @@ return [
         ],
         'vaccine_booster_days' => 365,     // default proposal for RG-CO-06
         'storage_quota_mb' => 2048,        // RG-DO-01, replaced by the plan's quota in lot 2 SaaS
+        // 4.14 Patient portal. Off until the cabinet opens it in Paramètres > Portail patient.
+        'portal_enabled' => false,         // PP-03 public page
+        'portal_booking' => false,         // PP-01 and PP-02
+        'portal_days_ahead' => 30,
+        'portal_min_notice_hours' => 2,    // no online booking closer than this
+        'portal_change_hours' => 24,       // moving or cancelling online stops this long before
+        'portal_message' => null,          // short text on the public page
+        'portal_map_url' => null,          // link to a map (Google Maps, OpenStreetMap)
+        'portal_code_template' => [        // RG-PP-01
+            'fr' => '{code} est votre code pour le {cabinet}. Il expire dans 10 minutes.',
+            'ar' => '{code} هو رمزكم لدى {cabinet}. ينتهي بعد 10 دقائق.',
+        ],
         'reminders_enabled' => true,       // RA-01, only for patients who consented (RG-RA-01)
         'reminder_two_hours' => true,
         // RA-03. Variables: {patient} {date} {heure} {cabinet} {telephone} {lien}. No reason, no specialty (RG-RA-02).

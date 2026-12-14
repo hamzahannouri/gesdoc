@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Appointment;
 use App\Services\Audit;
+use App\Services\Portal\PortalService;
 use App\Support\CurrentCabinet;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,7 +16,7 @@ use Illuminate\Validation\Rule;
  */
 class AppointmentAnswerController extends Controller
 {
-    public function __construct(private CurrentCabinet $current) {}
+    public function __construct(private CurrentCabinet $current, private PortalService $portal) {}
 
     private function find(string $token): Appointment
     {
@@ -25,9 +26,11 @@ class AppointmentAnswerController extends Controller
         return Appointment::withoutGlobalScopes()->with(['cabinet', 'patient'])->where('reminder_token', $token)->firstOrFail();
     }
 
-    public function show(string $token)
+    public function show(Request $request, string $token)
     {
-        return $this->page($this->find($token));
+        $done = $request->boolean('nouveau') ? 'new' : ($request->boolean('deplace') ? 'moved' : null);
+
+        return $this->page($this->find($token), $done);
     }
 
     public function answer(Request $request, string $token)
@@ -69,6 +72,8 @@ class AppointmentAnswerController extends Controller
             'status' => $appointment->status,
             'open' => $this->open($appointment),
             'done' => $done,
+            'canMove' => $cabinet->setting('portal_enabled') && $this->portal->bookingOpen($cabinet)
+                && $appointment->appointment_type_id !== null && $this->portal->changeable($appointment),
         ])->header('X-Robots-Tag', 'noindex, nofollow')->header('Referrer-Policy', 'no-referrer');
     }
 }

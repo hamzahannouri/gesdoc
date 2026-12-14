@@ -112,6 +112,10 @@ GESDOC_SELLER_NAME=...       GESDOC_SELLER_ADDRESS=...  GESDOC_SELLER_ICE=...
 
 La commande `gesdoc:subscriptions` (planifiée chaque nuit à 3 h 30) fait passer les cabinets en lecture seule, suspendus ou fermés selon leurs échéances, émet les factures de renouvellement et crédite les SMS du mois. Un compte devient super-administrateur avec `is_super_admin = true` ; la console est sur `/console`.
 
+## Portail patient (lot 3, branche feature/lot3)
+
+Chaque cabinet peut publier une page publique à l'adresse `/c/<adresse>` (Paramètres > Portail patient). Le patient y voit les horaires, prend rendez-vous en ligne et retrouve ses rendez-vous après un code SMS. Le portail est désactivé par défaut. Pour tester en local, active-le, renseigne les horaires d'un médecin et coche « Réservable en ligne » sur un type de rendez-vous. Avec le pilote SMS `log`, le code apparaît dans `storage/logs/laravel.log`.
+
 ## Antivirus des documents
 
 Lancez ClamAV avec `docker compose --profile antivirus up -d`, puis mettez `GESDOC_CLAMAV_HOST=clamav` dans `.env`. Sans antivirus, les documents sont acceptés et marqués « non analysé ».
@@ -125,7 +129,7 @@ createdb -O gesdoc gesdoc_test
 php artisan test
 ```
 
-95 tests couvrent : isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
+105 tests couvrent : portail patient (code SMS, créneaux, déplacement), isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
 
 ## Structure
 

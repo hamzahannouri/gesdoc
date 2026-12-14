@@ -7,6 +7,7 @@ use App\Models\Act;
 use App\Models\Appointment;
 use App\Models\AppointmentType;
 use App\Models\AuditLog;
+use App\Models\Cabinet;
 use App\Models\CabinetConvention;
 use App\Models\DoctorSchedule;
 use App\Models\DocumentTemplate;
@@ -81,6 +82,7 @@ class SettingsController extends Controller
             ],
             'rappels' => ReminderController::settingsProps($this->current, app(ReminderService::class)),
             'analyses' => LabController::settingsProps() + ['canEditLab' => $this->current->can('clinical.write')],
+            'portail' => $this->portalProps($cabinet),
             'export' => [],
             default => abort(404),
         };
@@ -153,10 +155,65 @@ class SettingsController extends Controller
             'duration_minutes' => ['required', 'integer', 'between:5,240'],
             'color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'active' => ['boolean'],
+            'online' => ['boolean'],
         ]);
         $type = ! empty($data['id']) ? AppointmentType::query()->findOrFail($data['id']) : new AppointmentType(['position' => (int) AppointmentType::query()->max('position') + 1]);
         $type->fill(collect($data)->except('id')->all())->save();
         Audit::log('settings.appointment_type', $type);
+
+        return back();
+    }
+
+    /** 4.14: words that cannot be used as a portal address. */
+    public const RESERVED_SLUGS = ['admin', 'api', 'app', 'console', 'gesdoc', 'login', 'portail', 'rdv', 'support', 'www'];
+
+    private function portalProps(Cabinet $cabinet): array
+    {
+        return [
+            'portal' => [
+                'slug' => $cabinet->slug,
+                'url' => $cabinet->slug ? route('portal.show', $cabinet->slug) : null,
+                'portal_enabled' => (bool) $cabinet->setting('portal_enabled'),
+                'portal_booking' => (bool) $cabinet->setting('portal_booking'),
+                'portal_days_ahead' => (int) $cabinet->setting('portal_days_ahead'),
+                'portal_min_notice_hours' => (int) $cabinet->setting('portal_min_notice_hours'),
+                'portal_change_hours' => (int) $cabinet->setting('portal_change_hours'),
+                'portal_message' => $cabinet->setting('portal_message'),
+                'portal_map_url' => $cabinet->setting('portal_map_url'),
+                'portal_code_template' => $cabinet->setting('portal_code_template'),
+            ],
+            'types' => AppointmentType::query()->orderBy('position')->get(['id', 'name', 'duration_minutes', 'active', 'online']),
+            'hasSchedules' => DoctorSchedule::query()->exists(),
+        ];
+    }
+
+    /** 4.14: patient portal settings (PP-01 to PP-05). */
+    public function savePortal(Request $request)
+    {
+        $cabinet = $this->current->cabinet();
+        $data = $request->validate([
+            'slug' => ['nullable', 'required_if:portal_enabled,true', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
+                Rule::notIn(self::RESERVED_SLUGS), Rule::unique('cabinets', 'slug')->ignore($cabinet->id)],
+            'portal_enabled' => ['boolean'],
+            'portal_booking' => ['boolean'],
+            'portal_days_ahead' => ['required', 'integer', 'between:1,90'],
+            'portal_min_notice_hours' => ['required', 'integer', 'between:0,72'],
+            'portal_change_hours' => ['required', 'integer', 'between:0,168'],
+            'portal_message' => ['nullable', 'string', 'max:500'],
+            'portal_map_url' => ['nullable', 'url:https', 'max:500'],
+            'portal_code_template.fr' => ['required', 'string', 'max:160', 'regex:/\{code\}/'],
+            'portal_code_template.ar' => ['required', 'string', 'max:160', 'regex:/\{code\}/'],
+        ], [
+            'slug.regex' => __('Utilisez des lettres minuscules sans accents, des chiffres et des tirets.'),
+            'slug.not_in' => __('Cette adresse est réservée. Choisissez-en une autre.'),
+            'slug.unique' => __('Cette adresse est déjà prise par un autre cabinet.'),
+            'portal_code_template.*.regex' => __('Le message doit contenir {code}.'),
+        ]);
+
+        $settings = collect($data)->except('slug')->all();
+        $cabinet->forceFill(['slug' => $data['slug'] ?: null, 'settings' => array_replace($cabinet->settings ?? [], $settings)])->save();
+        Audit::log('settings.portal', $cabinet, ['enabled' => (bool) ($data['portal_enabled'] ?? false), 'booking' => (bool) ($data['portal_booking'] ?? false)]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paramètres enregistrés.')]);
 
         return back();
     }
