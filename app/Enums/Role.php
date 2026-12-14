@@ -37,7 +37,7 @@ enum Role: string
                 'clinical.read', 'clinical.write', 'prescriptions.write', 'prescriptions.print',
                 'documents.upload', 'billing.read', 'billing.write', 'billing.approve_discount',
                 'cash.close', 'stats.read', 'users.manage', 'settings.read', 'settings.write',
-                'audit.read', 'patients.merge', 'data.export', 'consult.perform',
+                'audit.read', 'patients.merge', 'data.export', 'consult.perform', 'expenses.manage',
             ],
             self::Collaborateur => [
                 'agenda.read', 'agenda.write', 'patients.read', 'patients.write',
@@ -51,7 +51,7 @@ enum Role: string
             ],
             self::Admin => [
                 'agenda.read', 'patients.read', 'billing.read', 'cash.read', 'stats.read',
-                'users.manage', 'settings.read', 'settings.write', 'audit.read', 'data.export',
+                'users.manage', 'settings.read', 'settings.write', 'audit.read', 'data.export', 'expenses.manage',
             ],
         };
     }

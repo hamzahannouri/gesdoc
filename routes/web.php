@@ -7,6 +7,7 @@ use App\Http\Controllers\CabinetSwitchController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\OfflineController;
@@ -116,6 +117,14 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('caisse/sessions', [BillingController::class, 'openSession'])->name('cash-sessions.open');
     });
     Route::post('caisse/sessions/{session}/close', [BillingController::class, 'closeSession'])->middleware('can:cash.close')->name('cash-sessions.close');
+
+    // FA-07 / FA-08 Expenses and monthly export
+    Route::middleware('can:expenses.manage')->group(function () {
+        Route::get('depenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('depenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('depenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+        Route::get('depenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
+    });
 
     // 4.12 Users and cabinet settings
     Route::middleware('can:settings.read')->group(function () {
