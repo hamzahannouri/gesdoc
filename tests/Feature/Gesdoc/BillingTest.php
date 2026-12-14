@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Gesdoc;
 
+use App\Models\CashSession;
 use App\Models\Consultation;
 use App\Models\Invoice;
 use App\Models\PerformedAct;
@@ -60,7 +61,7 @@ class BillingTest extends TestCase
         // An act is billed once only.
         $this->actingAs($assistant)->post("/caisse/patients/{$patient->id}/invoices", ['act_ids' => [$performed->id]])->assertSessionHasErrors();
 
-        $session = $this->inCabinet($cabinet, fn () => \App\Models\CashSession::first());
+        $session = $this->inCabinet($cabinet, fn () => CashSession::first());
         $this->actingAs($assistant)->post("/caisse/sessions/{$session->id}/close", ['counted_cash_cents' => 34000])
             ->assertSessionHasErrors('difference_reason');
         $this->actingAs($assistant)->post("/caisse/sessions/{$session->id}/close", ['counted_cash_cents' => 35000])->assertSessionHasNoErrors();

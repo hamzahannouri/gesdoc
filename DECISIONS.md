@@ -29,7 +29,7 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 
 ## Données médicales
 
-- **Médicaments** : liste de démonstration de 25 molécules sans prix. L'import complet de la base officielle (DMP / ANAM) reste à faire.
+- **Médicaments** : liste de démonstration de 25 molécules sans prix. La liste officielle s'importe avec `php artisan gesdoc:import-medications fichier.csv` (CSV séparé par `;` ou `,`, UTF-8 ou Windows-1252, colonnes reconnues : CODE, NOM, DCI1, DOSAGE1, UNITE_DOSAGE1, FORME, PRESENTATION, PPV, TAUX_REMBOURSEMENT, PRINCEPS_GENERIQUE). Aucune liste n'est téléchargée ni livrée avec le code : le fichier vient de la source officielle choisie par l'exploitant. Relancer l'import met à jour les médicaments déjà présents (par code, sinon par nom, dosage, forme et présentation). Option `--dry-run` pour compter sans écrire.
 - **Antécédents** : supprimer un antécédent le désactive (il reste dans l'historique).
 - **Ordonnance imprimée** : elle est verrouillée. Une correction passe par une nouvelle ordonnance.
 - **Consultation clôturée** : elle ne se modifie plus, on ajoute un avenant daté.
@@ -51,10 +51,15 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 
 ## Repoussé à plus tard
 
-- QR code de vérification sur les documents.
 - Contrôle des interactions médicamenteuses.
-- Module des dépenses (le modèle existe) et export comptable.
-- Traduction arabe des écrans hérités du kit (2FA, apparence) et translittération des noms de patients en arabe.
+- Translittération des noms de patients en arabe.
+
+## Ajouts après le lot 1
+
+- **QR code de vérification** sur les ordonnances et certificats. Il mène à une page publique `/verifier/{jeton}` (jeton aléatoire de 32 caractères, 30 requêtes par minute) qui montre le type, le numéro, la date, le médecin, le cabinet, les initiales et l'année de naissance du patient, et si le document est valide ou annulé. Elle ne montre aucun contenu médical et n'est pas indexée.
+- **Dépenses** : réservées au titulaire et à l'administrateur. Résultat du mois = paiements encaissés dans le mois moins dépenses saisies, avant impôts. Export CSV (séparateur `;`, compatible Excel) des recettes et dépenses pour le comptable.
+- **Écrans en arabe** : les écrans de sécurité (2FA, mot de passe, apparence) sont traduits.
+- **Dépôt Git** : la version Laravel + React est sur `main`. L'ancienne version Next.js est gardée telle quelle sur la branche `archive/nextjs`.
 
 ## À valider avec l'assistante
 

@@ -4,6 +4,7 @@ namespace Tests\Feature\Gesdoc;
 
 use App\Models\Patient;
 use App\Support\CurrentCabinet;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -70,7 +71,7 @@ class TenantIsolationTest extends TestCase
         try {
             DB::transaction(fn () => DB::insert("insert into patients (cabinet_id, file_number, last_name, first_name, sex, created_at, updated_at) values (?, '1', 'X', 'Y', 'M', now(), now())", [$b->id]));
             $this->fail('RLS should refuse a row for another cabinet.');
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             $this->assertStringContainsString('row-level security', $e->getMessage());
         }
     }

@@ -12,6 +12,8 @@ Stack : Laravel 13, React 19 + TypeScript via Inertia, Tailwind 4, PostgreSQL 16
 - **Dossier patient** : identité, tuteur pour les mineurs, antécédents, allergies, traitements, courbes de constantes et de résultats biologiques, historique.
 - **Consultation** : motif, examen, constantes, diagnostic, actes réalisés, avenants après clôture.
 - **Ordonnances** (modèles, recherche de médicaments), **demandes d'examens**, **certificats** (modèles FR et AR), impression.
+- **Vérification** : QR code sur les ordonnances et certificats, vérifiable en ligne sans compte.
+- **Dépenses** du cabinet, résultat du mois et export CSV pour le comptable.
 - **Facturation et caisse** : actes avec fourchettes de prix, remises plafonnées, paiements mixtes, ouverture et clôture de caisse avec écart justifié, avoirs, numérotation par cabinet et par année.
 - **Utilisateurs et paramètres** : rôles (titulaire, collaborateur, assistante, admin), matrice de droits, accès clinique temporaire pour l'assistante, invitations.
 - **Sécurité** : isolation stricte par cabinet (code + sécurité au niveau des lignes PostgreSQL), journal d'audit chaîné et non modifiable, notes cliniques chiffrées, 2FA disponible.
@@ -75,6 +77,15 @@ php artisan serve
 ```
 
 Pour le développement avec rechargement : `npm run dev` dans un second terminal.
+
+## Importer la liste des médicaments
+
+```bash
+php artisan gesdoc:import-medications /chemin/liste.csv --dry-run   # compte sans écrire
+php artisan gesdoc:import-medications /chemin/liste.csv
+```
+
+Avec Docker : `docker compose exec app php artisan gesdoc:import-medications /chemin/dans/le/conteneur.csv`. Les colonnes reconnues sont listées dans DECISIONS.md.
 
 ## Tests
 
