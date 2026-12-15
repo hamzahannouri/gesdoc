@@ -11,7 +11,7 @@
 body{font-family:"DejaVu Sans","Noto Sans","Noto Naskh Arabic",Arial,sans-serif;color:#111;font-size:12px;line-height:1.45;margin:0;padding:16px}
 h1{font-size:18px;margin:0 0 4px}
 h2{font-size:14px;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px}
-.head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #0f766e;padding-bottom:8px;margin-bottom:12px}
+.head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #24479B;padding-bottom:8px;margin-bottom:12px}
 .head .doc{font-size:13px}
 .muted{color:#555}
 .small{font-size:10px}

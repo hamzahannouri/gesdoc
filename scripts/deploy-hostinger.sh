@@ -47,7 +47,7 @@ main() {
   if [ ! -f "$P/index.php" ] && [ -n "$(ls -A "$P")" ]; then
     echo "ERREUR : $P contient deja autre chose, rien n'est ecrase :"; ls -A "$P"; exit 1
   fi
-  for f in .htaccess favicon.ico favicon.svg apple-touch-icon.png manifest.webmanifest offline.js robots.txt sw.js; do
+  for f in .htaccess favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png icon-512-maskable.png manifest.webmanifest offline.js robots.txt sw.js; do
     if [ -e "public/$f" ]; then cp "public/$f" "$P/"; fi
   done
   [ -L "$P/build" ] || ln -s "$A/public/build" "$P/build"
