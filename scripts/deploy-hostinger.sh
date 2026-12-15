@@ -3,6 +3,8 @@
 # Recupere la branche hostinger-dist (code + front builde par GitHub Actions), puis
 # migrations, donnees de demo (base vide uniquement), dossier du site et caches.
 # Peut etre relance sans risque :  bash ~/gesdoc_app/scripts/deploy-hostinger.sh
+# Tache cron hPanel (toutes les 5 min) :
+#   bash ~/gesdoc_app/scripts/deploy-hostinger.sh --auto >> ~/gesdoc_app/storage/logs/deploy.log 2>&1
 set -euo pipefail
 
 main() {
@@ -10,8 +12,13 @@ main() {
   local P="$HOME/domains/gesdoc.hannouri.com/public_html"
   cd "$A"
 
-  echo "== recuperation depuis GitHub (hostinger-dist)"
   git fetch -q origin hostinger-dist
+  # --auto (tache cron) : ne rien faire tant qu'aucun nouveau build n'est arrive.
+  # Le marqueur .deployed-sha n'est ecrit qu'en fin de deploiement reussi : un echec est retente.
+  if [ "${1:-}" = "--auto" ] && [ "$(cat .deployed-sha 2>/dev/null || true)" = "$(git rev-parse origin/hostinger-dist)" ]; then
+    exit 0
+  fi
+  echo "== $(date '+%F %T') recuperation depuis GitHub (hostinger-dist)"
   git reset -q --hard origin/hostinger-dist
   git log -1 --format='   %h %s (%cr)'
 
@@ -51,6 +58,7 @@ main() {
   php artisan optimize:clear >/dev/null
   php artisan optimize
 
+  git rev-parse HEAD > .deployed-sha
   echo "== deploiement termine : https://gesdoc.hannouri.com"
 }
 
