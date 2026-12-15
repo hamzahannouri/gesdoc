@@ -595,5 +595,21 @@
     "Émettre la note d'honoraires": "إصدار فاتورة الأتعاب",
     "Équipe et droits": "الفريق والصلاحيات",
     "Équipement": "التجهيزات",
-    "écart": "فرق"
+    "écart": "فرق",
+    "Activité du cabinet": "نشاط العيادة",
+    "Période": "الفترة",
+    ":n j": ":n ي",
+    "Recettes": "المداخيل",
+    "Nouveaux patients": "مرضى جدد",
+    "Taux d'absence": "نسبة الغياب",
+    "vs :n jours précédents": "مقارنة بـ :n يومًا السابقة",
+    "Pas de comparaison": "لا توجد مقارنة",
+    "Recettes par jour": "المداخيل اليومية",
+    "Consultations par jour": "الاستشارات اليومية",
+    "Encaissements par mode de paiement": "المداخيل حسب طريقة الأداء",
+    ":n consultations": ":n استشارة",
+    "Voir les données": "عرض البيانات",
+    "Jour": "اليوم",
+    "Aucune donnée sur la période.": "لا توجد بيانات خلال هذه الفترة.",
+    "Les :n derniers jours (jusqu'à hier), comparés aux :n jours précédents.": "آخر :n يومًا (إلى غاية الأمس)، مقارنةً بـ :n يومًا السابقة."
 }

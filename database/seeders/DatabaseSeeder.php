@@ -68,5 +68,7 @@ class DatabaseSeeder extends Seeder
         app(CurrentCabinet::class)->runAs($cabinet, function () use ($cabinet, $members) {
             (new DemoCabinetSeeder)->run($cabinet, $members);
         }, $members['titulaire']);
+
+        $this->call(DemoHistorySeeder::class);
     }
 }
