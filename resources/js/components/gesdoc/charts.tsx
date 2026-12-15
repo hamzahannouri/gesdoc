@@ -135,7 +135,7 @@ export function ColumnChart({
     const y = (v: number) => PAD.top + plotH - (v / top) * plotH;
     const every = Math.max(
         1,
-        Math.ceil(data.length / Math.max(1, Math.floor(plotW / 56))),
+        Math.ceil(data.length / Math.max(1, Math.floor(plotW / 72))),
     );
 
     return (
@@ -268,7 +268,7 @@ export function AreaChart({
         : '';
     const every = Math.max(
         1,
-        Math.ceil(data.length / Math.max(1, Math.floor(plotW / 56))),
+        Math.ceil(data.length / Math.max(1, Math.floor(plotW / 72))),
     );
     const last = data.length - 1;
 
@@ -454,7 +454,7 @@ export function SegmentedBar({
                         );
                     })}
             </div>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+            <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-2">
                 {parts.map((p) => (
                     <li
                         key={p.key}

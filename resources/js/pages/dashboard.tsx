@@ -300,7 +300,7 @@ function Activity({ analytics }: { analytics: Analytics }) {
                     />
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
                     {kpis.revenue ? (
                         <Panel
                             title={t('Recettes par jour')}
@@ -365,7 +365,7 @@ function Activity({ analytics }: { analytics: Analytics }) {
                 </div>
 
                 {kpis.revenue && (
-                    <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
                         <Panel title={t('Encaissements par mode de paiement')}>
                             <SegmentedBar
                                 parts={parts}
@@ -504,7 +504,7 @@ export default function Dashboard({
                     ))}
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
                     <Panel
                         title={t('Rendez-vous du jour')}
                         className="lg:col-span-2"
