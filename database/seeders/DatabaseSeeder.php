@@ -40,9 +40,9 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $users = [
-            ['Youssef Alami', 'dr.alami@gesdoc.test', 'titulaire', '#0f766e', ['title' => 'Dr', 'specialty' => 'Médecine générale', 'inpe' => '000000000', 'ordre_number' => '0000']],
+            ['Hamza Hannouri', 'dr.alami@gesdoc.test', 'titulaire', '#0f766e', ['title' => 'Dr', 'specialty' => 'Médecine générale', 'inpe' => '000000000', 'ordre_number' => '0000']],
             ['Salma Bennani', 'dr.bennani@gesdoc.test', 'collaborateur', '#7c3aed', ['title' => 'Dr', 'specialty' => 'Médecine générale']],
-            ['Khadija Amrani', 'accueil@gesdoc.test', 'assistante', '#db2777', []],
+            ['Fatimazahra', 'accueil@gesdoc.test', 'assistante', '#db2777', []],
             ['Admin Cabinet', 'admin@gesdoc.test', 'admin', '#475569', []],
         ];
 
