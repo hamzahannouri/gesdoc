@@ -184,3 +184,74 @@
         font-variant-numeric: tabular-nums;
     }
 }
+
+/* Agenda (FullCalendar) dressed in the GesDoc charte. */
+.gd-cal .fc {
+    --fc-border-color: var(--border);
+    --fc-page-bg-color: var(--card);
+    --fc-neutral-bg-color: var(--muted);
+    --fc-today-bg-color: color-mix(in oklab, var(--primary) 4%, transparent);
+    --fc-now-indicator-color: var(--primary);
+    --fc-non-business-color: color-mix(in oklab, var(--muted) 70%, transparent);
+    --fc-highlight-color: color-mix(in oklab, var(--primary) 12%, transparent);
+    --fc-event-border-color: transparent;
+    --fc-event-bg-color: transparent;
+    font-size: 0.875rem;
+}
+.gd-cal .fc .fc-toolbar { gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.gd-cal .fc .fc-toolbar-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; text-transform: capitalize; }
+.gd-cal .fc .fc-button {
+    background: var(--card); color: var(--foreground); border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); font-size: 0.875rem; font-weight: 500;
+    padding: 0.375rem 0.75rem; border-radius: 0.5rem; text-transform: capitalize;
+}
+.gd-cal .fc .fc-button:hover { background: var(--accent); color: var(--accent-foreground); }
+.gd-cal .fc .fc-button:focus, .gd-cal .fc .fc-button:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent); }
+.gd-cal .fc .fc-button:disabled { opacity: 0.5; }
+.gd-cal .fc .fc-button-group > .fc-button { border-radius: 0; }
+.gd-cal .fc .fc-button-group > .fc-button:first-child { border-start-start-radius: 0.5rem; border-end-start-radius: 0.5rem; }
+.gd-cal .fc .fc-button-group > .fc-button:last-child { border-start-end-radius: 0.5rem; border-end-end-radius: 0.5rem; }
+.gd-cal .fc .fc-button-primary:not(:disabled).fc-button-active {
+    background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+}
+.gd-cal .fc .fc-today-button { margin-inline-start: 0.5rem; }
+.gd-cal .fc .fc-scrollgrid { border-radius: 0.625rem; overflow: hidden; }
+.gd-cal .fc .fc-col-header-cell { background: var(--muted); }
+.gd-cal .fc .fc-col-header-cell-cushion { padding: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--foreground); text-transform: capitalize; }
+.gd-cal .fc .fc-day-today .fc-col-header-cell-cushion { color: var(--primary); }
+.gd-cal .fc .fc-timegrid-slot { height: 1.75rem; }
+.gd-cal .fc .fc-timegrid-slot-minor { border-top-style: dotted; }
+.gd-cal .fc .fc-timegrid-slot-label-cushion { font-size: 0.75rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; padding-inline: 0.5rem; }
+.gd-cal .fc .fc-timegrid-now-indicator-line { border-width: 2px 0 0; }
+.gd-cal .fc .fc-timegrid-now-indicator-arrow { border-color: var(--primary); border-top-color: transparent; border-bottom-color: transparent; }
+.gd-cal .fc .fc-daygrid-day-number { font-size: 0.8125rem; color: var(--muted-foreground); padding: 0.375rem 0.5rem; }
+.gd-cal .fc .fc-day-today .fc-daygrid-day-number { color: var(--primary); font-weight: 700; }
+.gd-cal .fc .fc-timegrid-event-harness-inset .fc-timegrid-event,
+.gd-cal .fc .fc-timegrid-event { box-shadow: none; border-radius: 0.375rem; }
+.gd-cal .fc .fc-timegrid-event .fc-event-main { padding: 0; }
+.gd-cal .fc .gd-ev { cursor: pointer; }
+
+.gd-card {
+    position: relative; display: flex; height: 100%; gap: 0.375rem; overflow: hidden;
+    padding: 0.25rem 0.5rem; border-radius: 0.375rem; color: var(--foreground);
+    background: color-mix(in oklab, var(--ev) 14%, var(--card));
+    border-inline-start: 3px solid var(--ev);
+    transition: background-color 120ms;
+}
+.gd-ev:hover .gd-card { background: color-mix(in oklab, var(--ev) 24%, var(--card)); }
+.gd-card-time { display: flex; align-items: center; gap: 0.25rem; font-size: 0.6875rem; line-height: 1rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gd-card-name { font-size: 0.8125rem; line-height: 1.125rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gd-card-meta { font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gd-card-doc { position: absolute; top: 0.375rem; inset-inline-end: 0.375rem; width: 0.5rem; height: 0.5rem; border-radius: 9999px; }
+.gd-dot { width: 0.4375rem; height: 0.4375rem; border-radius: 9999px; background: var(--success); }
+.gd-status-no_show .gd-card-name { text-decoration: line-through; color: var(--muted-foreground); }
+.gd-status-done .gd-card, .gd-status-left .gd-card { opacity: 0.65; }
+.gd-overbooked .gd-card { outline: 2px dashed var(--destructive); outline-offset: -2px; }
+.gd-cal .fc .fc-daygrid-event .gd-card { padding: 0.125rem 0.375rem; }
+.gd-cal .fc .fc-daygrid-event .gd-card-time,
+.gd-cal .fc .fc-daygrid-event .gd-card-meta { display: none; }
+.gd-cal .fc .fc-bg-event.gd-block {
+    opacity: 1;
+    background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--muted-foreground) 10%, transparent) 0 6px, transparent 6px 12px);
+}
+.gd-block-label { padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground); }
