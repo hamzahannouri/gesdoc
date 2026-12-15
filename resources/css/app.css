@@ -9,7 +9,7 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Inter Variable', 'Cairo Variable', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -40,6 +40,11 @@
 
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-highlight: var(--highlight);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -61,75 +66,86 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* GesDoc charte B (bleu nuit). Values from the brand sheet; light text pairs >= 4.5:1. */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
+    --background: #f6f7fb;
+    --foreground: #141a2e;
+    --card: #ffffff;
+    --card-foreground: #141a2e;
+    --popover: #ffffff;
+    --popover-foreground: #141a2e;
+    --primary: #24479b;
+    --primary-foreground: #ffffff;
+    --primary-hover: #1b3a80;
+    --secondary: #e6ebf9;
+    --secondary-foreground: #1b3a80;
+    --muted: #eef0f6;
+    --muted-foreground: #54607a;
+    --accent: #e6ebf9;
+    --accent-foreground: #1b3a80;
+    --highlight: #0b7a8a;
+    --destructive: #c62828;
+    --destructive-foreground: #c62828;
+    --success: #15803d;
+    --warning: #b45309;
+    --info: #24479b;
+    --border: #dde1ee;
+    --input: #dde1ee;
+    --ring: #24479b;
+    --chart-1: #257de0;
+    --chart-2: #f47230;
+    --chart-3: #00b894;
+    --chart-4: #f2a600;
+    --chart-5: #54607a;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar: #ffffff;
+    --sidebar-foreground: #141a2e;
+    --sidebar-primary: #24479b;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e6ebf9;
+    --sidebar-accent-foreground: #24479b;
+    --sidebar-border: #dde1ee;
+    --sidebar-ring: #24479b;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #0a0a0a;
+    --foreground: #e9ecf6;
+    --card: #12141c;
+    --card-foreground: #e9ecf6;
+    --popover: #12141c;
+    --popover-foreground: #e9ecf6;
+    --primary: #8ea6f0;
+    --primary-foreground: #0a1433;
+    --primary-hover: #b3c4f6;
+    --secondary: #161f3d;
+    --secondary-foreground: #b3c4f6;
+    --muted: #1a1d27;
+    --muted-foreground: #a0a9c2;
+    --accent: #161f3d;
+    --accent-foreground: #e9ecf6;
+    --highlight: #4fd1d9;
+    --destructive: #dc2626;
+    --destructive-foreground: #f87171;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --info: #9db4f5;
+    --border: #272b3a;
+    --input: #272b3a;
+    --ring: #8ea6f0;
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-4: #d28e05;
+    --chart-5: #a0a9c2;
+    --sidebar: #12141c;
+    --sidebar-foreground: #e9ecf6;
+    --sidebar-primary: #8ea6f0;
+    --sidebar-primary-foreground: #0a1433;
+    --sidebar-accent: #161f3d;
+    --sidebar-accent-foreground: #e9ecf6;
+    --sidebar-border: #272b3a;
+    --sidebar-ring: #8ea6f0;
 }
 
 /* Dashboard charts: validated categorical palette (slots 1-4, adjacent-pair CVD safe),
@@ -161,5 +177,10 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Amounts, times and blood pressure line up in columns (charte: chiffres tabulaires). */
+    table {
+        font-variant-numeric: tabular-nums;
     }
 }

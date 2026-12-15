@@ -1208,5 +1208,10 @@
     "Voir les données": "عرض البيانات",
     "Jour": "اليوم",
     "Aucune donnée sur la période.": "لا توجد بيانات خلال هذه الفترة.",
-    "Les :n derniers jours (jusqu'à hier), comparés aux :n jours précédents.": "آخر :n يومًا (إلى غاية الأمس)، مقارنةً بـ :n يومًا السابقة."
+    "Les :n derniers jours (jusqu'à hier), comparés aux :n jours précédents.": "آخر :n يومًا (إلى غاية الأمس)، مقارنةً بـ :n يومًا السابقة.",
+    "Accès rapides": "وصول سريع",
+    "Prochain": "التالي",
+    "Aujourd'hui": "اليوم",
+    "Aucun encaissement aujourd'hui.": "لا توجد مداخيل اليوم.",
+    "Total encaissé aujourd'hui": "مجموع المداخيل اليوم"
 }

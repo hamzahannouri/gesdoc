@@ -15,7 +15,7 @@ export type Branding = {
     login_url: string | null;
 };
 
-const DEFAULT_COLOR = '#0f766e';
+const DEFAULT_COLOR = '#24479b';
 
 /** Logo, sign-in background, accent colour and address of the cabinet's own sign-in page. */
 export function BrandingForm({

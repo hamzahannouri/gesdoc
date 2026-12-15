@@ -4,6 +4,8 @@ import {
     ArrowDownRight,
     ArrowUpRight,
     CalendarDays,
+    CalendarPlus,
+    ChevronRight,
     Clock3,
     Info,
     Minus,
@@ -30,6 +32,7 @@ import {
     Panel,
     StatusPill,
 } from '@/components/gesdoc/fields';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useCan } from '@/hooks/use-can';
 import { formatDate, formatTime, money, useTimezone } from '@/lib/format';
@@ -157,16 +160,16 @@ function KpiTile({
     return (
         <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="flex size-7 items-center justify-center rounded-md bg-muted">
-                    <Icon className="size-4 text-foreground" />
+                <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Icon className="size-4" />
                 </span>
                 {label}
             </div>
             <div className="flex items-end justify-between gap-2">
-                <div className="text-2xl font-semibold tracking-tight">
+                <div className="text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
                     {value}
                 </div>
-                {trend && <Sparkline values={trend} />}
+                {trend && <div className="hidden min-w-0 shrink overflow-hidden sm:block"><Sparkline values={trend} /></div>}
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
                 {delta}
@@ -210,7 +213,7 @@ function Activity({ analytics }: { analytics: Analytics }) {
     const totalTypes = types.reduce((s, x) => s + x.count, 0);
 
     return (
-        <section className="flex flex-col gap-4" aria-busy={loading}>
+        <section className="flex flex-col gap-4 border-t pt-6" aria-busy={loading}>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-lg font-semibold tracking-tight">
@@ -249,13 +252,13 @@ function Activity({ analytics }: { analytics: Analytics }) {
 
             <div
                 className={cn(
-                    'flex flex-col gap-4 transition-opacity',
+                    'flex flex-col gap-6 transition-opacity',
                     loading && 'opacity-60',
                 )}
             >
                 <div
                     className={cn(
-                        'grid gap-3 sm:grid-cols-2',
+                        'grid gap-4 sm:grid-cols-2',
                         kpis.revenue ? 'xl:grid-cols-4' : 'xl:grid-cols-3',
                     )}
                 >
@@ -300,7 +303,7 @@ function Activity({ analytics }: { analytics: Analytics }) {
                     />
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+                <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
                     {kpis.revenue ? (
                         <Panel
                             title={t('Recettes par jour')}
@@ -365,7 +368,7 @@ function Activity({ analytics }: { analytics: Analytics }) {
                 </div>
 
                 {kpis.revenue && (
-                    <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+                    <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
                         <Panel title={t('Encaissements par mode de paiement')}>
                             <SegmentedBar
                                 parts={parts}
@@ -403,6 +406,24 @@ function Activity({ analytics }: { analytics: Analytics }) {
     );
 }
 
+type Tone = 'brand' | 'warning' | 'danger' | 'neutral';
+const TONES: Record<Tone, string> = {
+    brand: 'bg-primary/10 text-primary',
+    warning: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+    danger: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
+    neutral: 'bg-muted text-muted-foreground',
+};
+
+const ACTIVE = ['arrived', 'waiting', 'in_consultation'];
+const UPCOMING = ['planned', 'confirmed'];
+const initials = (name: string) =>
+    name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase())
+        .join('');
+
 export default function Dashboard({
     appointments,
     counts,
@@ -414,62 +435,87 @@ export default function Dashboard({
     const tz = useTimezone();
     const can = useCan();
     const { auth, subscription } = usePage().props;
+    const now = Date.now();
 
-    const tiles = [
-        {
-            label: t('Rendez-vous du jour'),
-            value: counts.total,
-            icon: CalendarDays,
-            href: '/agenda',
-        },
-        {
-            label: t('En attente'),
-            value: counts.waiting,
-            icon: Clock3,
-            href: '/salle-attente',
-        },
-        {
-            label: t('En consultation'),
-            value: counts.in_consultation,
-            icon: Stethoscope,
-            href: '/salle-attente',
-        },
-        {
-            label: t('À encaisser'),
-            value: counts.to_pay,
-            icon: Wallet,
-            href: can('billing.read') ? '/caisse' : '/salle-attente',
-        },
-        {
-            label: t('Absents'),
-            value: counts.no_show,
-            icon: Users,
-            href: '/agenda',
-        },
+    const tiles: {
+        label: string;
+        value: number;
+        icon: ComponentType<{ className?: string }>;
+        href: string;
+        tone: Tone;
+    }[] = [
+        { label: t('Rendez-vous du jour'), value: counts.total ?? 0, icon: CalendarDays, href: '/agenda', tone: 'brand' },
+        { label: t('En attente'), value: counts.waiting ?? 0, icon: Clock3, href: '/salle-attente', tone: counts.waiting ? 'warning' : 'neutral' },
+        { label: t('En consultation'), value: counts.in_consultation ?? 0, icon: Stethoscope, href: '/salle-attente', tone: counts.in_consultation ? 'brand' : 'neutral' },
+        { label: t('À encaisser'), value: counts.to_pay ?? 0, icon: Wallet, href: can('billing.read') ? '/caisse' : '/salle-attente', tone: counts.to_pay ? 'warning' : 'neutral' },
+        { label: t('Absents'), value: counts.no_show ?? 0, icon: UserX, href: '/agenda', tone: counts.no_show ? 'danger' : 'neutral' },
     ];
+
+    // Next patient: someone already in the building first, otherwise the next booked slot.
+    const next =
+        appointments.find((a) => ACTIVE.includes(a.status)) ??
+        appointments.find((a) => UPCOMING.includes(a.status) && new Date(a.starts_at).getTime() >= now - 15 * 60_000);
+
+    const cashTotal = cashToday ? Object.values(cashToday).reduce((s, v) => s + Number(v), 0) : 0;
+
+    const shortcuts = [
+        { label: t('Agenda'), icon: CalendarDays, href: '/agenda', show: true },
+        { label: t("Salle d'attente"), icon: Clock3, href: '/salle-attente', show: true },
+        { label: t('Patients'), icon: Users, href: '/patients', show: true },
+        { label: t('Caisse'), icon: Wallet, href: '/caisse', show: can('billing.read') },
+    ].filter((s) => s.show);
 
     return (
         <>
             <Head title={t('Tableau de bord')} />
-            <div className="flex flex-col gap-4 p-4">
-                <PageHeader
-                    title={t('Bonjour :name', {
-                        name: auth.user?.display_name ?? auth.user?.name ?? '',
-                    })}
-                    subtitle={`${formatDate(new Date().toISOString(), tz, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${t(auth.role_label ?? '')}`}
-                />
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 p-4 md:p-6">
+                <header className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p className="text-sm text-muted-foreground first-letter:uppercase">
+                            {formatDate(new Date().toISOString(), tz, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                        </p>
+                        <h1 className="text-2xl font-semibold tracking-tight">
+                            {t('Bonjour :name', { name: String(auth.user?.display_name ?? auth.user?.name ?? '') })}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">{t(auth.role_label ?? '')}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        {can('patients.write') && (
+                            <Button asChild variant="outline">
+                                <Link href="/patients-nouveau">
+                                    <UserPlus />
+                                    {t('Nouveau patient')}
+                                </Link>
+                            </Button>
+                        )}
+                        {can('agenda.write') && (
+                            <Button asChild>
+                                <Link href="/agenda">
+                                    <CalendarPlus />
+                                    {t('Nouveau rendez-vous')}
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
+                </header>
 
                 {alerts.length > 0 && (
                     <div className="grid gap-2">
                         {alerts.map((a, i) => (
                             <div
                                 key={i}
-                                className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${a.type === 'warning' ? 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100' : 'bg-muted/50'}`}
+                                role={a.type === 'warning' ? 'alert' : undefined}
+                                className={cn(
+                                    'flex items-center gap-3 rounded-lg border px-4 py-3 text-sm',
+                                    a.type === 'warning'
+                                        ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200'
+                                        : 'border-primary/15 bg-primary/5 text-foreground',
+                                )}
                             >
                                 {a.type === 'warning' ? (
-                                    <AlertTriangle className="size-4" />
+                                    <AlertTriangle className="size-4 shrink-0" />
                                 ) : (
-                                    <Info className="size-4" />
+                                    <Info className="size-4 shrink-0 text-primary" />
                                 )}
                                 {a.href ? (
                                     <Link
@@ -486,177 +532,169 @@ export default function Dashboard({
                     </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+                <section aria-label={t("Aujourd'hui")} className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card shadow-xs sm:grid-cols-3 lg:grid-cols-5">
                     {tiles.map((tile) => (
                         <Link
                             key={tile.label}
                             href={tile.href}
-                            className="rounded-xl border bg-card p-4 shadow-xs hover:bg-accent/50"
+                            className="group flex items-center gap-3 border-b border-e p-4 transition-colors last:border-e-0 hover:bg-accent/60 lg:border-b-0"
                         >
-                            <tile.icon className="mb-2 size-5 text-primary" />
-                            <div className="text-2xl font-semibold">
-                                {tile.value ?? 0}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                                {tile.label}
-                            </div>
+                            <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', TONES[tile.tone])}>
+                                <tile.icon className="size-5" />
+                            </span>
+                            <span className="min-w-0">
+                                <span className="block text-2xl leading-tight font-semibold tabular-nums">{tile.value}</span>
+                                <span className="block truncate text-xs text-muted-foreground group-hover:text-foreground">{tile.label}</span>
+                            </span>
                         </Link>
                     ))}
-                </div>
+                </section>
 
-                <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+                <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
                     <Panel
                         title={t('Rendez-vous du jour')}
                         className="lg:col-span-2"
                         actions={
-                            <Link
-                                href="/agenda"
-                                className="text-sm text-primary"
-                            >
+                            <Link href="/agenda" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
                                 {t("Ouvrir l'agenda")}
+                                <ChevronRight className="size-4 rtl:rotate-180" />
                             </Link>
                         }
                     >
                         {appointments.length === 0 ? (
                             <Empty>{t("Aucun rendez-vous aujourd'hui.")}</Empty>
                         ) : (
-                            <ul className="divide-y">
-                                {appointments.map((a) => (
-                                    <li
-                                        key={a.id}
-                                        className="flex items-center gap-3 py-2 text-sm"
-                                    >
-                                        <span className="w-12 font-mono">
-                                            {formatTime(a.starts_at, tz)}
-                                        </span>
-                                        <span
-                                            className="size-2.5 shrink-0 rounded-full"
-                                            style={{
-                                                background:
-                                                    a.type?.color ?? '#94a3b8',
-                                            }}
-                                        />
-                                        <div className="min-w-0 flex-1">
-                                            {a.patient ? (
-                                                <Link
-                                                    href={`/patients/${a.patient.id}`}
-                                                    className="font-medium hover:underline"
-                                                >
-                                                    {a.patient.full_name}
-                                                </Link>
-                                            ) : (
-                                                '—'
+                            <ol className="-mx-2 flex flex-col">
+                                {appointments.map((a) => {
+                                    const isNext = a.id === next?.id;
+                                    const past = ['done', 'left', 'cancelled', 'no_show'].includes(a.status);
+                                    return (
+                                        <li
+                                            key={a.id}
+                                            className={cn(
+                                                'flex items-center gap-3 rounded-lg border-s-[3px] border-transparent px-2 py-2.5 text-sm',
+                                                isNext && 'border-primary bg-primary/5',
+                                                past && 'opacity-60',
                                             )}
-                                            <div className="truncate text-xs text-muted-foreground">
-                                                {a.type?.name} · {a.doctor}
+                                        >
+                                            <span className="w-12 shrink-0 font-semibold tabular-nums">{formatTime(a.starts_at, tz)}</span>
+                                            <span
+                                                className="flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+                                                style={{ background: a.type?.color ?? '#54607a' }}
+                                                aria-hidden
+                                            >
+                                                {a.patient ? initials(a.patient.full_name) : '?'}
+                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    {a.patient ? (
+                                                        <Link href={`/patients/${a.patient.id}`} className="truncate font-medium hover:underline">
+                                                            {a.patient.full_name}
+                                                        </Link>
+                                                    ) : (
+                                                        '—'
+                                                    )}
+                                                    {isNext && (
+                                                        <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                                                            {t('Prochain')}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="truncate text-xs text-muted-foreground">
+                                                    {[a.type?.name ? t(a.type.name) : null, a.doctor].filter(Boolean).join(' · ')}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <StatusPill
-                                            status={a.status}
-                                            label={t(
-                                                STATUS_LABELS[a.status] ??
-                                                    a.status,
-                                            )}
-                                        />
-                                    </li>
-                                ))}
-                            </ul>
+                                            <StatusPill status={a.status} label={t(STATUS_LABELS[a.status] ?? a.status)} />
+                                        </li>
+                                    );
+                                })}
+                            </ol>
                         )}
                     </Panel>
 
-                    {cashToday && (
-                        <Panel
-                            title={
-                                can('billing.read')
-                                    ? t('Encaissements du jour')
-                                    : t('Mes encaissements du jour')
-                            }
-                            actions={
-                                can('billing.read') ? (
-                                    <Link
-                                        href="/caisse"
-                                        className="text-sm text-primary"
-                                    >
+                    <div className="flex flex-col gap-6">
+                        {cashToday && (
+                            <Panel
+                                title={t('Encaissements du jour')}
+                                actions={
+                                    <Link href="/caisse" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
                                         {t('Caisse')}
+                                        <ChevronRight className="size-4 rtl:rotate-180" />
                                     </Link>
-                                ) : (
-                                    <Link
-                                        href="/statistiques"
-                                        className="text-sm text-primary"
-                                    >
-                                        {t('Mes statistiques')}
-                                    </Link>
-                                )
-                            }
-                        >
-                            <ul className="space-y-1 text-sm">
-                                {Object.entries(METHOD_LABELS).map(
-                                    ([k, label]) => (
-                                        <li
-                                            key={k}
-                                            className="flex justify-between"
-                                        >
-                                            <span>{t(label)}</span>
-                                            <span className="font-mono">
-                                                {money(
-                                                    Number(cashToday[k] ?? 0),
-                                                )}
-                                            </span>
-                                        </li>
-                                    ),
-                                )}
-                                <li className="flex justify-between border-t pt-1 font-semibold">
-                                    <span>{t('Total')}</span>
-                                    <span className="font-mono">
-                                        {money(
-                                            Object.values(cashToday).reduce(
-                                                (s, v) => s + Number(v),
-                                                0,
-                                            ),
-                                        )}
-                                    </span>
-                                </li>
-                            </ul>
-                        </Panel>
-                    )}
+                                }
+                            >
+                                <div className="text-3xl font-semibold tracking-tight tabular-nums">{money(cashTotal)}</div>
+                                <p className="mb-4 text-xs text-muted-foreground">
+                                    {cashTotal > 0 ? t('Total encaissé aujourd\'hui') : t("Aucun encaissement aujourd'hui.")}
+                                </p>
+                                <ul className="flex flex-col gap-3 text-sm">
+                                    {Object.entries(METHOD_LABELS).map(([k, label]) => {
+                                        const v = Number(cashToday[k] ?? 0);
+                                        return (
+                                            <li key={k}>
+                                                <div className="mb-1 flex justify-between gap-2">
+                                                    <span className="flex items-center gap-2">
+                                                        <span className="size-2.5 rounded-full" style={{ background: PART_COLORS[k]?.color }} aria-hidden />
+                                                        {t(label)}
+                                                    </span>
+                                                    <span className="font-medium tabular-nums">{money(v)}</span>
+                                                </div>
+                                                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                                                    <div
+                                                        className="h-full rounded-full"
+                                                        style={{ width: `${cashTotal ? (100 * v) / cashTotal : 0}%`, background: PART_COLORS[k]?.color }}
+                                                    />
+                                                </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </Panel>
+                        )}
 
-                    {subscription?.plan && (
-                        <Panel title={t('Abonnement GesDoc')}>
-                            <ul className="space-y-1 text-sm">
-                                <li className="flex justify-between">
-                                    <span>{t('Plan')}</span>
-                                    <span className="font-medium">
-                                        {subscription.plan} ·{' '}
-                                        {t(
-                                            CYCLE_LABELS[
-                                                subscription.billing_cycle ??
-                                                    'monthly'
-                                            ],
-                                        )}
-                                    </span>
-                                </li>
-                                <li className="flex justify-between">
-                                    <span>
-                                        {subscription.status === 'trial'
-                                            ? t("Fin de l'essai")
-                                            : t("Payé jusqu'au")}
-                                    </span>
-                                    <span className="font-medium">
-                                        {day(subscription.period_end)}
-                                    </span>
-                                </li>
-                                {subscription.users && (
+                        <Panel title={t('Accès rapides')}>
+                            <div className="grid grid-cols-2 gap-2">
+                                {shortcuts.map((s) => (
+                                    <Link
+                                        key={s.href}
+                                        href={s.href}
+                                        className="flex flex-col items-start gap-2 rounded-lg border p-3 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-primary/5"
+                                    >
+                                        <span className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
+                                            <s.icon className="size-4" />
+                                        </span>
+                                        {s.label}
+                                    </Link>
+                                ))}
+                            </div>
+                        </Panel>
+
+                        {subscription?.plan && (
+                            <Panel title={t('Abonnement GesDoc')}>
+                                <ul className="space-y-1 text-sm">
                                     <li className="flex justify-between">
-                                        <span>{t('Comptes actifs')}</span>
-                                        <span className="font-medium" dir="ltr">
-                                            {subscription.users.used} /{' '}
-                                            {subscription.users.max ?? '∞'}
+                                        <span>{t('Plan')}</span>
+                                        <span className="font-medium">
+                                            {subscription.plan} ·{' '}
+                                            {t(CYCLE_LABELS[subscription.billing_cycle ?? 'monthly'])}
                                         </span>
                                     </li>
-                                )}
-                            </ul>
-                        </Panel>
-                    )}
+                                    <li className="flex justify-between">
+                                        <span>{subscription.status === 'trial' ? t("Fin de l'essai") : t("Payé jusqu'au")}</span>
+                                        <span className="font-medium">{day(subscription.period_end)}</span>
+                                    </li>
+                                    {subscription.users && (
+                                        <li className="flex justify-between">
+                                            <span>{t('Comptes actifs')}</span>
+                                            <span className="font-medium" dir="ltr">
+                                                {subscription.users.used} / {subscription.users.max ?? '∞'}
+                                            </span>
+                                        </li>
+                                    )}
+                                </ul>
+                            </Panel>
+                        )}
+                    </div>
                 </div>
 
                 {analytics && <Activity analytics={analytics} />}
