@@ -92,12 +92,12 @@ class Patient extends Model
                 $w->whereRaw("unaccent(lower(last_name || ' ' || first_name)) like unaccent(?)", [$like])
                     ->orWhereRaw("unaccent(lower(first_name || ' ' || last_name)) like unaccent(?)", [$like]);
             } else {
-                $w->whereRaw("lower(last_name || ' ' || first_name) like ?", [$like])
-                    ->orWhereRaw("lower(first_name || ' ' || last_name) like ?", [$like]);
+                $w->whereRaw('lower('.\App\Support\Sql::concatWithSpace('last_name', 'first_name').') like ?', [$like])
+                    ->orWhereRaw('lower('.\App\Support\Sql::concatWithSpace('first_name', 'last_name').') like ?', [$like]);
             }
             $w->orWhere('last_name_ar', 'like', "%{$term}%")
                 ->orWhere('first_name_ar', 'like', "%{$term}%")
-                ->orWhere('cin', 'ilike', $term.'%')
+                ->orWhere('cin', \App\Support\Sql::ilike(), $term.'%')
                 ->orWhere('file_number', 'like', "%{$term}%");
             if (strlen((string) $digits) >= 4) {
                 $w->orWhere('phone', 'like', '%'.ltrim((string) $digits, '0').'%');

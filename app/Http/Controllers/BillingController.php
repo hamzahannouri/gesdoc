@@ -71,7 +71,7 @@ class BillingController extends Controller
         $invoices = $this->invoiceScope()
             ->with('patient:id,first_name,last_name,file_number')
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
-            ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('number', 'ilike', '%'.$term.'%')
+            ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('number', \App\Support\Sql::ilike(), '%'.$term.'%')
                 ->orWhereHas('patient', fn ($p) => $p->search($term))))
             ->latest('issued_at')->paginate(30)->withQueryString()
             ->through(fn (Invoice $i) => $this->serializeInvoice($i));

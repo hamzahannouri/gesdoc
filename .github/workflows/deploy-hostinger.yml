@@ -1,0 +1,58 @@
+name: build-hostinger
+
+# Chaque push sur "hostinger" builde le front et publie une version prete a deployer
+# sur la branche "hostinger-dist". Le serveur Hostinger la recupere lui-meme
+# (scripts/deploy-hostinger.sh) : GitHub n'a aucun acces au serveur.
+on:
+  push:
+    branches:
+      - hostinger
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-hostinger
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      # Wayfinder lance artisan pendant le build : il faut les dependances PHP et une cle locale.
+      - name: Build frontend
+        run: |
+          composer install --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
+          rm .env
+
+      - name: Publish hostinger-dist
+        run: |
+          rm -rf vendor node_modules
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hostinger-dist-tmp
+          git add -A
+          git add -f public/build
+          git commit -q -m "Build de ${GITHUB_SHA::7} pour Hostinger"
+          git push -f origin HEAD:hostinger-dist
