@@ -92,5 +92,6 @@ class DatabaseSeeder extends Seeder
         $admin->forceFill(['is_super_admin' => true, 'email_verified_at' => now()])->save();
 
         app(UsageMeter::class)->measureAll();
+        $this->call(DemoHistorySeeder::class);
     }
 }

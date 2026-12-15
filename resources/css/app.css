@@ -132,6 +132,28 @@
     --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* Dashboard charts: validated categorical palette (slots 1-4, adjacent-pair CVD safe),
+   stepped separately for the light and dark card surfaces. Text never uses these colors. */
+:root {
+    --viz-1: #257de0;
+    --viz-2: #f47230;
+    --viz-3: #00b894;
+    --viz-4: #f2a600;
+    --viz-grid: #e7e7e7;
+    --viz-axis: #c2c2c2;
+    --viz-muted: #a3a3a3;
+}
+
+.dark {
+    --viz-1: #338ced;
+    --viz-2: #e76624;
+    --viz-3: #00a888;
+    --viz-4: #d28e05;
+    --viz-grid: #303030;
+    --viz-axis: #474747;
+    --viz-muted: #6b6b6b;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
