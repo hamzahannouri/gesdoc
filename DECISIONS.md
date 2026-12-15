@@ -1,0 +1,66 @@
+# Choix faits pour le lot 1
+
+Ces choix ont été pris par défaut pendant le développement, là où le cahier des charges laissait la question ouverte. Chacun peut être changé.
+
+## Technique
+
+- **Tests** : PHPUnit plutôt que Pest, déjà fourni par le kit de départ Laravel.
+- **Temps réel** : la salle d'attente et l'agenda se rafraîchissent toutes les 3 secondes (polling). Laravel Reverb (WebSocket) pourra le remplacer au lot 2 sans changer les écrans.
+- **Agenda** : FullCalendar v6 (licence MIT, vues jour, semaine et mois). Les heures saisies sont lues dans le fuseau du cabinet puis stockées en UTC.
+- **Isolation par cabinet** : double barrière. Côté code, un scope global refuse toute lecture ou écriture hors du cabinet courant. Côté base, la sécurité au niveau des lignes (RLS) de PostgreSQL filtre aussi les requêtes SQL brutes. Le rôle de l'application ne doit pas être super-utilisateur.
+- **Rendu côté serveur (SSR)** : désactivé par défaut (`INERTIA_SSR_ENABLED=false`). Il fonctionne, mais n'apporte rien à une application derrière une connexion.
+- **Impressions** : HTML conçu pour l'impression (A4, A5 pour les ordonnances). Le PDF via Gotenberg est optionnel.
+- **Courbes** : petit composant maison (sparkline SVG) plutôt qu'une bibliothèque de graphiques.
+
+## Comptes et sécurité
+
+- **2FA** : disponible pour tous. Obligatoire pour les médecins et l'admin seulement si `GESDOC_ENFORCE_2FA=true`. Désactivée pour la démo.
+- **Pas d'inscription publique** : les comptes sont créés par le titulaire (invitation par lien de réinitialisation du mot de passe).
+- **Pas de vérification d'email** ni de suppression de compte par l'utilisateur lui-même (un membre est désactivé par le titulaire, ses traces restent dans l'audit).
+- **Emails** : envoyés dans le journal (`MAIL_MAILER=log`) tant qu'aucun serveur SMTP n'est configuré.
+- **Journal d'audit** : chaque entrée contient l'empreinte SHA-256 de la précédente, et la base refuse toute modification ou suppression.
+
+## Droits
+
+- **Assistante** : agenda, salle d'attente, fiche administrative, caisse. Pas d'accès au dossier médical, sauf accès clinique temporaire donné par le titulaire avec une date de fin.
+- **Collaborateur** : dossier médical et consultations, ne voit que sa propre facturation, pas de caisse ni de modification des paramètres.
+- **Admin** : paramètres du cabinet, pas d'accès au dossier médical.
+- **Titulaire** : tout, y compris l'équipe et l'export des données.
+
+## Données médicales
+
+- **Médicaments** : liste de démonstration de 25 molécules sans prix. La liste officielle s'importe avec `php artisan gesdoc:import-medications fichier.csv` (CSV séparé par `;` ou `,`, UTF-8 ou Windows-1252, colonnes reconnues : CODE, NOM, DCI1, DOSAGE1, UNITE_DOSAGE1, FORME, PRESENTATION, PPV, TAUX_REMBOURSEMENT, PRINCEPS_GENERIQUE). Aucune liste n'est téléchargée ni livrée avec le code : le fichier vient de la source officielle choisie par l'exploitant. Relancer l'import met à jour les médicaments déjà présents (par code, sinon par nom, dosage, forme et présentation). Option `--dry-run` pour compter sans écrire.
+- **Antécédents** : supprimer un antécédent le désactive (il reste dans l'historique).
+- **Ordonnance imprimée** : elle est verrouillée. Une correction passe par une nouvelle ordonnance.
+- **Consultation clôturée** : elle ne se modifie plus, on ajoute un avenant daté.
+
+## Facturation
+
+- **Montants** en centimes de dirham, pour éviter les erreurs d'arrondi.
+- **Numérotation** par cabinet et par année : NH (factures), AV (avoirs), ORD (ordonnances), DOC (certificats). Exemple : NH-2026-000001.
+- **Annuler une facture** crée un avoir et libère les actes, qui peuvent être refacturés.
+- **Remise** plafonnée par un paramètre du cabinet.
+- **Caisse** : un paiement en espèces exige une caisse ouverte. Un écart à la clôture doit être justifié.
+
+## Mode hors ligne
+
+- Activé membre par membre par le titulaire (`offline_allowed`).
+- La copie (rendez-vous d'aujourd'hui et de demain, fiches des patients concernés, et selon les droits : allergies, traitements, dernière consultation) est chiffrée dans le navigateur avec une clé tirée d'un code PIN (PBKDF2, 210 000 itérations, AES-GCM).
+- Après 5 codes faux, la copie est effacée.
+- Aucune donnée médicale n'est mise en cache par le service worker.
+
+## Repoussé à plus tard
+
+- Contrôle des interactions médicamenteuses.
+- Translittération des noms de patients en arabe.
+
+## Ajouts après le lot 1
+
+- **QR code de vérification** sur les ordonnances et certificats. Il mène à une page publique `/verifier/{jeton}` (jeton aléatoire de 32 caractères, 30 requêtes par minute) qui montre le type, le numéro, la date, le médecin, le cabinet, les initiales et l'année de naissance du patient, et si le document est valide ou annulé. Elle ne montre aucun contenu médical et n'est pas indexée.
+- **Dépenses** : réservées au titulaire et à l'administrateur. Résultat du mois = paiements encaissés dans le mois moins dépenses saisies, avant impôts. Export CSV (séparateur `;`, compatible Excel) des recettes et dépenses pour le comptable.
+- **Écrans en arabe** : les écrans de sécurité (2FA, mot de passe, apparence) sont traduits.
+- **Dépôt Git** : la version Laravel + React est sur `main`. L'ancienne version Next.js est gardée telle quelle sur la branche `archive/nextjs`.
+
+## À valider avec l'assistante
+
+Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.
