@@ -19,6 +19,7 @@ class AppointmentStatusChange extends Model
         return ['created_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

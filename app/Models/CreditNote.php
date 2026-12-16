@@ -12,6 +12,7 @@ class CreditNote extends Model
 
     protected $guarded = ['id', 'cabinet_id'];
 
+    /** @return BelongsTo<Invoice, $this> */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);

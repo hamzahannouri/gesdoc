@@ -33,6 +33,7 @@ trait BelongsToCabinet
         });
     }
 
+    /** @return BelongsTo<Cabinet, $this> */
     public function cabinet(): BelongsTo
     {
         return $this->belongsTo(Cabinet::class);

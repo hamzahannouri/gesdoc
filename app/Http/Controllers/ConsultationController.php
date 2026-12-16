@@ -8,6 +8,7 @@ use App\Models\AppointmentType;
 use App\Models\Consultation;
 use App\Models\CreditNote;
 use App\Models\DocumentTemplate;
+use App\Models\Invoice;
 use App\Models\MedicalHistory;
 use App\Models\Patient;
 use App\Models\PerformedAct;
@@ -260,7 +261,7 @@ class ConsultationController extends Controller
                     'reason' => __('Annulation de l\'acte :code : :reason', ['code' => $act->code, 'reason' => $data['reason']]),
                     'created_by' => auth()->id(),
                 ]);
-                \App\Models\Invoice::query()->find($act->invoice_id)?->refreshStatus();
+                Invoice::query()->find($act->invoice_id)?->refreshStatus();
                 Audit::log('credit_note.create', $credit, ['act_id' => $act->id]);
             }
         });

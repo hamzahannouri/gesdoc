@@ -22,6 +22,7 @@ class MedicalHistory extends Model
         return ['label' => 'encrypted', 'note' => 'encrypted', 'date' => 'date', 'active' => 'boolean'];
     }
 
+    /** @return BelongsTo<Patient, $this> */
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);

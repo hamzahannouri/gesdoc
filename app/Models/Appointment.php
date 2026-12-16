@@ -44,26 +44,31 @@ class Appointment extends Model
         ];
     }
 
+    /** @return BelongsTo<Patient, $this> */
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');
     }
 
+    /** @return BelongsTo<AppointmentType, $this> */
     public function type(): BelongsTo
     {
         return $this->belongsTo(AppointmentType::class, 'appointment_type_id');
     }
 
+    /** @return HasMany<AppointmentStatusChange, $this> */
     public function statusChanges(): HasMany
     {
         return $this->hasMany(AppointmentStatusChange::class)->orderBy('created_at');
     }
 
+    /** @return HasOne<Consultation, $this> */
     public function consultation(): HasOne
     {
         return $this->hasOne(Consultation::class);

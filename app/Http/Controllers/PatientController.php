@@ -4,15 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Models\Appointment;
+use App\Models\Consultation;
 use App\Models\MedicalHistory;
 use App\Models\Patient;
 use App\Services\Audit;
 use App\Services\Sequence;
 use App\Support\CurrentCabinet;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 /** 4.3 Patient record (E-05, E-06). */
@@ -86,7 +89,7 @@ class PatientController extends Controller
                     'doctor' => $c->doctor?->displayName(),
                     'reason' => $c->reason,
                     'diagnosis' => $c->diagnosis,
-                    'vitals' => collect(\App\Models\Consultation::VITALS)->mapWithKeys(fn ($k) => [$k => $c->{$k}])->put('bmi', $c->bmi),
+                    'vitals' => collect(Consultation::VITALS)->mapWithKeys(fn ($k) => [$k => $c->{$k}])->put('bmi', $c->bmi),
                 ]);
             $data['prescriptions'] = $patient->prescriptions()->where('status', '!=', 'draft')->orderByDesc('issued_at')->limit(50)
                 ->get(['id', 'number', 'type', 'status', 'issued_at']);
@@ -245,8 +248,8 @@ class PatientController extends Controller
         ]);
 
         // RG-DP-04: a minor needs a guardian (name and phone).
-        if (! empty($data['birth_date']) && \Carbon\Carbon::parse($data['birth_date'])->age < 18 && (empty($data['guardian_name']) || empty($data['guardian_phone']))) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['guardian_name' => __('Pour un mineur, le nom et le téléphone du tuteur sont obligatoires.')]);
+        if (! empty($data['birth_date']) && Carbon::parse($data['birth_date'])->age < 18 && (empty($data['guardian_name']) || empty($data['guardian_phone']))) {
+            throw ValidationException::withMessages(['guardian_name' => __('Pour un mineur, le nom et le téléphone du tuteur sont obligatoires.')]);
         }
 
         // RG-DP-03: CIN unique within the cabinet.
@@ -254,7 +257,7 @@ class PatientController extends Controller
             $data['cin'] = mb_strtoupper(trim($data['cin']));
             $exists = Patient::query()->where('cin', $data['cin'])->when($patient, fn ($q) => $q->where('id', '!=', $patient->id))->exists();
             if ($exists) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['cin' => __('Un patient avec ce numéro de CIN existe déjà.')]);
+                throw ValidationException::withMessages(['cin' => __('Un patient avec ce numéro de CIN existe déjà.')]);
             }
         }
 

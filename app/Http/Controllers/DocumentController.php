@@ -13,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 /** 4.6 Certificates and letters (CE-01..CE-03). */
 class DocumentController extends Controller
@@ -89,7 +90,7 @@ class DocumentController extends Controller
         if ($request->wantsJson() && ! $request->header('X-Inertia')) {
             return response()->json(['document' => $document->only(['id', 'number', 'title']), 'print_url' => route('documents.print', $document)]);
         }
-        \Inertia\Inertia::flash('toast', ['type' => 'success', 'message' => __('Document :n créé.', ['n' => $document->number])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Document :n créé.', ['n' => $document->number])]);
 
         return back();
     }

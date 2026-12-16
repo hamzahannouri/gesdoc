@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 /** AG-02, AG-04, RG-AG-01, RG-AG-02. */
 class AppointmentController extends Controller
@@ -197,7 +198,7 @@ class AppointmentController extends Controller
         if ($request->wantsJson() && ! $request->header('X-Inertia')) {
             return response()->json(['appointment' => AgendaController::serialize($appointment->fresh(['patient', 'type', 'doctor'])), 'message' => __($message)]);
         }
-        \Inertia\Inertia::flash('toast', ['type' => 'success', 'message' => __($message)]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __($message)]);
 
         return back();
     }

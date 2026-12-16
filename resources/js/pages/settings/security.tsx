@@ -32,7 +32,9 @@ export default function Security(props: Props) {
                 <Heading
                     variant="small"
                     title={t('Changer le mot de passe')}
-                    description={t('Utilisez un mot de passe long et unique pour protéger le compte')}
+                    description={t(
+                        'Utilisez un mot de passe long et unique pour protéger le compte',
+                    )}
                 />
 
                 <Form
@@ -77,7 +79,9 @@ export default function Security(props: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">{t('Nouveau mot de passe')}</Label>
+                                <Label htmlFor="password">
+                                    {t('Nouveau mot de passe')}
+                                </Label>
 
                                 <PasswordInput
                                     id="password"

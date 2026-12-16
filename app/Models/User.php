@@ -40,11 +40,13 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return HasMany<Membership, $this> */
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);
     }
 
+    /** @return BelongsTo<Cabinet, $this> */
     public function currentCabinet(): BelongsTo
     {
         return $this->belongsTo(Cabinet::class, 'current_cabinet_id');
