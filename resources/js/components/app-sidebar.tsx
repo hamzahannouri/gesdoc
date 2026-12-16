@@ -32,7 +32,7 @@ export function AppSidebar() {
     const t = useT();
     const can = useCan();
     const { dir } = useLocale();
-    const { cabinet } = usePage().props;
+    const { cabinet, cabinet_branding } = usePage().props;
     const hasModule = useHasModule();
     const isPlatform = useIsPlatformAdmin();
     const home = isPlatform ? '/plateforme' : '/dashboard';
@@ -105,7 +105,13 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href={home} prefetch>
-                                <AppLogo />
+                                <AppLogo
+                                    logoUrl={
+                                        isPlatform
+                                            ? null
+                                            : cabinet_branding?.logo_url
+                                    }
+                                />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

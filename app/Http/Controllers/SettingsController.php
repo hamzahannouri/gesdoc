@@ -42,7 +42,8 @@ class SettingsController extends Controller
         ];
 
         $props += match ($tab) {
-            'cabinet' => ['cabinet' => $cabinet->only(['id', 'name', 'specialty', 'address', 'city', 'phone', 'email', 'inpe', 'ordre_number', 'ice', 'tax_id', 'timezone', 'locale']), 'settings' => $cabinet->allSettings()],
+            'cabinet' => ['cabinet' => $cabinet->only(['id', 'name', 'specialty', 'address', 'city', 'phone', 'email', 'inpe', 'ordre_number', 'ice', 'tax_id', 'timezone', 'locale']), 'settings' => $cabinet->allSettings(),
+                'branding' => [...$cabinet->brand(), 'login_url' => $cabinet->loginUrl()]],
             'equipe' => ['members' => Membership::query()->where('cabinet_id', $cabinet->id)->with('user')->orderBy('role')->get()->map(fn (Membership $m) => [
                 'id' => $m->id,
                 'user_id' => $m->user_id,

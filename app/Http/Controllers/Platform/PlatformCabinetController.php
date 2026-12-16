@@ -110,6 +110,7 @@ class PlatformCabinetController extends Controller
                 'created_at' => $cabinet->created_at?->toIso8601String(),
                 'active_users' => $cabinet->activeUsersCount(),
                 'max_users' => $cabinet->maxUsers(),
+                'login_url' => $cabinet->loginUrl(),
             ],
             'subscription' => $subscription ? [
                 'plan_id' => $subscription->plan_id,
