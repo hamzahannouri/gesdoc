@@ -203,8 +203,10 @@ class PlatformTest extends TestCase
         Notification::fake();
         $admin = $this->platformAdmin();
         $cabinet = $this->makeCabinet();
-        $owner = $this->member('titulaire', $cabinet);
+        $owner = $this->member('titulaire', $cabinet, ['last_login_at' => now()]);
         $other = $this->member('titulaire');
+
+        $this->actingAs($admin)->get("/plateforme/cabinets/{$cabinet->id}")->assertOk()->assertSee($owner->email);
 
         $this->actingAs($admin)->post("/plateforme/cabinets/{$cabinet->id}/membres/{$owner->id}/lien-mot-de-passe")->assertRedirect();
         Notification::assertSentTo($owner, ResetPassword::class);

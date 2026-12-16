@@ -58,7 +58,11 @@ class HandleInertiaRequests extends Middleware
         ];
     }
 
-    /** Subscription banner for every member; plan details only for those who manage the team. */
+    /**
+     * Subscription banner for every member; plan details only for those who manage the team.
+     *
+     * @return array<string, mixed>|null
+     */
     private function subscription(CurrentCabinet $current): ?array
     {
         $cabinet = $current->cabinet();

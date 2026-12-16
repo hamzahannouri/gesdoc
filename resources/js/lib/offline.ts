@@ -37,13 +37,28 @@ async function idbSet(key: string, value: unknown): Promise<void> {
     });
 }
 
-const b64 = (buf: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(buf as ArrayBuffer)));
+const b64 = (buf: ArrayBuffer | Uint8Array) =>
+    btoa(String.fromCharCode(...new Uint8Array(buf as ArrayBuffer)));
 
-export async function deriveKey(pin: string, salt: Uint8Array): Promise<CryptoKey> {
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+export async function deriveKey(
+    pin: string,
+    salt: Uint8Array,
+): Promise<CryptoKey> {
+    const base = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(pin),
+        'PBKDF2',
+        false,
+        ['deriveKey'],
+    );
 
     return crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: salt as BufferSource, iterations: 210000, hash: 'SHA-256' },
+        {
+            name: 'PBKDF2',
+            salt: salt as BufferSource,
+            iterations: 210000,
+            hash: 'SHA-256',
+        },
         base,
         { name: 'AES-GCM', length: 256 },
         false,
@@ -51,18 +66,29 @@ export async function deriveKey(pin: string, salt: Uint8Array): Promise<CryptoKe
     );
 }
 
-export type OfflineMeta = { userId: number; salt: string; savedAt: string | null };
+export type OfflineMeta = {
+    userId: number;
+    salt: string;
+    savedAt: string | null;
+};
 
 export async function offlineMeta(): Promise<OfflineMeta | undefined> {
     return idbGet<OfflineMeta>('meta');
 }
 
 /** First activation: the user chooses a personal code. */
-export async function enableOffline(userId: number, pin: string): Promise<void> {
+export async function enableOffline(
+    userId: number,
+    pin: string,
+): Promise<void> {
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const key = await deriveKey(pin, salt);
     await idbSet('key', key);
-    await idbSet('meta', { userId, salt: b64(salt), savedAt: null } satisfies OfflineMeta);
+    await idbSet('meta', {
+        userId,
+        salt: b64(salt),
+        savedAt: null,
+    } satisfies OfflineMeta);
     localStorage.removeItem('gesdoc.offline.snapshot');
 }
 
@@ -73,15 +99,30 @@ export async function syncSnapshot(userId: number): Promise<string | null> {
     if (!meta || !key || meta.userId !== userId) {
         return null;
     }
-    const res = await fetch('/offline/snapshot', { headers: { Accept: 'application/json', 'X-Background-Poll': '1' }, credentials: 'same-origin' });
+    const res = await fetch('/offline/snapshot', {
+        headers: { Accept: 'application/json', 'X-Background-Poll': '1' },
+        credentials: 'same-origin',
+    });
     if (!res.ok) {
         return null;
     }
     const json = await res.text();
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(json));
+    const data = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        new TextEncoder().encode(json),
+    );
     const savedAt = new Date().toISOString();
-    localStorage.setItem('gesdoc.offline.snapshot', JSON.stringify({ salt: meta.salt, iv: b64(iv), data: b64(data), savedAt }));
+    localStorage.setItem(
+        'gesdoc.offline.snapshot',
+        JSON.stringify({
+            salt: meta.salt,
+            iv: b64(iv),
+            data: b64(data),
+            savedAt,
+        }),
+    );
     await idbSet('meta', { ...meta, savedAt });
 
     return savedAt;

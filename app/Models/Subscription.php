@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,6 +14,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *  - grace:     period ended, a few days of full access left (unpaid banner);
  *  - read_only: unpaid after the grace days, or cancelled. Data stays readable and exportable;
  *  - suspended: blocked by the platform admin. Only the export and sign-out stay open.
+ *
+ * @property int $id
+ * @property int $cabinet_id
+ * @property int $plan_id
+ * @property string $billing_cycle
+ * @property string $status
+ * @property CarbonImmutable $started_on
+ * @property CarbonImmutable $current_period_end
+ * @property int|null $grace_days
+ * @property string|null $notes
+ * @property-read Plan $plan
+ * @property-read Cabinet $cabinet
+ * @property-read Collection<int, SubscriptionPayment> $payments
  */
 class Subscription extends Model
 {
@@ -29,16 +43,19 @@ class Subscription extends Model
         return ['started_on' => 'immutable_date', 'current_period_end' => 'immutable_date'];
     }
 
+    /** @return BelongsTo<Cabinet, $this> */
     public function cabinet(): BelongsTo
     {
         return $this->belongsTo(Cabinet::class);
     }
 
+    /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo
     {
         return $this->belongsTo(Plan::class);
     }
 
+    /** @return HasMany<SubscriptionPayment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(SubscriptionPayment::class)->orderByDesc('paid_on');

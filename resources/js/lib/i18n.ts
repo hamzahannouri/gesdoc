@@ -31,7 +31,10 @@ export function useT() {
 export function useLocale(): { locale: 'fr' | 'ar'; dir: 'ltr' | 'rtl' } {
     const { locale, dir } = usePage().props;
 
-    return { locale: (locale as 'fr' | 'ar') ?? 'fr', dir: (dir as 'ltr' | 'rtl') ?? 'ltr' };
+    return {
+        locale: (locale as 'fr' | 'ar') ?? 'fr',
+        dir: (dir as 'ltr' | 'rtl') ?? 'ltr',
+    };
 }
 
 export const STATUS_LABELS: Record<string, string> = {

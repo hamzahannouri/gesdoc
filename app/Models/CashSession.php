@@ -18,16 +18,19 @@ class CashSession extends Model
         return ['opened_at' => 'datetime', 'closed_at' => 'datetime', 'totals' => 'array'];
     }
 
+    /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function openedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'opened_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function closedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'closed_by');

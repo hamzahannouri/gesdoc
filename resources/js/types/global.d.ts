@@ -11,7 +11,12 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
-            auth: Auth & { role: Role | null; role_label: string | null; abilities: string[]; offline_allowed: boolean };
+            auth: Auth & {
+                role: Role | null;
+                role_label: string | null;
+                abilities: string[];
+                offline_allowed: boolean;
+            };
             locale: 'fr' | 'ar';
             dir: 'ltr' | 'rtl';
             translations: Record<string, string>;

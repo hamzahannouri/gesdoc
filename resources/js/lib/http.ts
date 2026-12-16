@@ -39,7 +39,9 @@ export async function http<T = unknown>(
             Accept: 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': xsrfToken(),
-            ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+            ...(body !== undefined
+                ? { 'Content-Type': 'application/json' }
+                : {}),
             ...headers,
         },
         body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -48,7 +50,9 @@ export async function http<T = unknown>(
         window.location.href = '/login';
         throw new HttpError(res.status, { message: 'Session expirée' });
     }
-    const data = res.headers.get('content-type')?.includes('application/json') ? await res.json() : {};
+    const data = res.headers.get('content-type')?.includes('application/json')
+        ? await res.json()
+        : {};
     if (!res.ok) {
         throw new HttpError(res.status, data);
     }
@@ -56,11 +60,16 @@ export async function http<T = unknown>(
     return data as T;
 }
 
-export const getJson = <T>(url: string, headers: Record<string, string> = {}) => http<T>('GET', url, undefined, headers);
-export const postJson = <T>(url: string, body: unknown = {}) => http<T>('POST', url, body);
-export const putJson = <T>(url: string, body: unknown = {}) => http<T>('PUT', url, body);
+export const getJson = <T>(url: string, headers: Record<string, string> = {}) =>
+    http<T>('GET', url, undefined, headers);
+export const postJson = <T>(url: string, body: unknown = {}) =>
+    http<T>('POST', url, body);
+export const putJson = <T>(url: string, body: unknown = {}) =>
+    http<T>('PUT', url, body);
 
-export function qs(params: Record<string, string | number | boolean | null | undefined>): string {
+export function qs(
+    params: Record<string, string | number | boolean | null | undefined>,
+): string {
     const s = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) {
         if (v !== null && v !== undefined && v !== '') {

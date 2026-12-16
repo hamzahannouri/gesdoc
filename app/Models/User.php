@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
@@ -16,6 +17,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property bool $is_active
  * @property int|null $current_cabinet_id
+ * @property bool $is_super_admin
+ * @property string|null $google_id
+ * @property Carbon|null $last_login_at
+ * @property Carbon|null $two_factor_confirmed_at
  */
 class User extends Authenticatable
 {
@@ -37,14 +42,17 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'is_active' => 'boolean',
             'is_super_admin' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
     }
 
+    /** @return HasMany<Membership, $this> */
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);
     }
 
+    /** @return BelongsTo<Cabinet, $this> */
     public function currentCabinet(): BelongsTo
     {
         return $this->belongsTo(Cabinet::class, 'current_cabinet_id');

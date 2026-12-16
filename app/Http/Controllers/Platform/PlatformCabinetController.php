@@ -13,11 +13,13 @@ use App\Services\Audit;
 use App\Services\CabinetProvisioner;
 use App\Services\UsageMeter;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Cabinets seen from the platform: administrative identity, subscription, payments,
@@ -25,13 +27,13 @@ use Inertia\Inertia;
  */
 class PlatformCabinetController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $state = $request->query('etat');
         $cabinets = Cabinet::query()
             ->with(['subscription.plan', 'latestUsage'])
             ->withCount(['memberships as active_users' => fn ($q) => $q->where('is_active', true)])
-            ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('name', 'ilike', "%{$term}%")->orWhere('city', 'ilike', "%{$term}%")))
+            ->when($request->string('q')->trim()->toString(), fn ($q, string $term) => $q->where(fn ($w) => $w->where('name', 'ilike', "%{$term}%")->orWhere('city', 'ilike', "%{$term}%")))
             ->orderBy('name')
             ->get()
             ->map(fn (Cabinet $c) => $this->row($c))
@@ -44,7 +46,7 @@ class PlatformCabinetController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): Response
     {
         return Inertia::render('platform/cabinets/create', [
             'plans' => Plan::query()->where('is_active', true)->orderBy('position')->get(['id', 'name', 'max_users', 'price_monthly_cents', 'price_yearly_cents', 'modules']),
@@ -54,7 +56,7 @@ class PlatformCabinetController extends Controller
         ]);
     }
 
-    public function store(Request $request, CabinetProvisioner $provisioner)
+    public function store(Request $request, CabinetProvisioner $provisioner): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
@@ -72,14 +74,29 @@ class PlatformCabinetController extends Controller
             'owner_email' => ['required', 'email', 'max:150'],
             'owner_phone' => ['nullable', 'string', 'max:30'],
         ]);
-        $cabinet = $provisioner->create($data);
+        $text = fn (string $key): ?string => $request->filled($key) ? $request->string($key)->toString() : null;
+        $cabinet = $provisioner->create([
+            'name' => $request->string('name')->toString(),
+            'city' => $text('city'),
+            'phone' => $text('phone'),
+            'email' => $text('email'),
+            'metier' => $request->string('metier')->toString(),
+            'extra_modules' => array_values(array_map('strval', $request->array('extra_modules'))),
+            'plan_id' => $request->integer('plan_id'),
+            'billing_cycle' => $request->string('billing_cycle')->toString(),
+            'trial_days' => $request->filled('trial_days') ? $request->integer('trial_days') : null,
+            'owner_name' => $request->string('owner_name')->toString(),
+            'owner_title' => $text('owner_title'),
+            'owner_email' => $request->string('owner_email')->toString(),
+            'owner_phone' => $text('owner_phone'),
+        ]);
         Audit::log('platform.cabinet.create', $cabinet, ['metier' => $cabinet->metier, 'plan_id' => $data['plan_id']], cabinetId: $cabinet->id);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Cabinet créé. Un lien pour choisir le mot de passe a été envoyé à :e.', ['e' => $data['owner_email']])]);
 
         return redirect()->route('platform.cabinets.show', $cabinet);
     }
 
-    public function show(Cabinet $cabinet)
+    public function show(Cabinet $cabinet): Response
     {
         $cabinet->load(['subscription.plan', 'subscription.payments.recorder:id,name']);
         $subscription = $cabinet->subscription;
@@ -147,7 +164,7 @@ class PlatformCabinetController extends Controller
         ]);
     }
 
-    public function update(Request $request, Cabinet $cabinet)
+    public function update(Request $request, Cabinet $cabinet): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
@@ -165,7 +182,7 @@ class PlatformCabinetController extends Controller
         return back();
     }
 
-    public function updateSubscription(Request $request, Cabinet $cabinet)
+    public function updateSubscription(Request $request, Cabinet $cabinet): RedirectResponse
     {
         $data = $request->validate([
             'plan_id' => ['required', 'integer', 'exists:plans,id'],
@@ -188,7 +205,7 @@ class PlatformCabinetController extends Controller
     }
 
     /** Payment received (transfer, cash, cheque, card): extends the subscription by one period. */
-    public function recordPayment(Request $request, Cabinet $cabinet)
+    public function recordPayment(Request $request, Cabinet $cabinet): RedirectResponse
     {
         $subscription = $cabinet->subscription()->with('plan')->firstOrFail();
         $data = $request->validate([
@@ -228,7 +245,7 @@ class PlatformCabinetController extends Controller
         return back();
     }
 
-    public function measure(Cabinet $cabinet, UsageMeter $meter)
+    public function measure(Cabinet $cabinet, UsageMeter $meter): RedirectResponse
     {
         $meter->measure($cabinet);
 
@@ -236,7 +253,7 @@ class PlatformCabinetController extends Controller
     }
 
     /** Forgotten password: sends the standard reset link to the member's own email. */
-    public function sendResetLink(Cabinet $cabinet, User $user)
+    public function sendResetLink(Cabinet $cabinet, User $user): RedirectResponse
     {
         abort_unless(Membership::query()->where('cabinet_id', $cabinet->id)->where('user_id', $user->id)->exists(), 404);
         abort_if($user->is_super_admin, 403);
@@ -274,6 +291,11 @@ class PlatformCabinetController extends Controller
     /** @return list<array{value:string,label:string,modules:list<string>}> */
     private function metiers(): array
     {
-        return collect(config('saas.metiers'))->map(fn ($m, $k) => ['value' => $k, 'label' => $m['label'], 'modules' => $m['modules']])->values()->all();
+        $metiers = [];
+        foreach (config('saas.metiers') as $key => $metier) {
+            $metiers[] = ['value' => (string) $key, 'label' => (string) $metier['label'], 'modules' => array_values($metier['modules'])];
+        }
+
+        return $metiers;
     }
 }

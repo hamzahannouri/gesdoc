@@ -12,15 +12,30 @@ export default function ConfirmPassword() {
     return (
         <>
             <Head title={t('Confirmer le mot de passe')} />
-            <Form action="/user/confirm-password" method="post" resetOnSuccess={['password']}>
+            <Form
+                action="/user/confirm-password"
+                method="post"
+                resetOnSuccess={['password']}
+            >
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="password">{t('Mot de passe')}</Label>
-                            <PasswordInput id="password" name="password" autoComplete="current-password" autoFocus />
+                            <Label htmlFor="password">
+                                {t('Mot de passe')}
+                            </Label>
+                            <PasswordInput
+                                id="password"
+                                name="password"
+                                autoComplete="current-password"
+                                autoFocus
+                            />
                             <InputError message={errors.password} />
                         </div>
-                        <Button className="w-full" disabled={processing} data-test="confirm-password-button">
+                        <Button
+                            className="w-full"
+                            disabled={processing}
+                            data-test="confirm-password-button"
+                        >
                             {processing && <Spinner />}
                             {t('Confirmer')}
                         </Button>
@@ -33,5 +48,6 @@ export default function ConfirmPassword() {
 
 ConfirmPassword.layout = {
     title: 'Confirmer le mot de passe',
-    description: 'Zone sécurisée : confirmez votre mot de passe pour continuer.',
+    description:
+        'Zone sécurisée : confirmez votre mot de passe pour continuer.',
 };

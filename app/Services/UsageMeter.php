@@ -25,14 +25,14 @@ class UsageMeter
     /** @return list<CabinetUsage> */
     public function measureAll(): array
     {
-        return Cabinet::query()->orderBy('id')->get()->map(fn (Cabinet $c) => $this->measure($c))->all();
+        return array_values(Cabinet::query()->orderBy('id')->get()->map(fn (Cabinet $c) => $this->measure($c))->all());
     }
 
     public function measure(Cabinet $cabinet): CabinetUsage
     {
         return $this->withoutTenantFilter(function () use ($cabinet) {
             $dbBytes = 0;
-            $counts = [];
+            $counts = array_fill_keys([...self::TABLES, 'audit_logs'], 0);
             foreach ([...self::TABLES, 'audit_logs'] as $table) {
                 $row = DB::selectOne(
                     DB::getDriverName() === 'pgsql'

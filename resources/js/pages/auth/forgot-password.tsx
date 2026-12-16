@@ -27,7 +27,9 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('Adresse e-mail')}</Label>
+                                <Label htmlFor="email">
+                                    {t('Adresse e-mail')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -67,5 +69,6 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
 ForgotPassword.layout = {
     title: 'Mot de passe oublié',
-    description: 'Saisissez votre e-mail pour recevoir un lien de réinitialisation',
+    description:
+        'Saisissez votre e-mail pour recevoir un lien de réinitialisation',
 };

@@ -14,7 +14,8 @@ export const STATE_COLORS: Record<string, string> = {
     trial: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
     unpaid: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100',
     suspended: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
-    cancelled: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+    cancelled:
+        'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
     none: 'bg-muted text-muted-foreground',
 };
 
@@ -25,7 +26,10 @@ export const STATUS_LABELS: Record<string, string> = {
     cancelled: 'Résilié',
 };
 
-export const CYCLE_LABELS: Record<string, string> = { monthly: 'Mensuel', yearly: 'Annuel' };
+export const CYCLE_LABELS: Record<string, string> = {
+    monthly: 'Mensuel',
+    yearly: 'Annuel',
+};
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
     virement: 'Virement',

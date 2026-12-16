@@ -13,6 +13,25 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    # PostgreSQL is required: tenant isolation relies on row level security.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: file
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,6 +49,17 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+
+      # Same as production: the application role is NOT a superuser, otherwise RLS is bypassed.
+      - name: Create database role
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE gesdoc LOGIN PASSWORD 'secret' NOSUPERUSER NOCREATEROLE NOBYPASSRLS"
+          for db in gesdoc gesdoc_test; do
+            psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE $db OWNER gesdoc"
+            psql -h 127.0.0.1 -U postgres -d $db -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent"
+          done
 
       - name: Setup Application
         run: composer setup

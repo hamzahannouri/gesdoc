@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CabinetSwitchController;
 use App\Http\Controllers\ConsultationController;
@@ -10,11 +11,10 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedicalHistoryController;
-use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\OfflineController;
+use App\Http\Controllers\PatientController;
 use App\Http\Controllers\Platform\PlatformCabinetController;
 use App\Http\Controllers\Platform\PlatformController;
-use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\VerificationController;

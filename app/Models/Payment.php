@@ -33,11 +33,13 @@ class Payment extends Model
         static::deleting(fn () => throw new \LogicException('Un paiement ne se supprime pas.'));
     }
 
+    /** @return BelongsTo<Invoice, $this> */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function receivedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by');

@@ -12,6 +12,7 @@ class DoctorSchedule extends Model
 
     protected $guarded = ['id', 'cabinet_id'];
 
+    /** @return BelongsTo<User, $this> */
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');

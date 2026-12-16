@@ -10,7 +10,13 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useT } from '@/lib/i18n';
 import type { NavItem } from '@/types';
 
-export function NavMain({ items, label = 'Cabinet' }: { items: NavItem[]; label?: string }) {
+export function NavMain({
+    items,
+    label = 'Cabinet',
+}: {
+    items: NavItem[];
+    label?: string;
+}) {
     const { isCurrentUrl } = useCurrentUrl();
     const t = useT();
 

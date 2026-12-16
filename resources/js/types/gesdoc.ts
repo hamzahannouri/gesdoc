@@ -1,6 +1,12 @@
 export type Role = 'titulaire' | 'collaborateur' | 'assistante' | 'admin';
 
-export type CabinetRef = { id: number; name: string; timezone: string; metier?: string; modules?: string[] };
+export type CabinetRef = {
+    id: number;
+    name: string;
+    timezone: string;
+    metier?: string;
+    modules?: string[];
+};
 
 export type SubscriptionBanner = {
     access: 'full' | 'grace' | 'read_only' | 'suspended';
@@ -31,7 +37,12 @@ export type PatientSummary = {
 
 export type Doctor = { id: number; name: string; color: string | null };
 
-export type AppointmentType = { id: number; name: string; duration_minutes: number; color: string };
+export type AppointmentType = {
+    id: number;
+    name: string;
+    duration_minutes: number;
+    color: string;
+};
 
 export type AppointmentEvent = {
     id: number;
@@ -40,7 +51,12 @@ export type AppointmentEvent = {
     status: string;
     doctor_id: number;
     doctor: string | null;
-    patient: { id: number; full_name: string; file_number: string; phone: string | null } | null;
+    patient: {
+        id: number;
+        full_name: string;
+        file_number: string;
+        phone: string | null;
+    } | null;
     type: { id: number; name: string; color: string } | null;
     reason: string | null;
     notes: string | null;

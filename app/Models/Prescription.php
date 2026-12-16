@@ -21,31 +21,37 @@ class Prescription extends Model
         return ['issued_at' => 'datetime'];
     }
 
+    /** @return HasMany<PrescriptionLine, $this> */
     public function lines(): HasMany
     {
         return $this->hasMany(PrescriptionLine::class)->orderBy('position');
     }
 
+    /** @return BelongsTo<Patient, $this> */
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');
     }
 
+    /** @return BelongsTo<Consultation, $this> */
     public function consultation(): BelongsTo
     {
         return $this->belongsTo(Consultation::class);
     }
 
+    /** @return BelongsTo<self, $this> */
     public function replaces(): BelongsTo
     {
         return $this->belongsTo(self::class, 'replaces_id');
     }
 
+    /** @return HasOne<self, $this> */
     public function replacedBy(): HasOne
     {
         return $this->hasOne(self::class, 'replaces_id');

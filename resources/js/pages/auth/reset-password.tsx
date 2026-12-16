@@ -45,7 +45,9 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">{t('Mot de passe')}</Label>
+                            <Label htmlFor="password">
+                                {t('Mot de passe')}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"

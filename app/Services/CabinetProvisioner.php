@@ -38,7 +38,7 @@ class CabinetProvisioner
             "Cher confrère, chère consœur,\n\nJe vous adresse {{patient.nom_complet}}, âgé(e) de {{patient.age}} ans, pour avis et prise en charge.\n\n{{resume}}\n\nJe vous remercie de bien vouloir me tenir informé(e) de votre avis.\n\nConfraternellement,\n{{medecin.nom}}"],
         ['lettre', 'ORIENTATION-AR', 'رسالة توجيه', 'ar', false,
             "زميلي العزيز، زميلتي العزيزة،\n\nأوجه إليكم {{patient.nom_complet}}، البالغ(ة) من العمر {{patient.age}} سنة، لإبداء الرأي والتكفل.\n\n{{resume}}\n\nأشكركم على إطلاعي على رأيكم.\n\nمع خالص التحيات،\n{{medecin.nom}}"],
-        ];
+    ];
 
     /** Default acts per métier: code, label, kind, key letter, price (centimes, to adjust by the cabinet). */
     public const ACTS = [
@@ -89,7 +89,7 @@ class CabinetProvisioner
                 'email' => $data['email'] ?? null,
                 'metier' => $data['metier'],
                 'specialty' => config("saas.metiers.{$data['metier']}.label"),
-                'extra_modules' => array_values($data['extra_modules'] ?? []),
+                'extra_modules' => $data['extra_modules'] ?? [],
                 'timezone' => 'Africa/Casablanca',
                 'locale' => 'fr',
                 'settings' => [],
@@ -159,7 +159,7 @@ class CabinetProvisioner
         }
 
         foreach (self::ACTS[$cabinet->metier] ?? self::ACTS['default'] as [$code, $label, $kind, $letter, $price]) {
-            Act::create(['code' => $code, 'label' => $label, 'kind' => in_array($kind, Act::KINDS, true) ? $kind : Act::KINDS[0], 'key_letter' => $letter, 'price_cents' => $price]);
+            Act::create(['code' => $code, 'label' => $label, 'kind' => $kind, 'key_letter' => $letter, 'price_cents' => $price]);
         }
 
         self::seedDocumentTemplates();

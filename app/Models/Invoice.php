@@ -6,7 +6,6 @@ use App\Models\Concerns\BelongsToCabinet;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Note d'honoraires (FA-03). Never deleted: cancelled by a credit note (RG-FA-01). */
 class Invoice extends Model
@@ -25,16 +24,19 @@ class Invoice extends Model
         static::deleting(fn () => throw new \LogicException('Une note d\'honoraires ne se supprime pas : utilisez un avoir.'));
     }
 
+    /** @return HasMany<InvoiceLine, $this> */
     public function lines(): HasMany
     {
         return $this->hasMany(InvoiceLine::class);
     }
 
+    /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->orderBy('paid_at');
     }
 
+    /** @return HasMany<CreditNote, $this> */
     public function creditNotes(): HasMany
     {
         return $this->hasMany(CreditNote::class);
@@ -45,11 +47,13 @@ class Invoice extends Model
         return (int) $this->creditNotes()->sum('amount_cents');
     }
 
+    /** @return BelongsTo<Patient, $this> */
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');

@@ -7,7 +7,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $specialty
+ * @property string $metier
+ * @property list<string>|null $extra_modules
+ * @property string|null $city
+ * @property string|null $address
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string $timezone
+ * @property string $locale
+ * @property array<string, mixed>|null $settings
+ * @property Carbon|null $created_at
+ * @property-read Subscription|null $subscription
+ * @property-read CabinetUsage|null $latestUsage
+ * @property-read int|null $active_users
+ */
 class Cabinet extends Model
 {
     protected $guarded = ['id'];
@@ -17,11 +36,13 @@ class Cabinet extends Model
         return ['settings' => 'array', 'extra_modules' => 'array'];
     }
 
+    /** @return HasMany<Membership, $this> */
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'memberships')->withPivot(['role', 'is_active'])->withTimestamps();
@@ -51,16 +72,19 @@ class Cabinet extends Model
             ->orderBy('users.name');
     }
 
+    /** @return HasOne<Subscription, $this> */
     public function subscription(): HasOne
     {
         return $this->hasOne(Subscription::class);
     }
 
+    /** @return HasMany<CabinetUsage, $this> */
     public function usages(): HasMany
     {
         return $this->hasMany(CabinetUsage::class);
     }
 
+    /** @return HasOne<CabinetUsage, $this> */
     public function latestUsage(): HasOne
     {
         return $this->hasOne(CabinetUsage::class)->latestOfMany('measured_at');

@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
+use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
 use Throwable;
 
 /**
@@ -21,14 +23,15 @@ class GoogleAuthController extends Controller
         return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
     }
 
-    public function redirect()
+    public function redirect(): SymfonyRedirect
     {
         abort_unless(self::enabled(), 404);
 
-        return Socialite::driver('google')->scopes(['openid', 'email'])->redirect();
+        // Default Google scopes: openid, profile, email.
+        return Socialite::driver('google')->redirect();
     }
 
-    public function callback(Request $request)
+    public function callback(Request $request): RedirectResponse
     {
         abort_unless(self::enabled(), 404);
 
@@ -69,7 +72,7 @@ class GoogleAuthController extends Controller
         return redirect()->intended('/dashboard');
     }
 
-    private function fail(string $message)
+    private function fail(string $message): RedirectResponse
     {
         return redirect()->route('login')->with('status', $message);
     }

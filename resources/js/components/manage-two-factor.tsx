@@ -51,12 +51,16 @@ export default function ManageTwoFactor(props: Props) {
             <Heading
                 variant="small"
                 title={t('Double authentification')}
-                description={t('Protégez le compte avec un code à usage unique en plus du mot de passe')}
+                description={t(
+                    'Protégez le compte avec un code à usage unique en plus du mot de passe',
+                )}
             />
             {twoFactorEnabled ? (
                 <div className="flex flex-col items-start justify-start space-y-4">
                     <p className="text-sm text-muted-foreground">
-                        {t("À chaque connexion, un code à 6 chiffres vous sera demandé. Vous le trouvez dans l'application d'authentification de votre téléphone.")}
+                        {t(
+                            "À chaque connexion, un code à 6 chiffres vous sera demandé. Vous le trouvez dans l'application d'authentification de votre téléphone.",
+                        )}
                     </p>
 
                     <div className="relative inline">
@@ -82,7 +86,9 @@ export default function ManageTwoFactor(props: Props) {
             ) : (
                 <div className="flex flex-col items-start justify-start space-y-4">
                     <p className="text-sm text-muted-foreground">
-                        {t("Une fois activée, chaque connexion demandera un code à 6 chiffres affiché par une application d'authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator…).")}
+                        {t(
+                            "Une fois activée, chaque connexion demandera un code à 6 chiffres affiché par une application d'authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator…).",
+                        )}
                     </p>
 
                     <div>
@@ -98,7 +104,9 @@ export default function ManageTwoFactor(props: Props) {
                             >
                                 {({ processing }) => (
                                     <Button type="submit" disabled={processing}>
-                                        {t('Activer la double authentification')}
+                                        {t(
+                                            'Activer la double authentification',
+                                        )}
                                     </Button>
                                 )}
                             </Form>

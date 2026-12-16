@@ -10,10 +10,13 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Services\Audit;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Platform dashboard and plans. The platform admin sees cabinets, subscriptions,
@@ -21,7 +24,7 @@ use Inertia\Inertia;
  */
 class PlatformController extends Controller
 {
-    public function dashboard()
+    public function dashboard(): Response
     {
         $subscriptions = Subscription::query()->with(['plan', 'cabinet:id,name,city'])->get();
         $states = $subscriptions->groupBy(fn (Subscription $s) => $s->paymentState())->map->count();
@@ -62,7 +65,7 @@ class PlatformController extends Controller
         ]);
     }
 
-    public function plans()
+    public function plans(): Response
     {
         return Inertia::render('platform/plans', [
             'plans' => Plan::query()->orderBy('position')->withCount('subscriptions')->get(),
@@ -70,7 +73,7 @@ class PlatformController extends Controller
         ]);
     }
 
-    public function savePlan(Request $request)
+    public function savePlan(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'id' => ['nullable', 'integer', 'exists:plans,id'],
@@ -84,7 +87,7 @@ class PlatformController extends Controller
             'modules.*' => [Rule::in(array_keys(config('saas.modules')))],
             'is_active' => ['boolean'],
         ]);
-        $plan = ! empty($data['id']) ? Plan::query()->findOrFail($data['id']) : new Plan(['position' => (int) Plan::query()->max('position') + 1]);
+        $plan = ! empty($data['id']) ? Plan::query()->findOrFail((int) $data['id']) : new Plan(['position' => (int) Plan::query()->max('position') + 1]);
         $plan->fill(collect($data)->except('id')->all() + ['modules' => []])->save();
         Audit::log('platform.plan.save', $plan, ['code' => $plan->code]);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Plan enregistré.')]);
@@ -92,7 +95,7 @@ class PlatformController extends Controller
         return back();
     }
 
-    /** @return \Illuminate\Support\Collection<int, CabinetUsage> */
+    /** @return Collection<int, CabinetUsage> */
     private function latestUsages()
     {
         $ids = CabinetUsage::query()->select(DB::raw('max(id) as id'))->groupBy('cabinet_id')->pluck('id');
@@ -106,9 +109,13 @@ class PlatformController extends Controller
     public static function optionalModules(): array
     {
         $core = config('saas.core_modules');
+        $modules = [];
+        foreach (config('saas.modules') as $key => $module) {
+            if (! in_array($key, $core, true)) {
+                $modules[] = ['value' => (string) $key, 'label' => (string) $module['label'], 'available' => (bool) $module['available']];
+            }
+        }
 
-        return collect(config('saas.modules'))->except($core)
-            ->map(fn ($m, $key) => ['value' => $key, 'label' => $m['label'], 'available' => $m['available']])
-            ->values()->all();
+        return $modules;
     }
 }
