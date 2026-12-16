@@ -88,9 +88,7 @@ export default function Dashboard({
             <div className="flex flex-col gap-4 p-4">
                 <PageHeader
                     title={t('Bonjour :name', {
-                        name: String(
-                            auth.user?.display_name ?? auth.user?.name ?? '',
-                        ),
+                        name: auth.user?.display_name ?? auth.user?.name ?? '',
                     })}
                     subtitle={`${formatDate(new Date().toISOString(), tz, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${t(auth.role_label ?? '')}`}
                 />

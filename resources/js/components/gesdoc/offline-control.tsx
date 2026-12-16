@@ -42,7 +42,7 @@ export function OfflineControl() {
             return;
         }
         let timer: number | undefined;
-        (async () => {
+        void (async () => {
             const meta = await offlineMeta();
             if (meta && meta.userId !== userId) {
                 await wipeOffline();

@@ -44,7 +44,9 @@ export async function http<T = unknown>(
                 : {}),
             ...headers,
         },
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        ...(method !== 'GET' && body !== undefined
+            ? { body: JSON.stringify(body) }
+            : {}),
     });
     if (res.status === 401 || res.status === 419) {
         window.location.href = '/login';
