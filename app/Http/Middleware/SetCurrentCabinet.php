@@ -15,6 +15,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetCurrentCabinet
 {
+    /** Routes a platform admin may open; every cabinet screen redirects to the platform. */
+    public const PLATFORM_ALLOWED = [
+        'platform.*', 'logout', 'security.*', 'two-factor.*', 'password.*', 'user-password.*',
+        'profile.*', 'appearance.*', 'locale.update', 'verify.show', 'offline.page',
+    ];
+
     public function __construct(private CurrentCabinet $current) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -26,6 +32,20 @@ class SetCurrentCabinet
 
         if ($user->is_active === false) {
             return $this->signOut($request, __('Votre compte a été désactivé.'));
+        }
+
+        // Platform admin: outside every cabinet, no access to patient data.
+        if ($user->is_super_admin) {
+            $this->current->lockOut();
+            if (! $request->routeIs(...self::PLATFORM_ALLOWED)) {
+                return redirect()->route('platform.dashboard');
+            }
+
+            try {
+                return $next($request);
+            } finally {
+                $this->current->clear();
+            }
         }
 
         $membership = $user->current_cabinet_id ? $user->membershipFor($user->current_cabinet_id) : null;

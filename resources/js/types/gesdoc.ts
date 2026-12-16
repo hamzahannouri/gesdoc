@@ -1,6 +1,16 @@
 export type Role = 'titulaire' | 'collaborateur' | 'assistante' | 'admin';
 
-export type CabinetRef = { id: number; name: string; timezone: string };
+export type CabinetRef = { id: number; name: string; timezone: string; metier?: string; modules?: string[] };
+
+export type SubscriptionBanner = {
+    access: 'full' | 'grace' | 'read_only' | 'suspended';
+    status: string;
+    period_end: string;
+    grace_ends_on: string;
+    plan: string | null;
+    billing_cycle: 'monthly' | 'yearly' | null;
+    users: { used: number; max: number | null } | null;
+};
 
 export type PatientSummary = {
     id: number;

@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { formatDate, formatDateTime, money, toCents, useTimezone } from '@/lib/format';
 import { HttpError, http, postJson } from '@/lib/http';
 import { HISTORY_LABELS, useT } from '@/lib/i18n';
+import { useHasModule } from '@/lib/platform';
 import type { PerformedAct, Prescription } from '@/types/gesdoc';
 
 type Vitals = { bp_systolic: number | null; bp_diastolic: number | null; pulse: number | null; temperature: number | null; weight: number | null; height: number | null; spo2: number | null; glycemia: number | null };
@@ -66,6 +67,7 @@ const AUTOSAVE_MS = 30000;
 export default function ConsultationShow(props: Props) {
     const { consultation: c, patient, allergies } = props;
     const t = useT();
+    const hasModule = useHasModule();
     const tz = useTimezone();
     const editable = c.editable;
 
@@ -472,7 +474,7 @@ export default function ConsultationShow(props: Props) {
                             )}
                         </Panel>
 
-                        <Panel title={t('Certificats et courriers')} actions={<Button size="sm" variant="outline" onClick={() => { setDocError(null); setDocOpen(true); }}><FilePlus2 className="size-4" /> {t('Nouveau')}</Button>}>
+                        <Panel title={t('Certificats et courriers')} actions={hasModule('certificats') && <Button size="sm" variant="outline" onClick={() => { setDocError(null); setDocOpen(true); }}><FilePlus2 className="size-4" /> {t('Nouveau')}</Button>}>
                             {props.documents.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">{t('Aucun document.')}</p>
                             ) : (

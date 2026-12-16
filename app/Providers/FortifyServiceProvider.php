@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Models\User;
 use App\Services\Audit;
 use Illuminate\Auth\Events\Failed;
@@ -50,6 +51,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
+            'googleEnabled' => GoogleAuthController::enabled(),
             'status' => $request->session()->get('status'),
         ]));
 
@@ -87,6 +89,7 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureAuditEvents(): void
     {
         Event::listen(Login::class, function (Login $event) {
+            $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
             Audit::log('auth.login', $event->user, cabinetId: $event->user->current_cabinet_id);
         });
         Event::listen(Logout::class, function (Logout $event) {

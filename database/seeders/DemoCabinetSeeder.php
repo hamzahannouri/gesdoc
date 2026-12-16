@@ -13,6 +13,7 @@ use App\Models\MedicalHistory;
 use App\Models\Membership;
 use App\Models\Patient;
 use App\Models\PrescriptionTemplate;
+use App\Services\CabinetProvisioner;
 use App\Services\Sequence;
 use Carbon\CarbonImmutable;
 
@@ -69,23 +70,7 @@ class DemoCabinetSeeder
         }
 
         // Document templates (FR/AR). Variables: see DocumentTemplate::VARIABLES.
-        $templates = [
-            ['certificat', 'REPOS', 'Certificat de repos', 'fr', true,
-                "Je soussigné(e), {{medecin.nom}}, certifie avoir examiné ce jour {{patient.nom_complet}}, né(e) le {{patient.date_naissance}}, et que son état de santé nécessite un repos de {{repos.jours}} jour(s), du {{repos.debut}} au {{repos.fin}} inclus, sauf complications.\n\nCertificat établi à la demande de l'intéressé(e) et remis en main propre pour servir et valoir ce que de droit.\n\nFait à {{cabinet.ville}}, le {{date}}."],
-            ['certificat', 'REPOS-AR', 'شهادة طبية للراحة', 'ar', true,
-                "أنا الموقع(ة) أسفله، {{medecin.nom}}، أشهد أنني فحصت اليوم {{patient.nom_complet}}، المزداد(ة) في {{patient.date_naissance}}، وأن حالته(ا) الصحية تستلزم راحة لمدة {{repos.jours}} يوم، من {{repos.debut}} إلى {{repos.fin}}، ما لم تطرأ مضاعفات.\n\nسلمت هذه الشهادة للمعني(ة) بالأمر بطلب منه(ا) للإدلاء بها عند الحاجة.\n\nحرر في {{cabinet.ville}}، بتاريخ {{date}}."],
-            ['certificat', 'APTITUDE', "Certificat d'aptitude au sport", 'fr', false,
-                "Je soussigné(e), {{medecin.nom}}, certifie avoir examiné ce jour {{patient.nom_complet}}, né(e) le {{patient.date_naissance}}, et n'avoir constaté à l'examen clinique aucune contre-indication apparente à la pratique du sport.\n\nCertificat établi à la demande de l'intéressé(e) et remis en main propre.\n\nFait à {{cabinet.ville}}, le {{date}}."],
-            ['certificat', 'PRESENCE', 'Certificat de présence', 'fr', false,
-                "Je soussigné(e), {{medecin.nom}}, certifie que {{patient.nom_complet}} s'est présenté(e) à mon cabinet ce jour, le {{date}}, pour une consultation médicale.\n\nFait à {{cabinet.ville}}, le {{date}}."],
-            ['lettre', 'ORIENTATION', "Lettre d'orientation", 'fr', false,
-                "Cher confrère, chère consœur,\n\nJe vous adresse {{patient.nom_complet}}, âgé(e) de {{patient.age}} ans, pour avis et prise en charge.\n\n{{resume}}\n\nJe vous remercie de bien vouloir me tenir informé(e) de votre avis.\n\nConfraternellement,\n{{medecin.nom}}"],
-            ['lettre', 'ORIENTATION-AR', 'رسالة توجيه', 'ar', false,
-                "زميلي العزيز، زميلتي العزيزة،\n\nأوجه إليكم {{patient.nom_complet}}، البالغ(ة) من العمر {{patient.age}} سنة، لإبداء الرأي والتكفل.\n\n{{resume}}\n\nأشكركم على إطلاعي على رأيكم.\n\nمع خالص التحيات،\n{{medecin.nom}}"],
-        ];
-        foreach ($templates as [$type, $code, $name, $lang, $rest, $body]) {
-            DocumentTemplate::create(['type' => $type, 'code' => $code, 'name' => $name, 'language' => $lang, 'requires_rest_days' => $rest, 'body' => $body]);
-        }
+        CabinetProvisioner::seedDocumentTemplates();
 
         PrescriptionTemplate::create([
             'doctor_id' => $doctor->id,

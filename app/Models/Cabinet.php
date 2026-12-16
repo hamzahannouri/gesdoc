@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Arr;
 
 class Cabinet extends Model
@@ -13,7 +14,7 @@ class Cabinet extends Model
 
     protected function casts(): array
     {
-        return ['settings' => 'array'];
+        return ['settings' => 'array', 'extra_modules' => 'array'];
     }
 
     public function memberships(): HasMany
@@ -48,5 +49,71 @@ class Cabinet extends Model
             ->whereIn('memberships.role', ['titulaire', 'collaborateur'])
             ->select('users.*', 'memberships.color as agenda_color', 'memberships.role as cabinet_role')
             ->orderBy('users.name');
+    }
+
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class);
+    }
+
+    public function usages(): HasMany
+    {
+        return $this->hasMany(CabinetUsage::class);
+    }
+
+    public function latestUsage(): HasOne
+    {
+        return $this->hasOne(CabinetUsage::class)->latestOfMany('measured_at');
+    }
+
+    public function metierLabel(): string
+    {
+        return (string) config("saas.metiers.{$this->metier}.label", $this->metier);
+    }
+
+    /**
+     * Modules switched on: core + plan + métier + extras chosen by the platform admin.
+     * Modules not built yet stay listed so the menu can announce them.
+     *
+     * @return list<string>
+     */
+    public function modules(): array
+    {
+        $plan = $this->subscription?->plan;
+
+        return array_values(array_unique([
+            ...config('saas.core_modules'),
+            ...($plan?->modules ?? []),
+            ...config("saas.metiers.{$this->metier}.modules", []),
+            ...($this->extra_modules ?? []),
+        ]));
+    }
+
+    public function hasModule(string $module): bool
+    {
+        return in_array($module, $this->modules(), true);
+    }
+
+    /** Access level from the subscription. A cabinet without one (created by hand) keeps full access. */
+    public function accessLevel(): string
+    {
+        return $this->subscription?->accessLevel() ?? 'full';
+    }
+
+    public function activeUsersCount(): int
+    {
+        return $this->memberships()->where('is_active', true)->count();
+    }
+
+    public function maxUsers(): ?int
+    {
+        return $this->subscription?->plan?->max_users;
+    }
+
+    public function canAddUser(): bool
+    {
+        $max = $this->maxUsers();
+
+        return $max === null || $this->activeUsersCount() < $max;
     }
 }

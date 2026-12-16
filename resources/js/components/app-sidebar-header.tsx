@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { OfflineControl } from '@/components/gesdoc/offline-control';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useT } from '@/lib/i18n';
+import { useHasModule } from '@/lib/platform';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function AppSidebarHeader({
@@ -13,6 +14,7 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItemType[];
 }) {
     const t = useT();
+    const hasModule = useHasModule();
     const { locale, cabinet, cabinets } = usePage().props;
     const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
 
@@ -40,7 +42,7 @@ export function AppSidebarHeader({
                         <WifiOff className="size-4" /> {t('Hors ligne')}
                     </a>
                 )}
-                <OfflineControl />
+                {hasModule('hors_ligne') && <OfflineControl />}
                 {cabinets && cabinets.length > 1 && (
                     <select
                         className="h-8 rounded-md border bg-transparent px-2 text-sm"

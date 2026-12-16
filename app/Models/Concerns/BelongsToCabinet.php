@@ -17,13 +17,22 @@ trait BelongsToCabinet
     public static function bootBelongsToCabinet(): void
     {
         static::addGlobalScope('cabinet', function (Builder $builder) {
-            $id = app(CurrentCabinet::class)->id();
+            $current = app(CurrentCabinet::class);
+            if ($current->isLocked()) {
+                $builder->whereRaw('1 = 0'); // platform admin: no patient data
+
+                return;
+            }
+            $id = $current->id();
             if ($id !== null) {
                 $builder->where($builder->getModel()->getTable().'.cabinet_id', $id);
             }
         });
 
         static::creating(function ($model) {
+            if (app(CurrentCabinet::class)->isLocked()) {
+                throw new RuntimeException('Platform requests cannot write '.static::class);
+            }
             $id = app(CurrentCabinet::class)->id();
             if ($model->cabinet_id === null) {
                 $model->cabinet_id = $id ?? throw new RuntimeException('No current cabinet for '.static::class);

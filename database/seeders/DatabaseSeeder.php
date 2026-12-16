@@ -4,7 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Cabinet;
 use App\Models\Membership;
+use App\Models\Plan;
 use App\Models\User;
+use App\Services\UsageMeter;
 use App\Support\CurrentCabinet;
 use Illuminate\Database\Seeder;
 
@@ -14,6 +16,7 @@ use Illuminate\Database\Seeder;
  *   - dr.bennani@gesdoc.test    médecin collaborateur
  *   - accueil@gesdoc.test       assistante (mode hors ligne autorisé)
  *   - admin@gesdoc.test         administrateur (paramètres, pas de dossier médical)
+ *   - plateforme@gesdoc.test    administrateur de la plateforme (abonnements, aucune donnée patient)
  */
 class DatabaseSeeder extends Seeder
 {
@@ -24,6 +27,7 @@ class DatabaseSeeder extends Seeder
         $cabinet = Cabinet::create([
             'name' => 'Cabinet Dr Alami',
             'specialty' => 'Médecine générale',
+            'metier' => 'generaliste',
             'address' => '12, rue des Orangers, Maârif',
             'city' => 'Casablanca',
             'phone' => '+212522000000',
@@ -68,5 +72,25 @@ class DatabaseSeeder extends Seeder
         app(CurrentCabinet::class)->runAs($cabinet, function () use ($cabinet, $members) {
             (new DemoCabinetSeeder)->run($cabinet, $members);
         }, $members['titulaire']);
+
+        // Demo subscription: "Cabinet" plan, monthly, paid until the end of next month.
+        $cabinet->subscription()->create([
+            'plan_id' => Plan::query()->where('code', 'cabinet')->value('id'),
+            'billing_cycle' => 'monthly',
+            'status' => 'active',
+            'started_on' => now()->subMonths(2)->toDateString(),
+            'current_period_end' => now()->addMonth()->endOfMonth()->toDateString(),
+        ]);
+
+        // Platform admin (demo only): sees cabinets and subscriptions, never patient data.
+        $admin = User::create([
+            'name' => 'Plateforme GesDoc',
+            'email' => 'plateforme@gesdoc.test',
+            'password' => 'password',
+            'locale' => 'fr',
+        ]);
+        $admin->forceFill(['is_super_admin' => true, 'email_verified_at' => now()])->save();
+
+        app(UsageMeter::class)->measureAll();
     }
 }

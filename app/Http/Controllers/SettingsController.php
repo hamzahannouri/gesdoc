@@ -58,7 +58,7 @@ class SettingsController extends Controller
                 'color' => $m->color,
                 'two_factor' => $m->user->two_factor_confirmed_at !== null,
                 'is_me' => $m->user_id === auth()->id(),
-            ]), 'roles' => Role::options()],
+            ]), 'roles' => Role::options(), 'seats' => ['used' => $cabinet->activeUsersCount(), 'max' => $cabinet->maxUsers()]],
             'horaires' => [
                 'doctors' => $cabinet->doctors()->get()->map(fn ($d) => ['id' => $d->id, 'name' => $d->displayName()]),
                 'schedules' => DoctorSchedule::query()->orderBy('weekday')->orderBy('starts_at')->get(['id', 'doctor_id', 'weekday', 'starts_at', 'ends_at']),
@@ -216,7 +216,15 @@ class SettingsController extends Controller
             abort(403);
         }
 
+        // Number of accounts allowed by the subscription plan.
+        if (! $cabinet->canAddUser()) {
+            throw ValidationException::withMessages(['email' => __('Votre abonnement permet :max comptes actifs. Désactivez un compte ou changez d\'abonnement.', ['max' => $cabinet->maxUsers()])]);
+        }
+
         $user = User::query()->where('email', mb_strtolower($data['email']))->first();
+        if ($user?->is_super_admin) {
+            throw ValidationException::withMessages(['email' => __('Cette adresse ne peut pas être ajoutée à un cabinet.')]);
+        }
         if ($user && Membership::query()->where('cabinet_id', $cabinet->id)->where('user_id', $user->id)->exists()) {
             throw ValidationException::withMessages(['email' => __('Cette personne fait déjà partie de l\'équipe.')]);
         }
@@ -269,6 +277,9 @@ class SettingsController extends Controller
         }
         if (($data['role'] ?? null) === Role::Titulaire->value && $this->current->role() !== Role::Titulaire) {
             abort(403);
+        }
+        if (($data['is_active'] ?? false) === true && ! $membership->is_active && ! $this->current->cabinet()->canAddUser()) {
+            throw ValidationException::withMessages(['is_active' => __('Votre abonnement permet :max comptes actifs. Désactivez un compte ou changez d\'abonnement.', ['max' => $this->current->cabinet()->maxUsers()])]);
         }
 
         $changes = collect($data)->except('clinical_access_hours')->all();
