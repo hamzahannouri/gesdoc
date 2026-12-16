@@ -8,6 +8,15 @@ export type CabinetRef = {
     modules?: string[];
 };
 
+/** Branding of a cabinet's own sign-in page (/c/{slug}). */
+export type CabinetBrand = {
+    name: string;
+    slug: string | null;
+    logo_url: string | null;
+    background_url: string | null;
+    color: string | null;
+};
+
 export type SubscriptionBanner = {
     access: 'full' | 'grace' | 'read_only' | 'suspended';
     status: string;

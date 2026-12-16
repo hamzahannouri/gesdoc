@@ -7,6 +7,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { BrandingForm } from '@/components/gesdoc/branding-form';
 import {
     Empty,
     Field,
@@ -81,7 +82,16 @@ export default function CabinetSettings(props: Props) {
     );
 }
 
-function CabinetTab({ cabinet, settings, canWrite }: Props) {
+function CabinetTab(props: Props) {
+    return (
+        <div className="flex flex-col gap-4">
+            <CabinetForm {...props} />
+            <BrandingForm branding={props.branding} canWrite={props.canWrite} />
+        </div>
+    );
+}
+
+function CabinetForm({ cabinet, settings, canWrite }: Props) {
     const t = useT();
     const form = useForm({
         name: cabinet.name ?? '',

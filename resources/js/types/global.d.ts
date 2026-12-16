@@ -1,5 +1,10 @@
 import type { Auth } from '@/types/auth';
-import type { CabinetRef, Role, SubscriptionBanner } from '@/types/gesdoc';
+import type {
+    CabinetBrand,
+    CabinetRef,
+    Role,
+    SubscriptionBanner,
+} from '@/types/gesdoc';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -23,6 +28,11 @@ declare module '@inertiajs/core' {
             cabinet: CabinetRef | null;
             cabinets: CabinetRef[];
             subscription: SubscriptionBanner | null;
+            brand?: CabinetBrand | null;
+            cabinet_branding: {
+                logo_url: string | null;
+                color: string | null;
+            } | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

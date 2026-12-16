@@ -71,7 +71,8 @@ class AuthenticationTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('logout'));
 
-        $response->assertRedirect(route('home'));
+        // Members go back to their cabinet's own sign-in page.
+        $response->assertRedirect(route('cabinet.login', (string) $user->currentCabinet()->value('slug')));
 
         $this->assertGuest();
     }

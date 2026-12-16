@@ -76,3 +76,10 @@ Les points de la section 11.1 du cahier des charges : spécialité, accès de l'
 - **Modules** : toujours inclus (agenda, patients, consultations, ordonnances, facturation) + modules du plan + modules du métier + modules ajoutés au cabinet. Les modules de spécialité (schéma dentaire, croissance, grossesse, séances, photos) sont annoncés « bientôt ». Un cabinet sans abonnement (créé à la main) garde tous les modules.
 - **Cabinets existants** à la migration : plan Clinique, annuel, payé un an, pour ne rien changer pour eux.
 - **Google** : connexion seulement pour une adresse déjà invitée et vérifiée par Google ; la 2FA s'applique ensuite.
+
+## Phase 2 : identité visuelle et page de connexion par cabinet
+
+- Chaque cabinet a une adresse de connexion `/c/{slug}` (slug créé depuis le nom, modifiable par le titulaire dans Paramètres > Cabinet). Se connecter depuis cette page ouvre ce cabinet si l'utilisateur en est membre ; la déconnexion ramène à cette page.
+- Logo (1 Mo max.) et fond d'écran (4 Mo max.) en PNG, JPG ou WebP. Le SVG est refusé (il peut contenir du script).
+- Les images sont stockées dans `storage/app/private/cabinets/{id}/branding/` (comptées dans le volume du cabinet) et servies par `/c/{slug}/logo` et `/c/{slug}/fond`. Elles sont publiques : elles s'affichent avant la connexion. Ce ne sont pas des données personnelles.
+- La couleur principale colore la page de connexion et le filet des documents imprimés ; le logo apparaît dans le menu et en tête des documents.

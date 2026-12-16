@@ -4,6 +4,7 @@ use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\BrandingController;
 use App\Http\Controllers\CabinetSwitchController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
@@ -25,8 +26,12 @@ Route::post('locale', LocaleController::class)->name('locale.update');
 Route::get('verifier/{token}', [VerificationController::class, 'show'])->middleware('throttle:30,1')->name('verify.show');
 Route::get('hors-ligne', [OfflineController::class, 'page'])->name('offline.page');
 
+// Phase 2: each cabinet has its own sign-in page and public branding images.
+Route::get('c/{slug}/{kind}', [BrandingController::class, 'asset'])->whereIn('kind', ['logo', 'fond'])->middleware('throttle:120,1')->name('branding.asset');
+
 // Google sign-in: only for accounts that already exist (no sign-up).
 Route::middleware('guest')->group(function () {
+    Route::get('c/{slug}', [BrandingController::class, 'login'])->name('cabinet.login');
     Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
@@ -142,6 +147,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
     });
     Route::middleware('can:settings.write')->group(function () {
         Route::put('parametres/cabinet', [SettingsController::class, 'updateCabinet'])->name('cabinet-settings.update');
+        Route::post('parametres/identite', [BrandingController::class, 'update'])->name('cabinet-settings.branding');
         Route::put('parametres/horaires/{doctor}', [SettingsController::class, 'updateSchedule'])->name('cabinet-settings.schedule');
         Route::post('parametres/types-rdv', [SettingsController::class, 'saveAppointmentType'])->name('appointment-types.save');
         Route::post('parametres/actes', [SettingsController::class, 'saveAct'])->name('acts.save');

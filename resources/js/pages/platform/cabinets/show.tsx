@@ -48,6 +48,7 @@ type Props = {
         created_at: string | null;
         active_users: number;
         max_users: number | null;
+        login_url: string | null;
     };
     subscription: {
         plan_id: number;
@@ -152,6 +153,20 @@ export default function PlatformCabinetShow(props: Props) {
                     }
                     subtitle={`${t(cabinet.metier_label)} · ${cabinet.city ?? ''} · ${t('créé le :d', { d: day(cabinet.created_at) })}`}
                 />
+                {cabinet.login_url && (
+                    <p className="-mt-2 text-sm text-muted-foreground">
+                        {t('Page de connexion du cabinet')} :{' '}
+                        <a
+                            href={cabinet.login_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-foreground underline"
+                            dir="ltr"
+                        >
+                            {cabinet.login_url}
+                        </a>
+                    </p>
+                )}
 
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                     <Tile
