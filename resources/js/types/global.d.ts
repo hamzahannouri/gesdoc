@@ -1,5 +1,5 @@
 import type { Auth } from '@/types/auth';
-import type { CabinetRef, Role } from '@/types/gesdoc';
+import type { CabinetRef, Role, SubscriptionBanner } from '@/types/gesdoc';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -22,6 +22,7 @@ declare module '@inertiajs/core' {
             translations: Record<string, string>;
             cabinet: CabinetRef | null;
             cabinets: CabinetRef[];
+            subscription: SubscriptionBanner | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

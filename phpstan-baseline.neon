@@ -1063,12 +1063,6 @@ parameters:
 			path: app/Http/Controllers/SettingsController.php
 
 		-
-			message: '#^Parameter \#1 \$array of function array_replace expects array, array\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/SettingsController.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Membership\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -1251,18 +1245,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\Cabinet\:\:doctors\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Models/Cabinet.php
-
-		-
-			message: '#^Parameter \#1 \$array of static method Illuminate\\Support\\Arr\:\:get\(\) expects array\|ArrayAccess, array\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Cabinet.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$replacements of function array_replace_recursive expects array, array\|string given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Models/Cabinet.php
 

@@ -17,6 +17,7 @@ import {
 import { useCan } from '@/hooks/use-can';
 import { formatDate, formatTime, money, useTimezone } from '@/lib/format';
 import { METHOD_LABELS, STATUS_LABELS, useT } from '@/lib/i18n';
+import { CYCLE_LABELS, day } from '@/lib/platform';
 
 type Props = {
     appointments: {
@@ -47,7 +48,7 @@ export default function Dashboard({
     const t = useT();
     const tz = useTimezone();
     const can = useCan();
-    const { auth } = usePage().props;
+    const { auth, subscription } = usePage().props;
 
     const tiles = [
         {
@@ -228,6 +229,44 @@ export default function Dashboard({
                                         )}
                                     </span>
                                 </li>
+                            </ul>
+                        </Panel>
+                    )}
+
+                    {subscription?.plan && (
+                        <Panel title={t('Abonnement GesDoc')}>
+                            <ul className="space-y-1 text-sm">
+                                <li className="flex justify-between">
+                                    <span>{t('Plan')}</span>
+                                    <span className="font-medium">
+                                        {subscription.plan} ·{' '}
+                                        {t(
+                                            CYCLE_LABELS[
+                                                subscription.billing_cycle ??
+                                                    'monthly'
+                                            ],
+                                        )}
+                                    </span>
+                                </li>
+                                <li className="flex justify-between">
+                                    <span>
+                                        {subscription.status === 'trial'
+                                            ? t("Fin de l'essai")
+                                            : t("Payé jusqu'au")}
+                                    </span>
+                                    <span className="font-medium">
+                                        {day(subscription.period_end)}
+                                    </span>
+                                </li>
+                                {subscription.users && (
+                                    <li className="flex justify-between">
+                                        <span>{t('Comptes actifs')}</span>
+                                        <span className="font-medium" dir="ltr">
+                                            {subscription.users.used} /{' '}
+                                            {subscription.users.max ?? '∞'}
+                                        </span>
+                                    </li>
+                                )}
                             </ul>
                         </Panel>
                     )}

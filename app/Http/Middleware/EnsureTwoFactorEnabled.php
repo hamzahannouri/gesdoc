@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
-/** RG-UP-01 / EX-SEC-03: doctors and administrators must turn on two-factor authentication. */
+/** RG-UP-01 / EX-SEC-03: doctors, administrators and the platform admin must turn on two-factor authentication. */
 class EnsureTwoFactorEnabled
 {
     public function handle(Request $request, Closure $next): Response
@@ -16,7 +16,9 @@ class EnsureTwoFactorEnabled
         $role = app(CurrentCabinet::class)->role();
         $user = $request->user();
 
-        if (config('gesdoc.enforce_2fa') && $user && $role && $role->value !== 'assistante'
+        $mustUse2fa = $user && ($user->is_super_admin || ($role && $role->value !== 'assistante'));
+
+        if (config('gesdoc.enforce_2fa') && $mustUse2fa
             && ! $user->hasEnabledTwoFactorAuthentication()
             && ! $request->routeIs('security.*', 'two-factor.*', 'password.*', 'user-password.*', 'logout', 'locale.update')) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('Activez la double authentification pour continuer.')]);

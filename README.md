@@ -53,14 +53,39 @@ Rendu PDF optionnel avec Gotenberg : `docker compose --profile pdf up -d`, puis 
 
 Cabinet fictif « Cabinet Dr Alami » à Casablanca. Mot de passe pour tous : `password`.
 
-| Compte                 | Rôle                                                                 |
-| ---------------------- | -------------------------------------------------------------------- |
-| dr.alami@gesdoc.test   | Médecin titulaire (tous les droits)                                  |
-| dr.bennani@gesdoc.test | Médecin collaborateur                                                |
-| accueil@gesdoc.test    | Assistante (agenda, salle d'attente, caisse, pas de dossier médical) |
-| admin@gesdoc.test      | Administrateur (paramètres, pas de dossier médical)                  |
+| Compte                 | Rôle                                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| dr.alami@gesdoc.test   | Médecin titulaire (tous les droits)                                                                                          |
+| dr.bennani@gesdoc.test | Médecin collaborateur                                                                                                        |
+| accueil@gesdoc.test    | Assistante (agenda, salle d'attente, caisse, pas de dossier médical)                                                         |
+| admin@gesdoc.test      | Administrateur (paramètres, pas de dossier médical)                                                                          |
+| plateforme@gesdoc.test | Administrateur de la plateforme : cabinets, abonnements, volume des données, **aucune donnée patient** (ouvre `/plateforme`) |
 
 Les 8 patients et leurs données sont fictifs. Change ces mots de passe avant toute utilisation réelle, et mets `GESDOC_SEED_DEMO=false` en production.
+
+## Plateforme SaaS (administrateur GesDoc)
+
+L'administrateur de la plateforme gère les cabinets depuis `/plateforme` :
+
+- **Cabinets** : création avec le **métier** (généraliste, dentiste, pédiatre…), le plan, l'essai et le compte du médecin titulaire. Le titulaire reçoit un e-mail pour choisir son mot de passe.
+- **Abonnements** : plan, facturation mensuelle ou annuelle, statut (essai, actif, suspendu, résilié), date de fin de période, paiements reçus (chaque paiement prolonge d'une période).
+- **Plans** (`/plateforme/plans`) : prix, nombre maximum de comptes actifs, stockage, modules inclus.
+- **Volume des données** par cabinet (octets et nombres seulement), mesuré chaque nuit par `gesdoc:measure-usage` (service `scheduler` du docker-compose).
+- **Mot de passe oublié** : bouton pour envoyer le lien de réinitialisation à l'adresse d'un compte. L'administrateur ne voit ni ne choisit jamais le mot de passe.
+
+Ce qu'il **ne peut pas** faire : ouvrir un écran de cabinet, lire un patient, une consultation ou une facture de patient. Ses requêtes sont bloquées par le code et par la sécurité au niveau des lignes de PostgreSQL. Un compte de plateforme ne peut pas être membre d'un cabinet.
+
+Créer le premier administrateur en production (il reçoit le lien pour choisir son mot de passe ; la double authentification lui est imposée) :
+
+```bash
+docker compose exec app php artisan gesdoc:platform-admin vous@exemple.ma
+```
+
+Accès selon l'abonnement : période payée ou essai = accès complet ; période échue = encore `GESDOC_GRACE_DAYS` jours (7 par défaut) d'accès complet avec un bandeau ; ensuite consultation seule ; « suspendu » = seul l'export des données reste ouvert. Le cabinet peut toujours exporter ses données.
+
+**Connexion avec Google** (optionnelle) : renseigner `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` (URI de redirection : `https://votre-domaine/auth/google/callback`). Elle ne crée jamais de compte : l'adresse Google doit déjà être invitée. La double authentification s'applique ensuite.
+
+Les e-mails (invitations, mots de passe) partent seulement si un serveur SMTP est configuré (`MAIL_MAILER=smtp`, `MAIL_HOST`…). Avec `MAIL_MAILER=log` ils sont écrits dans `storage/logs`.
 
 ## Lancer sans Docker (développement)
 

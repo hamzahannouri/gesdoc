@@ -1,8 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Building2,
     CalendarDays,
     Clock3,
     HandCoins,
+    Layers,
     LayoutGrid,
     Receipt,
     Settings2,
@@ -23,6 +25,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCan } from '@/hooks/use-can';
 import { useLocale, useT } from '@/lib/i18n';
+import { useHasModule, useIsPlatformAdmin } from '@/lib/platform';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
@@ -30,8 +33,21 @@ export function AppSidebar() {
     const can = useCan();
     const { dir } = useLocale();
     const { cabinet } = usePage().props;
+    const hasModule = useHasModule();
+    const isPlatform = useIsPlatformAdmin();
+    const home = isPlatform ? '/plateforme' : '/dashboard';
 
-    const items: (NavItem & { ability?: string })[] = [
+    const platformItems: NavItem[] = [
+        { title: t("Vue d'ensemble"), href: '/plateforme', icon: LayoutGrid },
+        { title: t('Cabinets'), href: '/plateforme/cabinets', icon: Building2 },
+        {
+            title: t("Plans d'abonnement"),
+            href: '/plateforme/plans',
+            icon: Layers,
+        },
+    ];
+
+    const items: (NavItem & { ability?: string; module?: string })[] = [
         { title: t('Tableau de bord'), href: '/dashboard', icon: LayoutGrid },
         {
             title: t('Agenda'),
@@ -68,6 +84,7 @@ export function AppSidebar() {
             href: '/depenses',
             icon: HandCoins,
             ability: 'expenses.manage',
+            module: 'depenses',
         },
         {
             title: t('Paramètres du cabinet'),
@@ -87,13 +104,13 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/dashboard" prefetch>
+                            <Link href={home} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-                {cabinet && (
+                {!isPlatform && cabinet && (
                     <div className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                         {cabinet.name}
                     </div>
@@ -102,7 +119,16 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain
-                    items={items.filter((i) => !i.ability || can(i.ability))}
+                    label={isPlatform ? 'Plateforme' : 'Cabinet'}
+                    items={
+                        isPlatform
+                            ? platformItems
+                            : items.filter(
+                                  (i) =>
+                                      (!i.ability || can(i.ability)) &&
+                                      (!i.module || hasModule(i.module)),
+                              )
+                    }
                 />
             </SidebarContent>
 

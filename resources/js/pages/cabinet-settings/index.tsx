@@ -309,7 +309,7 @@ function CabinetTab({ cabinet, settings, canWrite }: Props) {
     );
 }
 
-function TeamTab({ members, roles, canManageUsers }: Props) {
+function TeamTab({ members, roles, canManageUsers, seats }: Props) {
     const t = useT();
     const tz = useTimezone();
     const invite = useForm({
@@ -332,7 +332,23 @@ function TeamTab({ members, roles, canManageUsers }: Props) {
 
     return (
         <div className="grid gap-4">
-            <Panel title={t('Membres du cabinet')}>
+            <Panel
+                title={t('Membres du cabinet')}
+                actions={
+                    seats && (
+                        <span
+                            className={`text-sm ${seats.max !== null && seats.used >= seats.max ? 'font-medium text-amber-700' : 'text-muted-foreground'}`}
+                        >
+                            {seats.max === null
+                                ? t(':n comptes actifs', { n: seats.used })
+                                : t(':n / :max comptes actifs (abonnement)', {
+                                      n: seats.used,
+                                      max: seats.max,
+                                  })}
+                        </span>
+                    )
+                }
+            >
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead className="text-xs text-muted-foreground">

@@ -39,6 +39,7 @@ import {
 } from '@/lib/format';
 import { HttpError, http, postJson } from '@/lib/http';
 import { HISTORY_LABELS, useT } from '@/lib/i18n';
+import { useHasModule } from '@/lib/platform';
 import type { PerformedAct, Prescription } from '@/types/gesdoc';
 
 type Vitals = {
@@ -166,6 +167,7 @@ const AUTOSAVE_MS = 30000;
 export default function ConsultationShow(props: Props) {
     const { consultation: c, patient, allergies } = props;
     const t = useT();
+    const hasModule = useHasModule();
     const tz = useTimezone();
     const editable = c.editable;
 
@@ -1057,17 +1059,19 @@ export default function ConsultationShow(props: Props) {
                         <Panel
                             title={t('Certificats et courriers')}
                             actions={
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => {
-                                        setDocError(null);
-                                        setDocOpen(true);
-                                    }}
-                                >
-                                    <FilePlus2 className="size-4" />{' '}
-                                    {t('Nouveau')}
-                                </Button>
+                                hasModule('certificats') && (
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => {
+                                            setDocError(null);
+                                            setDocOpen(true);
+                                        }}
+                                    >
+                                        <FilePlus2 className="size-4" />{' '}
+                                        {t('Nouveau')}
+                                    </Button>
+                                )
                             }
                         >
                             {props.documents.length === 0 ? (

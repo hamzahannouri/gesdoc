@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Middleware\CabinetSessionTimeout;
+use App\Http\Middleware\EnsureModule;
+use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Http\Middleware\EnsureSubscriptionAccess;
 use App\Http\Middleware\EnsureTwoFactorEnabled;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -26,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             SetCurrentCabinet::class,
+            EnsureSubscriptionAccess::class,
             CabinetSessionTimeout::class,
             SecurityHeaders::class,
             HandleAppearance::class,
@@ -33,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        $middleware->alias(['2fa' => EnsureTwoFactorEnabled::class]);
+        $middleware->alias(['2fa' => EnsureTwoFactorEnabled::class, 'module' => EnsureModule::class, 'platform' => EnsurePlatformAdmin::class]);
 
         // The cabinet must be known before route-model binding, so that bound models are filtered.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentCabinet::class);

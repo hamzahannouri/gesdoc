@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'locale' => $user->locale,
                     'two_factor_enabled' => $user->hasEnabledTwoFactorAuthentication(),
+                    'is_super_admin' => (bool) $user->is_super_admin,
                 ] : null,
                 'role' => $current->role()?->value,
                 'role_label' => $current->role()?->label(),
@@ -47,10 +48,38 @@ class HandleInertiaRequests extends Middleware
                 'id' => $current->cabinet()->id,
                 'name' => $current->cabinet()->name,
                 'timezone' => $current->cabinet()->timezone,
+                'metier' => $current->cabinet()->metier,
+                'modules' => $current->cabinet()->modules(),
             ] : null,
+            'subscription' => fn () => $this->subscription($current),
             'cabinets' => fn () => $user ? $user->memberships()->where('is_active', true)->with('cabinet:id,name')->get()
                 ->map(fn ($m) => ['id' => $m->cabinet_id, 'name' => $m->cabinet->name, 'role' => $m->role])->values() : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * Subscription banner for every member; plan details only for those who manage the team.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function subscription(CurrentCabinet $current): ?array
+    {
+        $cabinet = $current->cabinet();
+        $subscription = $cabinet?->subscription;
+        if (! $subscription) {
+            return null;
+        }
+        $details = $current->can('users.manage');
+
+        return [
+            'access' => $subscription->accessLevel(),
+            'status' => $subscription->status,
+            'period_end' => $subscription->current_period_end->toDateString(),
+            'grace_ends_on' => $subscription->graceEndsOn()->toDateString(),
+            'plan' => $details ? $subscription->plan->name : null,
+            'billing_cycle' => $details ? $subscription->billing_cycle : null,
+            'users' => $details ? ['used' => $cabinet->activeUsersCount(), 'max' => $cabinet->maxUsers()] : null,
         ];
     }
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CabinetSwitchController;
 use App\Http\Controllers\ConsultationController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\OfflineController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\Platform\PlatformCabinetController;
+use App\Http\Controllers\Platform\PlatformController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\VerificationController;
@@ -22,11 +25,17 @@ Route::post('locale', LocaleController::class)->name('locale.update');
 Route::get('verifier/{token}', [VerificationController::class, 'show'])->middleware('throttle:30,1')->name('verify.show');
 Route::get('hors-ligne', [OfflineController::class, 'page'])->name('offline.page');
 
+// Google sign-in: only for accounts that already exist (no sign-up).
+Route::middleware('guest')->group(function () {
+    Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+    Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+});
+
 Route::middleware(['auth', '2fa'])->group(function () {
     Route::redirect('/', '/dashboard')->name('home');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::post('cabinets/{cabinet}/switch', CabinetSwitchController::class)->name('cabinets.switch');
-    Route::get('offline/snapshot', [OfflineController::class, 'snapshot'])->name('offline.snapshot');
+    Route::get('offline/snapshot', [OfflineController::class, 'snapshot'])->middleware('module:hors_ligne')->name('offline.snapshot');
 
     // 4.1 Agenda
     Route::middleware('can:agenda.read')->group(function () {
@@ -95,7 +104,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::get('medications/search', [PrescriptionController::class, 'searchMedications'])->name('medications.search');
         Route::get('exams/search', [PrescriptionController::class, 'searchExams'])->name('exams.search');
 
-        Route::post('consultations/{consultation}/documents', [DocumentController::class, 'store'])->name('documents.store');
+        Route::post('consultations/{consultation}/documents', [DocumentController::class, 'store'])->middleware('module:certificats')->name('documents.store');
     });
     Route::middleware('can:prescriptions.print')->group(function () {
         Route::get('prescriptions/{prescription}/print', [PrescriptionController::class, 'print'])->name('prescriptions.print');
@@ -119,7 +128,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
     Route::post('caisse/sessions/{session}/close', [BillingController::class, 'closeSession'])->middleware('can:cash.close')->name('cash-sessions.close');
 
     // FA-07 / FA-08 Expenses and monthly export
-    Route::middleware('can:expenses.manage')->group(function () {
+    Route::middleware(['can:expenses.manage', 'module:depenses'])->group(function () {
         Route::get('depenses', [ExpenseController::class, 'index'])->name('expenses.index');
         Route::post('depenses', [ExpenseController::class, 'store'])->name('expenses.store');
         Route::delete('depenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
@@ -143,6 +152,22 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::put('parametres/equipe/{membership}', [SettingsController::class, 'updateMember'])->name('members.update');
     });
     Route::get('parametres/export/telecharger', [SettingsController::class, 'export'])->middleware('can:data.export')->name('cabinet-settings.export');
+});
+
+// Platform administration (super-admin). No route here reads patient data.
+Route::middleware(['auth', '2fa', 'platform'])->prefix('plateforme')->name('platform.')->group(function () {
+    Route::get('/', [PlatformController::class, 'dashboard'])->name('dashboard');
+    Route::get('cabinets', [PlatformCabinetController::class, 'index'])->name('cabinets.index');
+    Route::get('cabinets/nouveau', [PlatformCabinetController::class, 'create'])->name('cabinets.create');
+    Route::post('cabinets', [PlatformCabinetController::class, 'store'])->name('cabinets.store');
+    Route::get('cabinets/{cabinet}', [PlatformCabinetController::class, 'show'])->name('cabinets.show');
+    Route::put('cabinets/{cabinet}', [PlatformCabinetController::class, 'update'])->name('cabinets.update');
+    Route::put('cabinets/{cabinet}/abonnement', [PlatformCabinetController::class, 'updateSubscription'])->name('cabinets.subscription');
+    Route::post('cabinets/{cabinet}/paiements', [PlatformCabinetController::class, 'recordPayment'])->name('cabinets.payments');
+    Route::post('cabinets/{cabinet}/mesure', [PlatformCabinetController::class, 'measure'])->name('cabinets.measure');
+    Route::post('cabinets/{cabinet}/membres/{user}/lien-mot-de-passe', [PlatformCabinetController::class, 'sendResetLink'])->name('cabinets.reset-link');
+    Route::get('plans', [PlatformController::class, 'plans'])->name('plans.index');
+    Route::post('plans', [PlatformController::class, 'savePlan'])->name('plans.save');
 });
 
 require __DIR__.'/settings.php';
