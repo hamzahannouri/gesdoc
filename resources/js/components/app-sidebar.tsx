@@ -55,12 +55,11 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-                {isPlatform && <div className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">{t('Administration de la plateforme')}</div>}
-                {cabinet && <div className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">{cabinet.name}</div>}
+                {!isPlatform && cabinet && <div className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">{cabinet.name}</div>}
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={isPlatform ? platformItems : items.filter((i) => (!i.ability || can(i.ability)) && (!i.module || hasModule(i.module)))} />
+                <NavMain label={isPlatform ? 'Plateforme' : 'Cabinet'} items={isPlatform ? platformItems : items.filter((i) => (!i.ability || can(i.ability)) && (!i.module || hasModule(i.module)))} />
             </SidebarContent>
 
             <SidebarFooter>

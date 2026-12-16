@@ -64,3 +64,15 @@ Ces choix ont été pris par défaut pendant le développement, là où le cahie
 ## À valider avec l'assistante
 
 Les points de la section 11.1 du cahier des charges : spécialité, accès de l'assistante au dossier médical, paiements et AMO, modèles de documents, signature scannée, actes et analyses, prix.
+
+## Plateforme SaaS (16 décembre 2026)
+
+- **Administrateur de la plateforme** : compte à part (`is_super_admin`), sans aucun cabinet. Ses requêtes verrouillent la base sur un cabinet inexistant (RLS `app.cabinet_id = 0`, et le scope Eloquent ne renvoie aucune ligne). Il voit les cabinets, les abonnements, les comptes du personnel et des totaux de volume, jamais de patient. Pas de « se connecter en tant que ».
+- **Volume des données** : `pg_column_size` des lignes de chaque cabinet + taille des fichiers sous `storage/app/*/cabinets/{id}`. Seuls des totaux sont enregistrés (table `cabinet_usages`).
+- **Plans par défaut** (prix à confirmer) : Essentiel 300 MAD/mois, 2 comptes ; Cabinet 500 MAD/mois, 5 comptes, dépenses et hors ligne ; Clinique 1 200 MAD/mois, comptes illimités. Annuel = 10 mois.
+- **Limite de comptes** : compte les membres actifs. Passer à un plus petit plan ne désactive personne, le cabinet ne peut juste plus en ajouter.
+- **Impayé** : 7 jours de grâce, puis consultation seule. Rien n'est supprimé, l'export reste ouvert.
+- **Paiements** : saisis à la main (virement, espèces, chèque, carte). Paiement en ligne plus tard.
+- **Modules** : toujours inclus (agenda, patients, consultations, ordonnances, facturation) + modules du plan + modules du métier + modules ajoutés au cabinet. Les modules de spécialité (schéma dentaire, croissance, grossesse, séances, photos) sont annoncés « bientôt ». Un cabinet sans abonnement (créé à la main) garde tous les modules.
+- **Cabinets existants** à la migration : plan Clinique, annuel, payé un an, pour ne rien changer pour eux.
+- **Google** : connexion seulement pour une adresse déjà invitée et vérifiée par Google ; la 2FA s'applique ensuite.

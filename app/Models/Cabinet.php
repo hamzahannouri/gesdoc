@@ -79,11 +79,15 @@ class Cabinet extends Model
      */
     public function modules(): array
     {
-        $plan = $this->subscription?->plan;
+        // A cabinet created by hand, without subscription, keeps every module that exists.
+        if (! $this->subscription) {
+            return array_keys(array_filter(config('saas.modules'), fn ($m) => $m['available']));
+        }
+        $plan = $this->subscription->plan;
 
         return array_values(array_unique([
             ...config('saas.core_modules'),
-            ...($plan?->modules ?? []),
+            ...($plan->modules ?? []),
             ...config("saas.metiers.{$this->metier}.modules", []),
             ...($this->extra_modules ?? []),
         ]));

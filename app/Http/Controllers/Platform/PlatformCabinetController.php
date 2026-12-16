@@ -139,7 +139,7 @@ class PlatformCabinetController extends Controller
                     'consultations_count' => $u->consultations_count,
                     'documents_count' => $u->documents_count,
                 ]),
-            'plans' => Plan::query()->orderBy('position')->get(['id', 'name', 'max_users', 'price_monthly_cents', 'price_yearly_cents']),
+            'plans' => Plan::query()->orderBy('position')->get(['id', 'name', 'max_users', 'price_monthly_cents', 'price_yearly_cents', 'modules']),
             'metiers' => $this->metiers(),
             'modules' => PlatformController::optionalModules(),
             'statuses' => Subscription::STATUSES,

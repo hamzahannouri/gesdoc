@@ -10,13 +10,13 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useT } from '@/lib/i18n';
 import type { NavItem } from '@/types';
 
-export function NavMain({ items }: { items: NavItem[] }) {
+export function NavMain({ items, label = 'Cabinet' }: { items: NavItem[]; label?: string }) {
     const { isCurrentUrl } = useCurrentUrl();
     const t = useT();
 
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>{t('Cabinet')}</SidebarGroupLabel>
+            <SidebarGroupLabel>{t(label)}</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
