@@ -63,6 +63,7 @@ class PlatformTest extends TestCase
 
     public function test_platform_requests_cannot_read_patient_rows_even_with_raw_sql(): void
     {
+        $this->requiresPostgres();
         $cabinet = $this->makeCabinet();
         $this->patient($cabinet);
         $current = app(CurrentCabinet::class);

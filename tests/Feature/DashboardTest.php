@@ -2,6 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Appointment;
+use App\Models\Cabinet;
+use App\Models\Patient;
+use App\Support\CurrentCabinet;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,15 +32,15 @@ class DashboardTest extends TestCase
     public function test_activity_covers_whole_days_and_compares_with_the_previous_period()
     {
         $user = $this->member();
-        $cabinet = \App\Models\Cabinet::find($user->current_cabinet_id);
+        $cabinet = Cabinet::find($user->current_cabinet_id);
         $this->inCabinet($cabinet, function () use ($user) {
-            $patient = new \App\Models\Patient(['last_name' => 'TEST', 'first_name' => 'Ali', 'sex' => 'M']);
+            $patient = new Patient(['last_name' => 'TEST', 'first_name' => 'Ali', 'sex' => 'M']);
             $patient->file_number = '00001';
             $patient->save();
-            $tz = app(\App\Support\CurrentCabinet::class)->cabinet()->timezone;
+            $tz = app(CurrentCabinet::class)->cabinet()->timezone;
             foreach ([[2, 'done'], [3, 'no_show'], [10, 'done'], [0, 'planned']] as [$daysAgo, $status]) {
-                $start = \Carbon\CarbonImmutable::now($tz)->startOfDay()->subDays($daysAgo)->setTime(10, 0)->utc();
-                \App\Models\Appointment::create([
+                $start = CarbonImmutable::now($tz)->startOfDay()->subDays($daysAgo)->setTime(10, 0)->utc();
+                Appointment::create([
                     'doctor_id' => $user->id, 'patient_id' => $patient->id, 'starts_at' => $start, 'ends_at' => $start->addMinutes(20),
                     'status' => $status, 'created_by' => $user->id,
                 ]);

@@ -14,6 +14,7 @@ use App\Models\PerformedAct;
 use App\Services\Audit;
 use App\Services\Sequence;
 use App\Support\CurrentCabinet;
+use App\Support\Sql;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -73,7 +74,7 @@ class BillingController extends Controller
             ->with('patient:id,first_name,last_name,file_number')
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->query('tiers'), fn ($q, $c) => $c === 'all' ? $q->whereNotNull('claim_status') : $q->where('claim_status', $c))
-            ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('number', \App\Support\Sql::ilike(), '%'.$term.'%')
+            ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('number', Sql::ilike(), '%'.$term.'%')
                 ->orWhereHas('patient', fn ($p) => $p->search($term))))
             ->with('organism:id,name')->latest('issued_at')->paginate(30)->withQueryString()
             ->through(fn (Invoice $i) => $this->serializeInvoice($i));

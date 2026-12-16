@@ -26,12 +26,7 @@ import {
     compact,
     type Part,
 } from '@/components/gesdoc/charts';
-import {
-    Empty,
-    PageHeader,
-    Panel,
-    StatusPill,
-} from '@/components/gesdoc/fields';
+import { Empty, Panel, StatusPill } from '@/components/gesdoc/fields';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useCan } from '@/hooks/use-can';
@@ -169,7 +164,11 @@ function KpiTile({
                 <div className="text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
                     {value}
                 </div>
-                {trend && <div className="hidden min-w-0 shrink overflow-hidden sm:block"><Sparkline values={trend} /></div>}
+                {trend && (
+                    <div className="hidden min-w-0 shrink overflow-hidden sm:block">
+                        <Sparkline values={trend} />
+                    </div>
+                )}
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
                 {delta}
@@ -213,7 +212,10 @@ function Activity({ analytics }: { analytics: Analytics }) {
     const totalTypes = types.reduce((s, x) => s + x.count, 0);
 
     return (
-        <section className="flex flex-col gap-4 border-t pt-6" aria-busy={loading}>
+        <section
+            className="flex flex-col gap-4 border-t pt-6"
+            aria-busy={loading}
+        >
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-lg font-semibold tracking-tight">
@@ -409,7 +411,8 @@ function Activity({ analytics }: { analytics: Analytics }) {
 type Tone = 'brand' | 'warning' | 'danger' | 'neutral';
 const TONES: Record<Tone, string> = {
     brand: 'bg-primary/10 text-primary',
-    warning: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+    warning:
+        'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
     danger: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
     neutral: 'bg-muted text-muted-foreground',
 };
@@ -444,25 +447,71 @@ export default function Dashboard({
         href: string;
         tone: Tone;
     }[] = [
-        { label: t('Rendez-vous du jour'), value: counts.total ?? 0, icon: CalendarDays, href: '/agenda', tone: 'brand' },
-        { label: t('En attente'), value: counts.waiting ?? 0, icon: Clock3, href: '/salle-attente', tone: counts.waiting ? 'warning' : 'neutral' },
-        { label: t('En consultation'), value: counts.in_consultation ?? 0, icon: Stethoscope, href: '/salle-attente', tone: counts.in_consultation ? 'brand' : 'neutral' },
-        { label: t('À encaisser'), value: counts.to_pay ?? 0, icon: Wallet, href: can('billing.read') ? '/caisse' : '/salle-attente', tone: counts.to_pay ? 'warning' : 'neutral' },
-        { label: t('Absents'), value: counts.no_show ?? 0, icon: UserX, href: '/agenda', tone: counts.no_show ? 'danger' : 'neutral' },
+        {
+            label: t('Rendez-vous du jour'),
+            value: counts.total ?? 0,
+            icon: CalendarDays,
+            href: '/agenda',
+            tone: 'brand',
+        },
+        {
+            label: t('En attente'),
+            value: counts.waiting ?? 0,
+            icon: Clock3,
+            href: '/salle-attente',
+            tone: counts.waiting ? 'warning' : 'neutral',
+        },
+        {
+            label: t('En consultation'),
+            value: counts.in_consultation ?? 0,
+            icon: Stethoscope,
+            href: '/salle-attente',
+            tone: counts.in_consultation ? 'brand' : 'neutral',
+        },
+        {
+            label: t('À encaisser'),
+            value: counts.to_pay ?? 0,
+            icon: Wallet,
+            href: can('billing.read') ? '/caisse' : '/salle-attente',
+            tone: counts.to_pay ? 'warning' : 'neutral',
+        },
+        {
+            label: t('Absents'),
+            value: counts.no_show ?? 0,
+            icon: UserX,
+            href: '/agenda',
+            tone: counts.no_show ? 'danger' : 'neutral',
+        },
     ];
 
     // Next patient: someone already in the building first, otherwise the next booked slot.
     const next =
         appointments.find((a) => ACTIVE.includes(a.status)) ??
-        appointments.find((a) => UPCOMING.includes(a.status) && new Date(a.starts_at).getTime() >= now - 15 * 60_000);
+        appointments.find(
+            (a) =>
+                UPCOMING.includes(a.status) &&
+                new Date(a.starts_at).getTime() >= now - 15 * 60_000,
+        );
 
-    const cashTotal = cashToday ? Object.values(cashToday).reduce((s, v) => s + Number(v), 0) : 0;
+    const cashTotal = cashToday
+        ? Object.values(cashToday).reduce((s, v) => s + Number(v), 0)
+        : 0;
 
     const shortcuts = [
         { label: t('Agenda'), icon: CalendarDays, href: '/agenda', show: true },
-        { label: t("Salle d'attente"), icon: Clock3, href: '/salle-attente', show: true },
+        {
+            label: t("Salle d'attente"),
+            icon: Clock3,
+            href: '/salle-attente',
+            show: true,
+        },
         { label: t('Patients'), icon: Users, href: '/patients', show: true },
-        { label: t('Caisse'), icon: Wallet, href: '/caisse', show: can('billing.read') },
+        {
+            label: t('Caisse'),
+            icon: Wallet,
+            href: '/caisse',
+            show: can('billing.read'),
+        },
     ].filter((s) => s.show);
 
     return (
@@ -472,12 +521,25 @@ export default function Dashboard({
                 <header className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <p className="text-sm text-muted-foreground first-letter:uppercase">
-                            {formatDate(new Date().toISOString(), tz, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                            {formatDate(new Date().toISOString(), tz, {
+                                weekday: 'long',
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                            })}
                         </p>
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            {t('Bonjour :name', { name: String(auth.user?.display_name ?? auth.user?.name ?? '') })}
+                            {t('Bonjour :name', {
+                                name: String(
+                                    auth.user?.display_name ??
+                                        auth.user?.name ??
+                                        '',
+                                ),
+                            })}
                         </h1>
-                        <p className="text-sm text-muted-foreground">{t(auth.role_label ?? '')}</p>
+                        <p className="text-sm text-muted-foreground">
+                            {t(auth.role_label ?? '')}
+                        </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         {can('patients.write') && (
@@ -504,7 +566,9 @@ export default function Dashboard({
                         {alerts.map((a, i) => (
                             <div
                                 key={i}
-                                role={a.type === 'warning' ? 'alert' : undefined}
+                                role={
+                                    a.type === 'warning' ? 'alert' : undefined
+                                }
                                 className={cn(
                                     'flex items-center gap-3 rounded-lg border px-4 py-3 text-sm',
                                     a.type === 'warning'
@@ -532,19 +596,31 @@ export default function Dashboard({
                     </div>
                 )}
 
-                <section aria-label={t("Aujourd'hui")} className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card shadow-xs sm:grid-cols-3 lg:grid-cols-5">
+                <section
+                    aria-label={t("Aujourd'hui")}
+                    className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card shadow-xs sm:grid-cols-3 lg:grid-cols-5"
+                >
                     {tiles.map((tile) => (
                         <Link
                             key={tile.label}
                             href={tile.href}
-                            className="group flex items-center gap-3 border-b border-e p-4 transition-colors last:border-e-0 hover:bg-accent/60 lg:border-b-0"
+                            className="group flex items-center gap-3 border-e border-b p-4 transition-colors last:border-e-0 hover:bg-accent/60 lg:border-b-0"
                         >
-                            <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', TONES[tile.tone])}>
+                            <span
+                                className={cn(
+                                    'flex size-10 shrink-0 items-center justify-center rounded-lg',
+                                    TONES[tile.tone],
+                                )}
+                            >
                                 <tile.icon className="size-5" />
                             </span>
                             <span className="min-w-0">
-                                <span className="block text-2xl leading-tight font-semibold tabular-nums">{tile.value}</span>
-                                <span className="block truncate text-xs text-muted-foreground group-hover:text-foreground">{tile.label}</span>
+                                <span className="block text-2xl leading-tight font-semibold tabular-nums">
+                                    {tile.value}
+                                </span>
+                                <span className="block truncate text-xs text-muted-foreground group-hover:text-foreground">
+                                    {tile.label}
+                                </span>
                             </span>
                         </Link>
                     ))}
@@ -555,7 +631,10 @@ export default function Dashboard({
                         title={t('Rendez-vous du jour')}
                         className="lg:col-span-2"
                         actions={
-                            <Link href="/agenda" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                            <Link
+                                href="/agenda"
+                                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                            >
                                 {t("Ouvrir l'agenda")}
                                 <ChevronRight className="size-4 rtl:rotate-180" />
                             </Link>
@@ -567,29 +646,51 @@ export default function Dashboard({
                             <ol className="-mx-2 flex flex-col">
                                 {appointments.map((a) => {
                                     const isNext = a.id === next?.id;
-                                    const past = ['done', 'left', 'cancelled', 'no_show'].includes(a.status);
+                                    const past = [
+                                        'done',
+                                        'left',
+                                        'cancelled',
+                                        'no_show',
+                                    ].includes(a.status);
                                     return (
                                         <li
                                             key={a.id}
                                             className={cn(
                                                 'flex items-center gap-3 rounded-lg border-s-[3px] border-transparent px-2 py-2.5 text-sm',
-                                                isNext && 'border-primary bg-primary/5',
+                                                isNext &&
+                                                    'border-primary bg-primary/5',
                                                 past && 'opacity-60',
                                             )}
                                         >
-                                            <span className="w-12 shrink-0 font-semibold tabular-nums">{formatTime(a.starts_at, tz)}</span>
+                                            <span className="w-12 shrink-0 font-semibold tabular-nums">
+                                                {formatTime(a.starts_at, tz)}
+                                            </span>
                                             <span
                                                 className="flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-                                                style={{ background: a.type?.color ?? '#54607a' }}
+                                                style={{
+                                                    background:
+                                                        a.type?.color ??
+                                                        '#54607a',
+                                                }}
                                                 aria-hidden
                                             >
-                                                {a.patient ? initials(a.patient.full_name) : '?'}
+                                                {a.patient
+                                                    ? initials(
+                                                          a.patient.full_name,
+                                                      )
+                                                    : '?'}
                                             </span>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
                                                     {a.patient ? (
-                                                        <Link href={`/patients/${a.patient.id}`} className="truncate font-medium hover:underline">
-                                                            {a.patient.full_name}
+                                                        <Link
+                                                            href={`/patients/${a.patient.id}`}
+                                                            className="truncate font-medium hover:underline"
+                                                        >
+                                                            {
+                                                                a.patient
+                                                                    .full_name
+                                                            }
                                                         </Link>
                                                     ) : (
                                                         '—'
@@ -601,10 +702,23 @@ export default function Dashboard({
                                                     )}
                                                 </div>
                                                 <div className="truncate text-xs text-muted-foreground">
-                                                    {[a.type?.name ? t(a.type.name) : null, a.doctor].filter(Boolean).join(' · ')}
+                                                    {[
+                                                        a.type?.name
+                                                            ? t(a.type.name)
+                                                            : null,
+                                                        a.doctor,
+                                                    ]
+                                                        .filter(Boolean)
+                                                        .join(' · ')}
                                                 </div>
                                             </div>
-                                            <StatusPill status={a.status} label={t(STATUS_LABELS[a.status] ?? a.status)} />
+                                            <StatusPill
+                                                status={a.status}
+                                                label={t(
+                                                    STATUS_LABELS[a.status] ??
+                                                        a.status,
+                                                )}
+                                            />
                                         </li>
                                     );
                                 })}
@@ -617,37 +731,64 @@ export default function Dashboard({
                             <Panel
                                 title={t('Encaissements du jour')}
                                 actions={
-                                    <Link href="/caisse" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                                    <Link
+                                        href="/caisse"
+                                        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                                    >
                                         {t('Caisse')}
                                         <ChevronRight className="size-4 rtl:rotate-180" />
                                     </Link>
                                 }
                             >
-                                <div className="text-3xl font-semibold tracking-tight tabular-nums">{money(cashTotal)}</div>
+                                <div className="text-3xl font-semibold tracking-tight tabular-nums">
+                                    {money(cashTotal)}
+                                </div>
                                 <p className="mb-4 text-xs text-muted-foreground">
-                                    {cashTotal > 0 ? t('Total encaissé aujourd\'hui') : t("Aucun encaissement aujourd'hui.")}
+                                    {cashTotal > 0
+                                        ? t("Total encaissé aujourd'hui")
+                                        : t("Aucun encaissement aujourd'hui.")}
                                 </p>
                                 <ul className="flex flex-col gap-3 text-sm">
-                                    {Object.entries(METHOD_LABELS).map(([k, label]) => {
-                                        const v = Number(cashToday[k] ?? 0);
-                                        return (
-                                            <li key={k}>
-                                                <div className="mb-1 flex justify-between gap-2">
-                                                    <span className="flex items-center gap-2">
-                                                        <span className="size-2.5 rounded-full" style={{ background: PART_COLORS[k]?.color }} aria-hidden />
-                                                        {t(label)}
-                                                    </span>
-                                                    <span className="font-medium tabular-nums">{money(v)}</span>
-                                                </div>
-                                                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                                                    <div
-                                                        className="h-full rounded-full"
-                                                        style={{ width: `${cashTotal ? (100 * v) / cashTotal : 0}%`, background: PART_COLORS[k]?.color }}
-                                                    />
-                                                </div>
-                                            </li>
-                                        );
-                                    })}
+                                    {Object.entries(METHOD_LABELS).map(
+                                        ([k, label]) => {
+                                            const v = Number(cashToday[k] ?? 0);
+                                            return (
+                                                <li key={k}>
+                                                    <div className="mb-1 flex justify-between gap-2">
+                                                        <span className="flex items-center gap-2">
+                                                            <span
+                                                                className="size-2.5 rounded-full"
+                                                                style={{
+                                                                    background:
+                                                                        PART_COLORS[
+                                                                            k
+                                                                        ]
+                                                                            ?.color,
+                                                                }}
+                                                                aria-hidden
+                                                            />
+                                                            {t(label)}
+                                                        </span>
+                                                        <span className="font-medium tabular-nums">
+                                                            {money(v)}
+                                                        </span>
+                                                    </div>
+                                                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                                                        <div
+                                                            className="h-full rounded-full"
+                                                            style={{
+                                                                width: `${cashTotal ? (100 * v) / cashTotal : 0}%`,
+                                                                background:
+                                                                    PART_COLORS[
+                                                                        k
+                                                                    ]?.color,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </li>
+                                            );
+                                        },
+                                    )}
                                 </ul>
                             </Panel>
                         )}
@@ -676,18 +817,33 @@ export default function Dashboard({
                                         <span>{t('Plan')}</span>
                                         <span className="font-medium">
                                             {subscription.plan} ·{' '}
-                                            {t(CYCLE_LABELS[subscription.billing_cycle ?? 'monthly'])}
+                                            {t(
+                                                CYCLE_LABELS[
+                                                    subscription.billing_cycle ??
+                                                        'monthly'
+                                                ],
+                                            )}
                                         </span>
                                     </li>
                                     <li className="flex justify-between">
-                                        <span>{subscription.status === 'trial' ? t("Fin de l'essai") : t("Payé jusqu'au")}</span>
-                                        <span className="font-medium">{day(subscription.period_end)}</span>
+                                        <span>
+                                            {subscription.status === 'trial'
+                                                ? t("Fin de l'essai")
+                                                : t("Payé jusqu'au")}
+                                        </span>
+                                        <span className="font-medium">
+                                            {day(subscription.period_end)}
+                                        </span>
                                     </li>
                                     {subscription.users && (
                                         <li className="flex justify-between">
                                             <span>{t('Comptes actifs')}</span>
-                                            <span className="font-medium" dir="ltr">
-                                                {subscription.users.used} / {subscription.users.max ?? '∞'}
+                                            <span
+                                                className="font-medium"
+                                                dir="ltr"
+                                            >
+                                                {subscription.users.used} /{' '}
+                                                {subscription.users.max ?? '∞'}
                                             </span>
                                         </li>
                                     )}

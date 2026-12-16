@@ -13,6 +13,7 @@ use App\Services\Audit;
 use App\Services\Reminders\ReminderService;
 use App\Services\Sequence;
 use App\Support\CurrentCabinet;
+use App\Support\Sql;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -134,7 +135,7 @@ class PortalService
     public function book(Cabinet $cabinet, int $doctorId, AppointmentType $type, CarbonImmutable $start, array $identity): Appointment
     {
         return $this->current->runAs($cabinet, fn () => DB::transaction(function () use ($cabinet, $doctorId, $type, $start, $identity) {
-            DB::select('select pg_advisory_xact_lock(?)', [$doctorId]);
+            Sql::lockForTransaction($doctorId, 'users', $doctorId);
             $this->assertFree($cabinet, $doctorId, $type, $start);
 
             $patient = $this->matchPatient($identity);
@@ -176,7 +177,7 @@ class PortalService
     {
         $cabinet = $appointment->cabinet;
         $this->current->runAs($cabinet, fn () => DB::transaction(function () use ($cabinet, $appointment, $start) {
-            DB::select('select pg_advisory_xact_lock(?)', [$appointment->doctor_id]);
+            Sql::lockForTransaction($appointment->doctor_id, 'users', $appointment->doctor_id);
             $type = $appointment->type ?? throw ValidationException::withMessages(['start' => __('Ce rendez-vous se déplace par téléphone.')]);
             $this->assertFree($cabinet, $appointment->doctor_id, $type, $start, $appointment->id);
             $from = $appointment->starts_at;

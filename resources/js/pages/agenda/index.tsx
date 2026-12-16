@@ -1,4 +1,11 @@
-import type { DateSelectArg, EventClickArg, EventContentArg, EventDropArg, EventInput, EventSourceFuncArg } from '@fullcalendar/core';
+import type {
+    DateSelectArg,
+    EventClickArg,
+    EventContentArg,
+    EventDropArg,
+    EventInput,
+    EventSourceFuncArg,
+} from '@fullcalendar/core';
 import arLocale from '@fullcalendar/core/locales/ar-ma';
 import frLocale from '@fullcalendar/core/locales/fr';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -167,9 +174,23 @@ export default function AgendaIndex({
                 end: a.ends_at,
                 backgroundColor: 'transparent',
                 borderColor: 'transparent',
-                classNames: ['gd-ev', a.forced_overbooking ? 'gd-overbooked' : '', `gd-status-${a.status}`, a.is_urgent ? 'gd-urgent' : ''],
-                editable: writable && ['planned', 'confirmed'].includes(a.status),
-                extendedProps: { kind: 'appointment', appointment: a, color: a.status === 'no_show' ? '#94a3b8' : (a.type?.color ?? doctorColor(a.doctor_id)), doctorColor: doctorColor(a.doctor_id) },
+                classNames: [
+                    'gd-ev',
+                    a.forced_overbooking ? 'gd-overbooked' : '',
+                    `gd-status-${a.status}`,
+                    a.is_urgent ? 'gd-urgent' : '',
+                ],
+                editable:
+                    writable && ['planned', 'confirmed'].includes(a.status),
+                extendedProps: {
+                    kind: 'appointment',
+                    appointment: a,
+                    color:
+                        a.status === 'no_show'
+                            ? '#94a3b8'
+                            : (a.type?.color ?? doctorColor(a.doctor_id)),
+                    doctorColor: doctorColor(a.doctor_id),
+                },
             }));
         const blocks: EventInput[] = data.blocks.map((b) => ({
             id: `b${b.id}`,
@@ -338,28 +359,58 @@ export default function AgendaIndex({
         }
         const a = arg.event.extendedProps.appointment as AppointmentEvent;
         const color = arg.event.extendedProps.color as string;
-        const minutes = arg.event.start && arg.event.end ? (arg.event.end.getTime() - arg.event.start.getTime()) / 60000 : 30;
+        const minutes =
+            arg.event.start && arg.event.end
+                ? (arg.event.end.getTime() - arg.event.start.getTime()) / 60000
+                : 30;
         const compact = arg.view.type !== 'dayGridMonth' && minutes <= 20;
         const showDoctor = !doctorId && doctors.length > 1;
 
         return (
             <div className="gd-card" style={{ ['--ev' as string]: color }}>
-                <div className={compact ? 'flex min-w-0 items-center gap-1.5' : 'min-w-0'}>
+                <div
+                    className={
+                        compact
+                            ? 'flex min-w-0 items-center gap-1.5'
+                            : 'min-w-0'
+                    }
+                >
                     <div className="gd-card-time">
                         {arg.timeText}
-                        {a.status === 'arrived' || a.status === 'waiting' ? <span className="gd-dot" title={t('Arrivé')} /> : null}
+                        {a.status === 'arrived' || a.status === 'waiting' ? (
+                            <span className="gd-dot" title={t('Arrivé')} />
+                        ) : null}
                     </div>
                     <div className="gd-card-name">
-                        {a.is_urgent && <Siren className="me-1 inline size-3 text-red-600" aria-label={t('Urgence')} />}
+                        {a.is_urgent && (
+                            <Siren
+                                className="me-1 inline size-3 text-red-600"
+                                aria-label={t('Urgence')}
+                            />
+                        )}
                         {a.patient?.full_name ?? '—'}
                     </div>
                     {!compact && (
                         <div className="gd-card-meta">
-                            {[a.type?.name ? t(a.type.name) : null, showDoctor ? a.doctor : null].filter(Boolean).join(' · ')}
+                            {[
+                                a.type?.name ? t(a.type.name) : null,
+                                showDoctor ? a.doctor : null,
+                            ]
+                                .filter(Boolean)
+                                .join(' · ')}
                         </div>
                     )}
                 </div>
-                {showDoctor && <span className="gd-card-doc" style={{ background: arg.event.extendedProps.doctorColor as string }} title={a.doctor ?? ''} />}
+                {showDoctor && (
+                    <span
+                        className="gd-card-doc"
+                        style={{
+                            background: arg.event.extendedProps
+                                .doctorColor as string,
+                        }}
+                        title={a.doctor ?? ''}
+                    />
+                )}
             </div>
         );
     };
@@ -488,7 +539,16 @@ export default function AgendaIndex({
                 {!doctorId && doctors.length > 1 && (
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                         {doctors.map((d) => (
-                            <span key={d.id} className="flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1"><span className="size-2.5 rounded-full" style={{ background: d.color ?? '#54607a' }} />{d.name}</span>
+                            <span
+                                key={d.id}
+                                className="flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1"
+                            >
+                                <span
+                                    className="size-2.5 rounded-full"
+                                    style={{ background: d.color ?? '#54607a' }}
+                                />
+                                {d.name}
+                            </span>
                         ))}
                     </div>
                 )}

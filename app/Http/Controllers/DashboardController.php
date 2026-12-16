@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\CashSession;
 use App\Models\Consultation;
+use App\Models\DoctorSchedule;
+use App\Models\Patient;
 use App\Models\Payment;
 use App\Models\PerformedAct;
 use App\Services\Stock\StockService;
@@ -176,12 +178,12 @@ class DashboardController extends Controller
 
         // Days the cabinet is closed (no doctor schedule that weekday) and with no activity are left out of
         // the daily series, so Sundays do not draw false drops to zero.
-        $openWeekdays = \App\Models\DoctorSchedule::query()->distinct()->pluck('weekday')->map(fn ($w) => (int) $w)->all();
+        $openWeekdays = DoctorSchedule::query()->distinct()->pluck('weekday')->map(fn ($w) => (int) $w)->all();
         $days = array_filter($days, fn (array $d) => $openWeekdays === []
             || in_array(CarbonImmutable::parse($d['date'])->dayOfWeekIso, $openWeekdays, true)
             || $d['consultations'] + $d['no_show'] + $d['revenue'] > 0);
 
-        $newPatients = fn ($from, $to) => \App\Models\Patient::query()->whereBetween('created_at', [$from->utc(), $to->utc()])->count();
+        $newPatients = fn ($from, $to) => Patient::query()->whereBetween('created_at', [$from->utc(), $to->utc()])->count();
         $rate = fn (array $t) => $t['booked'] > 0 ? round(100 * $t['no_show'] / $t['booked'], 1) : 0.0;
 
         usort($types, fn ($x, $y) => $y['count'] <=> $x['count']);

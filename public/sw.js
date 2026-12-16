@@ -1,7 +1,12 @@
 /* GesDoc service worker: only keeps the offline page available.
    Medical data is never cached here (it lives encrypted in localStorage). */
 const CACHE = 'gesdoc-offline-v2';
-const ASSETS = ['/hors-ligne', '/offline.js', '/manifest.webmanifest', '/favicon.svg'];
+const ASSETS = [
+    '/hors-ligne',
+    '/offline.js',
+    '/manifest.webmanifest',
+    '/favicon.svg',
+];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
