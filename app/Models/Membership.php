@@ -20,11 +20,13 @@ class Membership extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Cabinet, $this> */
     public function cabinet(): BelongsTo
     {
         return $this->belongsTo(Cabinet::class);

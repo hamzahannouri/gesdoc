@@ -28,53 +28,104 @@ export default function Login({ status, canResetPassword }: Props) {
                         key={l}
                         type="button"
                         className={`rounded px-2 py-0.5 ${locale === l ? 'bg-muted font-medium' : 'text-muted-foreground hover:text-foreground'}`}
-                        onClick={() => router.post('/locale', { locale: l }, { onSuccess: () => window.location.reload() })}
+                        onClick={() =>
+                            router.post(
+                                '/locale',
+                                { locale: l },
+                                { onSuccess: () => window.location.reload() },
+                            )
+                        }
                     >
                         {l === 'fr' ? 'Français' : 'العربية'}
                     </button>
                 ))}
             </div>
 
-            <Form action="/login" method="post" resetOnSuccess={['password']} className="flex flex-col gap-6">
+            <Form
+                action="/login"
+                method="post"
+                resetOnSuccess={['password']}
+                className="flex flex-col gap-6"
+            >
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
                             <Label htmlFor="email">{t('Adresse e-mail')}</Label>
-                            <Input id="email" type="email" name="email" required autoFocus tabIndex={1} autoComplete="email" dir="ltr" placeholder="email@exemple.ma" />
+                            <Input
+                                id="email"
+                                type="email"
+                                name="email"
+                                required
+                                autoFocus
+                                tabIndex={1}
+                                autoComplete="email"
+                                dir="ltr"
+                                placeholder="email@exemple.ma"
+                            />
                             <InputError message={errors.email} />
                         </div>
 
                         <div className="grid gap-2">
                             <div className="flex items-center">
-                                <Label htmlFor="password">{t('Mot de passe')}</Label>
+                                <Label htmlFor="password">
+                                    {t('Mot de passe')}
+                                </Label>
                                 {canResetPassword && (
-                                    <TextLink href="/forgot-password" className="ms-auto text-sm" tabIndex={5}>
+                                    <TextLink
+                                        href="/forgot-password"
+                                        className="ms-auto text-sm"
+                                        tabIndex={5}
+                                    >
                                         {t('Mot de passe oublié ?')}
                                     </TextLink>
                                 )}
                             </div>
-                            <PasswordInput id="password" name="password" required tabIndex={2} autoComplete="current-password" />
+                            <PasswordInput
+                                id="password"
+                                name="password"
+                                required
+                                tabIndex={2}
+                                autoComplete="current-password"
+                            />
                             <InputError message={errors.password} />
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <Checkbox id="remember" name="remember" tabIndex={3} />
-                            <Label htmlFor="remember">{t('Rester connecté sur ce poste')}</Label>
+                            <Checkbox
+                                id="remember"
+                                name="remember"
+                                tabIndex={3}
+                            />
+                            <Label htmlFor="remember">
+                                {t('Rester connecté sur ce poste')}
+                            </Label>
                         </div>
 
-                        <Button type="submit" className="mt-2 w-full" tabIndex={4} disabled={processing} data-test="login-button">
+                        <Button
+                            type="submit"
+                            className="mt-2 w-full"
+                            tabIndex={4}
+                            disabled={processing}
+                            data-test="login-button"
+                        >
                             {processing && <Spinner />}
                             {t('Se connecter')}
                         </Button>
 
                         <p className="text-center text-xs text-muted-foreground">
-                            {t("Pas de compte ? L'accès est créé par le médecin titulaire du cabinet.")}
+                            {t(
+                                "Pas de compte ? L'accès est créé par le médecin titulaire du cabinet.",
+                            )}
                         </p>
                     </div>
                 )}
             </Form>
 
-            {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
+            {status && (
+                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                    {status}
+                </div>
+            )}
         </>
     );
 }

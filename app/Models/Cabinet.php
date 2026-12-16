@@ -16,11 +16,13 @@ class Cabinet extends Model
         return ['settings' => 'array'];
     }
 
+    /** @return HasMany<Membership, $this> */
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'memberships')->withPivot(['role', 'is_active'])->withTimestamps();

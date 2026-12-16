@@ -38,36 +38,43 @@ class Consultation extends Model
         ];
     }
 
+    /** @return BelongsTo<Patient, $this> */
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');
     }
 
+    /** @return BelongsTo<Appointment, $this> */
     public function appointment(): BelongsTo
     {
         return $this->belongsTo(Appointment::class);
     }
 
+    /** @return HasMany<PerformedAct, $this> */
     public function acts(): HasMany
     {
         return $this->hasMany(PerformedAct::class);
     }
 
+    /** @return HasMany<Prescription, $this> */
     public function prescriptions(): HasMany
     {
         return $this->hasMany(Prescription::class);
     }
 
+    /** @return HasMany<MedicalDocument, $this> */
     public function documents(): HasMany
     {
         return $this->hasMany(MedicalDocument::class);
     }
 
+    /** @return HasMany<ConsultationAddendum, $this> */
     public function addenda(): HasMany
     {
         return $this->hasMany(ConsultationAddendum::class)->orderBy('created_at');

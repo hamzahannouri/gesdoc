@@ -19,6 +19,7 @@ class AgendaBlock extends Model
         return ['starts_at' => 'datetime', 'ends_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');

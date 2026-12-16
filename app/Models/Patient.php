@@ -41,31 +41,37 @@ class Patient extends Model
         return $this->birth_date !== null && $this->birth_date->age < 18;
     }
 
+    /** @return HasMany<MedicalHistory, $this> */
     public function history(): HasMany
     {
         return $this->hasMany(MedicalHistory::class);
     }
 
+    /** @return HasMany<Appointment, $this> */
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
     }
 
+    /** @return HasMany<Consultation, $this> */
     public function consultations(): HasMany
     {
         return $this->hasMany(Consultation::class);
     }
 
+    /** @return HasMany<Prescription, $this> */
     public function prescriptions(): HasMany
     {
         return $this->hasMany(Prescription::class);
     }
 
+    /** @return HasMany<MedicalDocument, $this> */
     public function documents(): HasMany
     {
         return $this->hasMany(MedicalDocument::class);
     }
 
+    /** @return HasMany<Invoice, $this> */
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);

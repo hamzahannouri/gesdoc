@@ -23,6 +23,7 @@ class AuditLog extends Model
         static::deleting(fn () => throw new LogicException('Audit log is append-only'));
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

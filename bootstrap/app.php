@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\CabinetSessionTimeout;
 use App\Http\Middleware\EnsureTwoFactorEnabled;
+use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCurrentCabinet;

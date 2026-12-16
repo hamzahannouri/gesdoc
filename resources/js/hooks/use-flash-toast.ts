@@ -11,9 +11,30 @@ export function useFlashToast(): void {
             const printUrl = flash?.print_url as string | undefined;
 
             if (data) {
-                toast[data.type](data.message, printUrl ? { action: { label: document.documentElement.lang === 'ar' ? 'طباعة' : 'Imprimer', onClick: () => window.open(printUrl, '_blank') }, duration: 15000 } : undefined);
+                toast[data.type](
+                    data.message,
+                    printUrl
+                        ? {
+                              action: {
+                                  label:
+                                      document.documentElement.lang === 'ar'
+                                          ? 'طباعة'
+                                          : 'Imprimer',
+                                  onClick: () =>
+                                      window.open(printUrl, '_blank'),
+                              },
+                              duration: 15000,
+                          }
+                        : undefined,
+                );
             } else if (printUrl) {
-                toast.info('Document prêt', { action: { label: 'Imprimer', onClick: () => window.open(printUrl, '_blank') }, duration: 15000 });
+                toast.info('Document prêt', {
+                    action: {
+                        label: 'Imprimer',
+                        onClick: () => window.open(printUrl, '_blank'),
+                    },
+                    duration: 15000,
+                });
             }
         });
     }, []);

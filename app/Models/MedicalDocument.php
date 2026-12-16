@@ -18,11 +18,13 @@ class MedicalDocument extends Model
         return ['body' => 'encrypted', 'issued_at' => 'datetime', 'rest_starts_on' => 'date'];
     }
 
+    /** @return BelongsTo<Patient, $this> */
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'doctor_id');
