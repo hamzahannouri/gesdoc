@@ -1,13 +1,38 @@
+import { useId } from 'react';
 import type { SVGAttributes } from 'react';
 
+/** GesDoc symbol: the doctor cut out of a ringed agenda page. Takes the text color (currentColor). */
 export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
+    const mask = useId();
+
     return (
-        <svg {...props} viewBox="0 0 40 42" xmlns="http://www.w3.org/2000/svg">
-            <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M17.2 5.63325L8.6 0.855469L0 5.63325V32.1434L16.2 41.1434L32.4 32.1434V23.699L40 19.4767V9.85547L31.4 5.07769L22.8 9.85547V18.2999L17.2 21.411V5.63325ZM38 18.2999L32.4 21.411V15.2545L38 12.1434V18.2999ZM36.9409 10.4439L31.4 13.5221L25.8591 10.4439L31.4 7.36561L36.9409 10.4439ZM24.8 18.2999V12.1434L30.4 15.2545V21.411L24.8 18.2999ZM23.8 20.0323L29.3409 23.1105L16.2 30.411L10.6591 27.3328L23.8 20.0323ZM7.6 27.9212L15.2 32.1434V38.2999L2 30.9666V7.92116L7.6 11.0323V27.9212ZM8.6 9.29991L3.05913 6.22165L8.6 3.14339L14.1409 6.22165L8.6 9.29991ZM30.4 24.8101L17.2 32.1434V38.2999L30.4 30.9666V24.8101ZM9.6 11.0323L15.2 7.92117V22.5221L9.6 25.6333V11.0323Z"
-            />
+        <svg
+            viewBox="0 0 48 48"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            {...props}
+        >
+            <mask id={mask}>
+                <rect width="48" height="48" fill="#fff" />
+                <circle cx="24" cy="21.5" r="6" fill="#000" />
+                <path
+                    d="M12.5 41V37.5C12.5 32.5 17.6 29.5 24 29.5S35.5 32.5 35.5 37.5V41Z"
+                    fill="#000"
+                />
+                <path
+                    d="M20.5 29.6V32.2A3.5 3.5 0 0 0 27.5 32.2V29.6"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                />
+                <circle cx="24" cy="38" r="1.6" fill="#fff" />
+            </mask>
+            <g mask={`url(#${mask})`} fill="currentColor">
+                <rect x="3" y="8" width="42" height="37" rx="9" />
+                <rect x="12" y="3" width="5.5" height="10" rx="2.75" />
+                <rect x="30.5" y="3" width="5.5" height="10" rx="2.75" />
+            </g>
         </svg>
     );
 }

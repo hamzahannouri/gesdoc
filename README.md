@@ -17,6 +17,11 @@ Stack : Laravel 13, React 19 + TypeScript via Inertia, Tailwind 4, PostgreSQL 16
 - **Facturation et caisse** : actes avec fourchettes de prix, remises plafonnées, paiements mixtes, ouverture et clôture de caisse avec écart justifié, avoirs, numérotation par cabinet et par année.
 - **Utilisateurs et paramètres** : rôles (titulaire, collaborateur, assistante, admin), matrice de droits, accès clinique temporaire pour l'assistante, invitations.
 - **Sécurité** : isolation stricte par cabinet (code + sécurité au niveau des lignes PostgreSQL), journal d'audit chaîné et non modifiable, notes cliniques chiffrées, 2FA disponible.
+- **Rappels** (lot 2) : la veille et 2 heures avant, par SMS, WhatsApp ou e-mail, avec un lien pour confirmer ou annuler, modèles FR/AR, crédits SMS, rappels de suivi. Aucun fournisseur d'envoi n'est branché : les messages sont écrits dans le journal (`storage/logs`).
+- **Documents et résultats d'analyses** (lot 2) : PDF et photos chiffrés dans le dossier, classés par type et par date, visionneuse avec zoom et liens signés de 5 minutes, antivirus ClamAV en option, saisie des résultats biologiques avec conversion d'unités, courbes avec valeurs normales et objectifs du patient, derniers résultats clés dans la fiche et la consultation.
+- **Statistiques** (lot 2) : activité par période, par médecin et par acte, nouveaux patients, taux d'absence, recette par mode de paiement, diagnostics fréquents et patientèle par âge et par sexe, export Excel et PDF.
+- **AMO et tiers payant** (lot 2) : organismes, conventions, part organisme et suivi des remboursements, feuille de soins, accords préalables.
+- **SaaS** (lot 2) : inscription en ligne avec 14 jours d'essai Pro, assistant de démarrage (identité, horaires, tarifs, import Excel ou CSV des patients), formules Essentiel, Pro et Groupe, quotas d'utilisateurs, de stockage et de SMS, factures GesDoc avec TVA, paiement par virement confirmé dans la console (aucun prestataire de carte branché), lecture seule puis suspension en cas d'impayé, console GesDoc (comptes, revenu mensuel, annonces, formules et codes promo).
 - **Interface FR/AR** avec affichage de droite à gauche en arabe.
 - **Mode hors ligne** en lecture seule : copie chiffrée par code PIN des rendez-vous d'aujourd'hui et de demain et des fiches essentielles, ouverte sur /hors-ligne quand le réseau tombe.
 
@@ -113,6 +118,42 @@ php artisan gesdoc:import-medications /chemin/liste.csv
 
 Avec Docker : `docker compose exec app php artisan gesdoc:import-medications /chemin/dans/le/conteneur.csv`. Les colonnes reconnues sont listées dans DECISIONS.md.
 
+## Crédits SMS
+
+Les rappels SMS consomment les crédits du cabinet. Pour en ajouter :
+
+```bash
+docker compose exec app php artisan gesdoc:sms-credits 1 500
+```
+
+## Abonnements (SaaS)
+
+L'inscription en ligne est fermée par défaut. Pour l'ouvrir, et pour les coordonnées affichées sur les factures GesDoc :
+
+```bash
+GESDOC_SIGNUP_ENABLED=true
+GESDOC_TRANSFER_HOLDER=...   GESDOC_TRANSFER_BANK=...   GESDOC_TRANSFER_RIB=...
+GESDOC_SELLER_NAME=...       GESDOC_SELLER_ADDRESS=...  GESDOC_SELLER_ICE=...
+```
+
+La commande `gesdoc:subscriptions` (planifiée chaque nuit à 3 h 30) fait passer les cabinets en lecture seule, suspendus ou fermés selon leurs échéances, émet les factures de renouvellement et crédite les SMS du mois. Un compte devient super-administrateur avec `is_super_admin = true` ; la console est sur `/console`.
+
+## Portail patient (lot 3, branche feature/lot3)
+
+Chaque cabinet peut publier une page publique à l'adresse `/c/<adresse>` (Paramètres > Portail patient). Le patient y voit les horaires, prend rendez-vous en ligne et retrouve ses rendez-vous après un code SMS. Le portail est désactivé par défaut. Pour tester en local, active-le, renseigne les horaires d'un médecin et coche « Réservable en ligne » sur un type de rendez-vous. Avec le pilote SMS `log`, le code apparaît dans `storage/logs/laravel.log`.
+
+## Stock (lot 3)
+
+Le menu Stock suit les consommables et vaccins : entrées par lot avec date de péremption, sorties qui prennent d'abord les lots qui périment le plus tôt, inventaire et mise au rebut. Les alertes de seuil et de péremption apparaissent aussi sur le tableau de bord.
+
+## Dictée vocale (lot 3)
+
+Le bouton « Dicter » des notes de consultation est désactivé par défaut. Mets `GESDOC_DICTATION_DRIVER=server` avec `GESDOC_STT_URL` (serveur de transcription compatible OpenAI, par exemple Whisper auto-hébergé), ou `browser` pour la reconnaissance vocale du navigateur, puis coche l'option dans Paramètres > Cabinet. L'audio n'est jamais stocké.
+
+## Antivirus des documents
+
+Lancez ClamAV avec `docker compose --profile antivirus up -d`, puis mettez `GESDOC_CLAMAV_HOST=clamav` dans `.env`. Sans antivirus, les documents sont acceptés et marqués « non analysé ».
+
 ## Tests
 
 Les tests tournent sur une base PostgreSQL `gesdoc_test` (même rôle non super-utilisateur) :
@@ -122,7 +163,7 @@ createdb -O gesdoc gesdoc_test
 php artisan test
 ```
 
-47 tests couvrent : isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
+114 tests couvrent : dictée vocale (modes, droits, aucun audio gardé), portail patient (code SMS, créneaux, déplacement), stock (lots, péremption, inventaire), isolation entre cabinets (y compris en SQL brut), matrice de droits, accès clinique temporaire, agenda et chevauchements, parcours complet de caisse, avoirs, numérotation, chaîne d'audit, authentification et profil.
 
 ## Structure
 

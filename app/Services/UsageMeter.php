@@ -37,7 +37,8 @@ class UsageMeter
                 $row = DB::selectOne(
                     DB::getDriverName() === 'pgsql'
                         ? "select count(*) as n, coalesce(sum(pg_column_size(t.*)), 0) as bytes from {$table} t where cabinet_id = ?"
-                        : "select count(*) as n, 0 as bytes from {$table} where cabinet_id = ?",
+                        // MySQL: rows of the cabinet × average row size of the table (an estimate).
+                        : "select count(*) as n, count(*) * coalesce((select avg_row_length from information_schema.tables where table_schema = database() and table_name = '{$table}'), 0) as bytes from {$table} where cabinet_id = ?",
                     [$cabinet->id],
                 );
                 $counts[$table] = (int) $row->n;

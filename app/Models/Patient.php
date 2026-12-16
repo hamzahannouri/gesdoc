@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCabinet;
+use App\Support\Sql;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
@@ -71,6 +73,21 @@ class Patient extends Model
         return $this->hasMany(MedicalDocument::class);
     }
 
+    public function files(): HasMany
+    {
+        return $this->hasMany(PatientFile::class);
+    }
+
+    public function labResults(): HasMany
+    {
+        return $this->hasMany(LabResult::class);
+    }
+
+    public function organism(): BelongsTo
+    {
+        return $this->belongsTo(InsuranceOrganism::class, 'insurance_organism_id');
+    }
+
     /** @return HasMany<Invoice, $this> */
     public function invoices(): HasMany
     {
@@ -98,12 +115,12 @@ class Patient extends Model
                 $w->whereRaw("unaccent(lower(last_name || ' ' || first_name)) like unaccent(?)", [$like])
                     ->orWhereRaw("unaccent(lower(first_name || ' ' || last_name)) like unaccent(?)", [$like]);
             } else {
-                $w->whereRaw("lower(last_name || ' ' || first_name) like ?", [$like])
-                    ->orWhereRaw("lower(first_name || ' ' || last_name) like ?", [$like]);
+                $w->whereRaw('lower('.Sql::concatWithSpace('last_name', 'first_name').') like ?', [$like])
+                    ->orWhereRaw('lower('.Sql::concatWithSpace('first_name', 'last_name').') like ?', [$like]);
             }
             $w->orWhere('last_name_ar', 'like', "%{$term}%")
                 ->orWhere('first_name_ar', 'like', "%{$term}%")
-                ->orWhere('cin', 'ilike', $term.'%')
+                ->orWhere('cin', Sql::ilike(), $term.'%')
                 ->orWhere('file_number', 'like', "%{$term}%");
             if (strlen((string) $digits) >= 4) {
                 $w->orWhere('phone', 'like', '%'.ltrim((string) $digits, '0').'%');

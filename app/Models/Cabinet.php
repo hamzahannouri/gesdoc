@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
  * @property string|null $logo_path
  * @property string|null $login_background_path
  * @property string|null $brand_color
+ * @property int $sms_credits
  * @property string $specialty
  * @property string $metier
  * @property list<string>|null $extra_modules
@@ -38,7 +39,7 @@ class Cabinet extends Model
     protected $guarded = ['id'];
 
     /** Slugs that would be confusing as a login address. */
-    public const RESERVED_SLUGS = ['admin', 'plateforme', 'login', 'gesdoc', 'api', 'www', 'support'];
+    public const RESERVED_SLUGS = ['admin', 'api', 'app', 'console', 'gesdoc', 'login', 'plateforme', 'portail', 'rdv', 'support', 'www'];
 
     protected static function booted(): void
     {
@@ -62,10 +63,10 @@ class Cabinet extends Model
         return $slug;
     }
 
-    /** Public login page of the cabinet. */
+    /** Staff sign-in page of the cabinet. /c/{slug} itself is the patient portal. */
     public function loginUrl(): ?string
     {
-        return $this->slug ? url('/c/'.$this->slug) : null;
+        return $this->slug ? url('/c/'.$this->slug.'/connexion') : null;
     }
 
     public function logoUrl(): ?string
@@ -209,6 +210,45 @@ class Cabinet extends Model
     public function maxUsers(): ?int
     {
         return $this->subscription?->plan?->max_users;
+    }
+
+    /** Lot 2/3 features, now switched on as modules of the plan, the métier or the platform admin. */
+    public const FEATURE_MODULES = ['sms_reminders' => 'rappels_sms', 'amo' => 'amo', 'advanced_stats' => 'stats_avancees'];
+
+    public function hasFeature(string $feature): bool
+    {
+        return $this->hasModule(self::FEATURE_MODULES[$feature] ?? $feature);
+    }
+
+    /** Quota of the plan: max_users, max_doctors, storage_mb. Null means no limit. */
+    public function limit(string $key): ?int
+    {
+        return match ($key) {
+            'max_users' => $this->maxUsers(),
+            // Without a subscription (cabinet created by hand), the cabinet setting applies.
+            'storage_mb' => $this->subscription ? $this->subscription->plan?->storage_limit_mb : (int) $this->setting('storage_quota_mb'),
+            default => null,
+        };
+    }
+
+    public function isReadOnly(): bool
+    {
+        return in_array($this->accessLevel(), ['read_only', 'suspended'], true);
+    }
+
+    /** @return array<string,int> */
+    public function usage(): array
+    {
+        $members = Membership::query()->where('cabinet_id', $this->id)->where('is_active', true);
+
+        return [
+            'users' => (clone $members)->count(),
+            'doctors' => (clone $members)->whereIn('role', ['titulaire', 'collaborateur'])->count(),
+            'storage_bytes' => (int) PatientFile::withoutGlobalScopes()->whereNull('deleted_at')->where('cabinet_id', $this->id)->sum('size'),
+            'sms_month' => (int) -SmsCreditMovement::withoutGlobalScopes()->where('cabinet_id', $this->id)
+                ->where('amount', '<', 0)->where('created_at', '>=', now()->startOfMonth())->sum('amount'),
+            'sms_credits' => (int) $this->sms_credits,
+        ];
     }
 
     public function canAddUser(): bool

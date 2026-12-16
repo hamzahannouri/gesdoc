@@ -56,6 +56,7 @@ class TenantIsolationTest extends TestCase
 
     public function test_row_level_security_filters_raw_sql(): void
     {
+        $this->requiresPostgres();
         $a = $this->makeCabinet('A');
         $b = $this->makeCabinet('B');
         $this->patient($a);

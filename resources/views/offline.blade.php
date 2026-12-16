@@ -10,7 +10,7 @@ header{background:#b45309;color:#fff;padding:10px 16px}
 main{max-width:960px;margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin:10px 0}
 input,button{font-size:15px;padding:8px;border-radius:6px;border:1px solid #cbd5e1}
-button{background:#0f766e;color:#fff;border:none;cursor:pointer}
+button{background:#24479B;color:#fff;border:none;cursor:pointer}
 table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #e2e8f0;text-align:start}
 .muted{color:#64748b;font-size:13px}.allergy{color:#b91c1c;font-weight:600}
 [dir=rtl] body{direction:rtl}

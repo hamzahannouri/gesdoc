@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AuditLog;
 use App\Support\CurrentCabinet;
+use App\Support\Sql;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,11 +22,14 @@ class Audit
         $request = app()->runningInConsole() ? null : request();
 
         DB::transaction(function () use ($action, $subject, $meta, $cabinetId, $request) {
-            // Serialize writers so the chain has no forks.
-            if (DB::getDriverName() === 'pgsql') {
+            // Serialize writers so the chain has no forks. MySQL has no transaction-level
+            // advisory lock: the last entry is locked instead, which blocks the next writer.
+            if (Sql::isPostgres()) {
                 DB::statement('select pg_advisory_xact_lock(424242)');
+                $prev = AuditLog::query()->orderByDesc('id')->value('hash');
+            } else {
+                $prev = AuditLog::query()->orderByDesc('id')->lockForUpdate()->value('hash');
             }
-            $prev = AuditLog::query()->orderByDesc('id')->value('hash');
             $entry = [
                 'cabinet_id' => $cabinetId,
                 'user_id' => Auth::id(),

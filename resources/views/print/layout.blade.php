@@ -1,5 +1,5 @@
 @php($rtl = ($locale ?? 'fr') === 'ar')
-@php($accent = $cabinet->brand_color ?: '#0f766e')
+@php($accent = $cabinet->brand_color ?: '#24479B')
 @php($logo = $cabinet->logoUrl())
 <!DOCTYPE html>
 <html lang="{{ $locale ?? 'fr' }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">

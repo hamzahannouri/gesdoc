@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Audit;
 use App\Services\CabinetProvisioner;
 use App\Services\UsageMeter;
+use App\Support\Sql;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class PlatformCabinetController extends Controller
         $cabinets = Cabinet::query()
             ->with(['subscription.plan', 'latestUsage'])
             ->withCount(['memberships as active_users' => fn ($q) => $q->where('is_active', true)])
-            ->when($request->string('q')->trim()->toString(), fn ($q, string $term) => $q->where(fn ($w) => $w->where('name', 'ilike', "%{$term}%")->orWhere('city', 'ilike', "%{$term}%")))
+            ->when($request->string('q')->trim()->toString(), fn ($q, string $term) => $q->where(fn ($w) => $w->where('name', Sql::ilike(), "%{$term}%")->orWhere('city', Sql::ilike(), "%{$term}%")))
             ->orderBy('name')
             ->get()
             ->map(fn (Cabinet $c) => $this->row($c))
