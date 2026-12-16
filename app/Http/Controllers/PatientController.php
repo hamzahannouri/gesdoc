@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\Role;
 use App\Models\Appointment;
 use App\Models\Consultation;
+use App\Models\InsuranceOrganism;
 use App\Models\MedicalHistory;
 use App\Models\Patient;
+use App\Models\PatientFile;
 use App\Services\Audit;
 use App\Services\Sequence;
 use App\Support\CurrentCabinet;
@@ -101,12 +103,28 @@ class PatientController extends Controller
                 ->map(fn ($c) => ['date' => local_dt($c->started_at, 'Y-m-d', $tz)] + $c->only(['weight', 'bp_systolic', 'bp_diastolic', 'glycemia', 'bmi']));
         }
 
+        // 4.10: the assistant scans documents and enters values; only clinical roles open them.
+        if ($clinical || $this->current->can('documents.upload')) {
+            $data['files'] = $patient->files()->with('uploader:id,name')->orderByDesc('document_date')->orderByDesc('id')->get()
+                ->map(fn (PatientFile $f) => [
+                    'id' => $f->id, 'category' => $f->category, 'title' => $f->title, 'document_date' => $f->document_date->toDateString(),
+                    'mime' => $f->mime, 'size' => $f->size, 'scan_status' => $f->scan_status, 'uploaded_by' => $f->uploader?->name,
+                ]);
+            $data['fileCategories'] = PatientFile::CATEGORIES;
+            $lab = LabController::patientData($patient);
+            $data['labTests'] = $clinical ? $lab['labTests'] : $lab['labTests']->map(fn ($t) => [...$t, 'target' => null]);
+            if ($clinical) {
+                $data['labResults'] = $lab['labResults'];
+                $data['keyResults'] = LabController::latestKey($patient);
+            }
+        }
+
         return Inertia::render('patients/show', $data);
     }
 
     public function create(Request $request)
     {
-        return Inertia::render('patients/form', ['patient' => null, 'prefill' => $request->only(['last_name', 'first_name', 'phone'])]);
+        return Inertia::render('patients/form', ['patient' => null, 'prefill' => $request->only(['last_name', 'first_name', 'phone']), 'organisms' => InsuranceOrganism::options()]);
     }
 
     public function store(Request $request)
@@ -169,7 +187,7 @@ class PatientController extends Controller
     {
         $this->authorizeVisible($patient);
 
-        return Inertia::render('patients/form', ['patient' => $patient->toArray(), 'prefill' => []]);
+        return Inertia::render('patients/form', ['patient' => $patient->toArray(), 'prefill' => [], 'organisms' => InsuranceOrganism::options()]);
     }
 
     public function update(Request $request, Patient $patient)
@@ -216,6 +234,27 @@ class PatientController extends Controller
         ]);
     }
 
+    /** AM-01: the organism comes from the reference list; the coverage type follows it. */
+    private function coverage(array $data): array
+    {
+        if (($data['coverage_type'] ?? 'none') === 'none') {
+            return ['insurance_organism_id' => null, 'coverage_organism' => null, 'coverage_number' => null] + $data;
+        }
+        $organism = ! empty($data['insurance_organism_id']) ? InsuranceOrganism::query()->find($data['insurance_organism_id']) : null;
+        if (! $organism) {
+            $code = ['amo_cnss' => 'CNSS', 'cnops' => 'CNOPS', 'mutuelle' => 'MUTUELLE', 'assurance' => 'ASSURANCE'][$data['coverage_type']] ?? null;
+            $organism = $code ? InsuranceOrganism::query()->where('code', $code)->first() : null;
+        }
+        $data['insurance_organism_id'] = $organism?->id;
+        if ($organism && in_array($organism->code, array_keys(InsuranceOrganism::COVERAGE_TYPES), true)) {
+            $data['coverage_type'] = $organism->coverageType();
+        } elseif ($organism && $organism->kind !== 'amo') {
+            $data['coverage_type'] = $organism->kind;
+        }
+
+        return $data;
+    }
+
     private function validated(Request $request, ?Patient $patient = null): array
     {
         $data = $request->validate([
@@ -240,8 +279,11 @@ class PatientController extends Controller
             'coverage_type' => ['required', Rule::in(['none', 'amo_cnss', 'cnops', 'mutuelle', 'assurance'])],
             'coverage_organism' => ['nullable', 'string', 'max:100'],
             'coverage_number' => ['nullable', 'string', 'max:50'],
+            'insurance_organism_id' => ['nullable', 'integer', 'exists:insurance_organisms,id'],
             'consent_data' => ['boolean'],
             'consent_reminders' => ['boolean'],
+            'reminder_channel' => ['nullable', Rule::in(['sms', 'whatsapp', 'email'])],
+            'preferred_language' => ['nullable', Rule::in(['fr', 'ar'])],
             'admin_notes' => ['nullable', 'string', 'max:2000'],
         ], [
             'phone.regex' => __('Numéro de téléphone invalide.'),
@@ -264,6 +306,12 @@ class PatientController extends Controller
         foreach (['phone', 'emergency_contact_phone', 'guardian_phone'] as $field) {
             if (array_key_exists($field, $data)) {
                 $data[$field] = Patient::normalizePhone($data[$field]);
+            }
+        }
+        $data = $this->coverage($data);
+        foreach (['reminder_channel', 'preferred_language'] as $field) {
+            if (array_key_exists($field, $data) && $data[$field] === null) {
+                unset($data[$field]);
             }
         }
         $data['last_name'] = trim($data['last_name']);

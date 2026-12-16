@@ -16,11 +16,16 @@ import { toast } from 'sonner';
 import type { PrescriptionTemplate } from '@/components/gesdoc/consultation/prescription-editor';
 import { PrescriptionEditor } from '@/components/gesdoc/consultation/prescription-editor';
 import {
+    DictationButton,
+    appendDictation,
+} from '@/components/gesdoc/dictation-button';
+import {
     Field,
     NativeSelect,
     Panel,
     Textarea,
 } from '@/components/gesdoc/fields';
+import { KeyResults, type KeyResult } from '@/components/gesdoc/patient-lab';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -113,6 +118,7 @@ type Props = {
         note: string | null;
         date: string | null;
     }[];
+    keyResults: KeyResult[];
     previous: {
         id: number;
         started_at: string;
@@ -506,6 +512,19 @@ export default function ConsultationShow(props: Props) {
                                 {t('Enregistrer')}
                             </Button>
                         )}
+                        {patient.coverage_type &&
+                            patient.coverage_type !== 'none' && (
+                                <Button variant="outline" asChild>
+                                    <a
+                                        href={`/consultations/${c.id}/feuille-de-soins`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        <Printer className="size-4" />{' '}
+                                        {t('Feuille de soins')}
+                                    </a>
+                                </Button>
+                            )}
                         <Button
                             variant="outline"
                             onClick={() => setFuOpen(true)}
@@ -595,15 +614,39 @@ export default function ConsultationShow(props: Props) {
                                     ] as const
                                 ).map(([k, label, rows]) => (
                                     <Field key={k} label={t(label)}>
-                                        <Textarea
-                                            rows={rows}
-                                            disabled={!editable}
-                                            value={form[k]}
-                                            onChange={(e) =>
-                                                set(k, e.target.value)
-                                            }
-                                            onBlur={() => save(true)}
-                                        />
+                                        <div className="relative">
+                                            <Textarea
+                                                rows={rows}
+                                                disabled={!editable}
+                                                value={form[k]}
+                                                onChange={(e) =>
+                                                    set(k, e.target.value)
+                                                }
+                                                onBlur={() => save(true)}
+                                                className="pe-20"
+                                            />
+                                            {editable && (
+                                                <DictationButton
+                                                    className="absolute end-1.5 top-1.5"
+                                                    onText={(text) => {
+                                                        const value =
+                                                            appendDictation(
+                                                                formRef.current[
+                                                                    k
+                                                                ] ?? '',
+                                                                text,
+                                                            );
+                                                        set(k, value);
+                                                        formRef.current = {
+                                                            ...formRef.current,
+                                                            [k]: value,
+                                                        };
+                                                        dirtyRef.current = true;
+                                                        void save(true);
+                                                    }}
+                                                />
+                                            )}
+                                        </div>
                                     </Field>
                                 ))}
                                 <Field
@@ -1103,6 +1146,10 @@ export default function ConsultationShow(props: Props) {
                                     ))}
                                 </ul>
                             )}
+                        </Panel>
+
+                        <Panel title={t('Derniers résultats clés')}>
+                            <KeyResults items={props.keyResults} />
                         </Panel>
 
                         <Panel title={t('Antécédents')}>

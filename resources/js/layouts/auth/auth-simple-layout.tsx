@@ -49,7 +49,11 @@ export default function AuthSimpleLayout({
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col items-center gap-4">
                         <Link
-                            href={brand?.slug ? `/c/${brand.slug}` : home()}
+                            href={
+                                brand?.slug
+                                    ? `/c/${brand.slug}/connexion`
+                                    : home()
+                            }
                             className="flex flex-col items-center gap-2 font-medium"
                         >
                             {brand?.logo_url ? (
@@ -60,7 +64,7 @@ export default function AuthSimpleLayout({
                                 />
                             ) : (
                                 <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                    <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
+                                    <AppLogoIcon className="size-10 text-primary" />
                                 </div>
                             )}
                             <span className="sr-only">

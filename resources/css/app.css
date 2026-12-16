@@ -9,8 +9,8 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Inter Variable', 'Cairo Variable', ui-sans-serif, system-ui,
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
     --radius-lg: var(--radius);
@@ -40,6 +40,11 @@
 
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-highlight: var(--highlight);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -61,75 +66,108 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* GesDoc charte B (bleu nuit). Values from the brand sheet; light text pairs >= 4.5:1. */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
+    --background: #f6f7fb;
+    --foreground: #141a2e;
+    --card: #ffffff;
+    --card-foreground: #141a2e;
+    --popover: #ffffff;
+    --popover-foreground: #141a2e;
+    --primary: #24479b;
+    --primary-foreground: #ffffff;
+    --primary-hover: #1b3a80;
+    --secondary: #e6ebf9;
+    --secondary-foreground: #1b3a80;
+    --muted: #eef0f6;
+    --muted-foreground: #54607a;
+    --accent: #e6ebf9;
+    --accent-foreground: #1b3a80;
+    --highlight: #0b7a8a;
+    --destructive: #c62828;
+    --destructive-foreground: #c62828;
+    --success: #15803d;
+    --warning: #b45309;
+    --info: #24479b;
+    --border: #dde1ee;
+    --input: #dde1ee;
+    --ring: #24479b;
+    --chart-1: #257de0;
+    --chart-2: #f47230;
+    --chart-3: #00b894;
+    --chart-4: #f2a600;
+    --chart-5: #54607a;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar: #ffffff;
+    --sidebar-foreground: #141a2e;
+    --sidebar-primary: #24479b;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e6ebf9;
+    --sidebar-accent-foreground: #24479b;
+    --sidebar-border: #dde1ee;
+    --sidebar-ring: #24479b;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #0a0a0a;
+    --foreground: #e9ecf6;
+    --card: #12141c;
+    --card-foreground: #e9ecf6;
+    --popover: #12141c;
+    --popover-foreground: #e9ecf6;
+    --primary: #8ea6f0;
+    --primary-foreground: #0a1433;
+    --primary-hover: #b3c4f6;
+    --secondary: #161f3d;
+    --secondary-foreground: #b3c4f6;
+    --muted: #1a1d27;
+    --muted-foreground: #a0a9c2;
+    --accent: #161f3d;
+    --accent-foreground: #e9ecf6;
+    --highlight: #4fd1d9;
+    --destructive: #dc2626;
+    --destructive-foreground: #f87171;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --info: #9db4f5;
+    --border: #272b3a;
+    --input: #272b3a;
+    --ring: #8ea6f0;
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-4: #d28e05;
+    --chart-5: #a0a9c2;
+    --sidebar: #12141c;
+    --sidebar-foreground: #e9ecf6;
+    --sidebar-primary: #8ea6f0;
+    --sidebar-primary-foreground: #0a1433;
+    --sidebar-accent: #161f3d;
+    --sidebar-accent-foreground: #e9ecf6;
+    --sidebar-border: #272b3a;
+    --sidebar-ring: #8ea6f0;
+}
+
+/* Dashboard charts: validated categorical palette (slots 1-4, adjacent-pair CVD safe),
+   stepped separately for the light and dark card surfaces. Text never uses these colors. */
+:root {
+    --viz-1: #257de0;
+    --viz-2: #f47230;
+    --viz-3: #00b894;
+    --viz-4: #f2a600;
+    --viz-grid: #e7e7e7;
+    --viz-axis: #c2c2c2;
+    --viz-muted: #a3a3a3;
+}
+
+.dark {
+    --viz-1: #338ced;
+    --viz-2: #e76624;
+    --viz-3: #00a888;
+    --viz-4: #d28e05;
+    --viz-grid: #303030;
+    --viz-axis: #474747;
+    --viz-muted: #6b6b6b;
 }
 
 @layer base {
@@ -140,4 +178,222 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    /* Amounts, times and blood pressure line up in columns (charte: chiffres tabulaires). */
+    table {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Agenda (FullCalendar) dressed in the GesDoc charte. */
+.gd-cal .fc {
+    --fc-border-color: var(--border);
+    --fc-page-bg-color: var(--card);
+    --fc-neutral-bg-color: var(--muted);
+    --fc-today-bg-color: color-mix(in oklab, var(--primary) 4%, transparent);
+    --fc-now-indicator-color: var(--primary);
+    --fc-non-business-color: color-mix(in oklab, var(--muted) 70%, transparent);
+    --fc-highlight-color: color-mix(in oklab, var(--primary) 12%, transparent);
+    --fc-event-border-color: transparent;
+    --fc-event-bg-color: transparent;
+    font-size: 0.875rem;
+}
+.gd-cal .fc .fc-toolbar {
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+.gd-cal .fc .fc-toolbar-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: capitalize;
+}
+.gd-cal .fc .fc-button {
+    background: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.5rem;
+    text-transform: capitalize;
+}
+.gd-cal .fc .fc-button:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+}
+.gd-cal .fc .fc-button:focus,
+.gd-cal .fc .fc-button:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+}
+.gd-cal .fc .fc-button:disabled {
+    opacity: 0.5;
+}
+.gd-cal .fc .fc-button-group > .fc-button {
+    border-radius: 0;
+}
+.gd-cal .fc .fc-button-group > .fc-button:first-child {
+    border-start-start-radius: 0.5rem;
+    border-end-start-radius: 0.5rem;
+}
+.gd-cal .fc .fc-button-group > .fc-button:last-child {
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+}
+.gd-cal .fc .fc-button-primary:not(:disabled).fc-button-active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+}
+.gd-cal .fc .fc-today-button {
+    margin-inline-start: 0.5rem;
+}
+.gd-cal .fc .fc-scrollgrid {
+    border-radius: 0.625rem;
+    overflow: hidden;
+}
+.gd-cal .fc .fc-col-header-cell {
+    background: var(--muted);
+}
+.gd-cal .fc .fc-col-header-cell-cushion {
+    padding: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--foreground);
+    text-transform: capitalize;
+}
+.gd-cal .fc .fc-day-today .fc-col-header-cell-cushion {
+    color: var(--primary);
+}
+.gd-cal .fc .fc-timegrid-slot {
+    height: 1.75rem;
+}
+.gd-cal .fc .fc-timegrid-slot-minor {
+    border-top-style: dotted;
+}
+.gd-cal .fc .fc-timegrid-slot-label-cushion {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    padding-inline: 0.5rem;
+}
+.gd-cal .fc .fc-timegrid-now-indicator-line {
+    border-width: 2px 0 0;
+}
+.gd-cal .fc .fc-timegrid-now-indicator-arrow {
+    border-color: var(--primary);
+    border-top-color: transparent;
+    border-bottom-color: transparent;
+}
+.gd-cal .fc .fc-daygrid-day-number {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    padding: 0.375rem 0.5rem;
+}
+.gd-cal .fc .fc-day-today .fc-daygrid-day-number {
+    color: var(--primary);
+    font-weight: 700;
+}
+.gd-cal .fc .fc-timegrid-event-harness-inset .fc-timegrid-event,
+.gd-cal .fc .fc-timegrid-event {
+    box-shadow: none;
+    border-radius: 0.375rem;
+}
+.gd-cal .fc .fc-timegrid-event .fc-event-main {
+    padding: 0;
+}
+.gd-cal .fc .gd-ev {
+    cursor: pointer;
+}
+
+.gd-card {
+    position: relative;
+    display: flex;
+    height: 100%;
+    gap: 0.375rem;
+    overflow: hidden;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    color: var(--foreground);
+    background: color-mix(in oklab, var(--ev) 14%, var(--card));
+    border-inline-start: 3px solid var(--ev);
+    transition: background-color 120ms;
+}
+.gd-ev:hover .gd-card {
+    background: color-mix(in oklab, var(--ev) 24%, var(--card));
+}
+.gd-card-time {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.gd-card-name {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.gd-card-meta {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.gd-card-doc {
+    position: absolute;
+    top: 0.375rem;
+    inset-inline-end: 0.375rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+}
+.gd-dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 9999px;
+    background: var(--success);
+}
+.gd-status-no_show .gd-card-name {
+    text-decoration: line-through;
+    color: var(--muted-foreground);
+}
+.gd-status-done .gd-card,
+.gd-status-left .gd-card {
+    opacity: 0.65;
+}
+.gd-overbooked .gd-card {
+    outline: 2px dashed var(--destructive);
+    outline-offset: -2px;
+}
+.gd-cal .fc .fc-daygrid-event .gd-card {
+    padding: 0.125rem 0.375rem;
+}
+.gd-cal .fc .fc-daygrid-event .gd-card-time,
+.gd-cal .fc .fc-daygrid-event .gd-card-meta {
+    display: none;
+}
+.gd-cal .fc .fc-bg-event.gd-block {
+    opacity: 1;
+    background: repeating-linear-gradient(
+        -45deg,
+        color-mix(in oklab, var(--muted-foreground) 10%, transparent) 0 6px,
+        transparent 6px 12px
+    );
+}
+.gd-block-label {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
 }

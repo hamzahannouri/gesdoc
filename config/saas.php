@@ -20,6 +20,9 @@ return [
         'certificats' => ['label' => 'Certificats et lettres', 'available' => true],
         'depenses' => ['label' => 'Dépenses et résultat du mois', 'available' => true],
         'hors_ligne' => ['label' => 'Mode hors ligne', 'available' => true],
+        'amo' => ['label' => 'AMO : tiers payant, feuilles de soins, accords préalables', 'available' => true],
+        'rappels_sms' => ['label' => 'Rappels par SMS et WhatsApp', 'available' => true],
+        'stats_avancees' => ['label' => 'Statistiques détaillées', 'available' => true],
         'schema_dentaire' => ['label' => 'Schéma dentaire et plan de traitement', 'available' => false],
         'croissance' => ['label' => 'Courbes de croissance', 'available' => false],
         'grossesse' => ['label' => 'Suivi de grossesse', 'available' => false],
@@ -43,8 +46,8 @@ return [
     // Default plans created by the migration. Prices in centimes of dirham, to adjust in /plateforme/plans.
     'default_plans' => [
         ['code' => 'essentiel', 'name' => 'Essentiel', 'price_monthly_cents' => 30000, 'price_yearly_cents' => 300000, 'max_users' => 2, 'storage_limit_mb' => 2048, 'modules' => []],
-        ['code' => 'cabinet', 'name' => 'Cabinet', 'price_monthly_cents' => 50000, 'price_yearly_cents' => 500000, 'max_users' => 5, 'storage_limit_mb' => 10240, 'modules' => ['depenses', 'hors_ligne']],
-        ['code' => 'clinique', 'name' => 'Clinique', 'price_monthly_cents' => 120000, 'price_yearly_cents' => 1200000, 'max_users' => null, 'storage_limit_mb' => 51200, 'modules' => ['depenses', 'hors_ligne']],
+        ['code' => 'cabinet', 'name' => 'Cabinet', 'price_monthly_cents' => 50000, 'price_yearly_cents' => 500000, 'max_users' => 5, 'storage_limit_mb' => 10240, 'modules' => ['depenses', 'hors_ligne', 'amo', 'rappels_sms', 'stats_avancees']],
+        ['code' => 'clinique', 'name' => 'Clinique', 'price_monthly_cents' => 120000, 'price_yearly_cents' => 1200000, 'max_users' => null, 'storage_limit_mb' => 51200, 'modules' => ['depenses', 'hors_ligne', 'amo', 'rappels_sms', 'stats_avancees']],
     ],
 
     // Days of full access after the end of a paid period, before the cabinet becomes read-only.

@@ -1,6 +1,7 @@
 import type {
     DateSelectArg,
     EventClickArg,
+    EventContentArg,
     EventDropArg,
     EventInput,
     EventSourceFuncArg,
@@ -13,7 +14,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { Head, Link } from '@inertiajs/react';
-import { AlertTriangle, Ban, Plus, Printer } from 'lucide-react';
+import { AlertTriangle, Ban, Plus, Printer, Siren } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -171,23 +172,25 @@ export default function AgendaIndex({
                 title: `${a.patient?.full_name ?? '—'}${a.type ? ` · ${a.type.name}` : ''}`,
                 start: a.starts_at,
                 end: a.ends_at,
-                backgroundColor:
-                    a.status === 'no_show'
-                        ? '#9ca3af'
-                        : (a.type?.color ?? doctorColor(a.doctor_id)),
-                borderColor: a.forced_overbooking
-                    ? '#dc2626'
-                    : doctorId
-                      ? undefined
-                      : doctorColor(a.doctor_id),
+                backgroundColor: 'transparent',
+                borderColor: 'transparent',
                 classNames: [
+                    'gd-ev',
                     a.forced_overbooking ? 'gd-overbooked' : '',
                     `gd-status-${a.status}`,
                     a.is_urgent ? 'gd-urgent' : '',
                 ],
                 editable:
                     writable && ['planned', 'confirmed'].includes(a.status),
-                extendedProps: { kind: 'appointment', appointment: a },
+                extendedProps: {
+                    kind: 'appointment',
+                    appointment: a,
+                    color:
+                        a.status === 'no_show'
+                            ? '#94a3b8'
+                            : (a.type?.color ?? doctorColor(a.doctor_id)),
+                    doctorColor: doctorColor(a.doctor_id),
+                },
             }));
         const blocks: EventInput[] = data.blocks.map((b) => ({
             id: `b${b.id}`,
@@ -195,7 +198,7 @@ export default function AgendaIndex({
             start: b.starts_at,
             end: b.ends_at,
             display: 'background',
-            backgroundColor: '#64748b',
+            classNames: ['gd-block'],
             extendedProps: { kind: 'block', block: b },
         }));
 
@@ -350,6 +353,68 @@ export default function AgendaIndex({
         }
     };
 
+    const renderEvent = (arg: EventContentArg) => {
+        if (arg.event.display === 'background') {
+            return <div className="gd-block-label">{arg.event.title}</div>;
+        }
+        const a = arg.event.extendedProps.appointment as AppointmentEvent;
+        const color = arg.event.extendedProps.color as string;
+        const minutes =
+            arg.event.start && arg.event.end
+                ? (arg.event.end.getTime() - arg.event.start.getTime()) / 60000
+                : 30;
+        const compact = arg.view.type !== 'dayGridMonth' && minutes <= 20;
+        const showDoctor = !doctorId && doctors.length > 1;
+
+        return (
+            <div className="gd-card" style={{ ['--ev' as string]: color }}>
+                <div
+                    className={
+                        compact
+                            ? 'flex min-w-0 items-center gap-1.5'
+                            : 'min-w-0'
+                    }
+                >
+                    <div className="gd-card-time">
+                        {arg.timeText}
+                        {a.status === 'arrived' || a.status === 'waiting' ? (
+                            <span className="gd-dot" title={t('Arrivé')} />
+                        ) : null}
+                    </div>
+                    <div className="gd-card-name">
+                        {a.is_urgent && (
+                            <Siren
+                                className="me-1 inline size-3 text-red-600"
+                                aria-label={t('Urgence')}
+                            />
+                        )}
+                        {a.patient?.full_name ?? '—'}
+                    </div>
+                    {!compact && (
+                        <div className="gd-card-meta">
+                            {[
+                                a.type?.name ? t(a.type.name) : null,
+                                showDoctor ? a.doctor : null,
+                            ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                        </div>
+                    )}
+                </div>
+                {showDoctor && (
+                    <span
+                        className="gd-card-doc"
+                        style={{
+                            background: arg.event.extendedProps
+                                .doctorColor as string,
+                        }}
+                        title={a.doctor ?? ''}
+                    />
+                )}
+            </div>
+        );
+    };
+
     const onClick = (arg: EventClickArg) => {
         if (arg.event.extendedProps.kind === 'appointment') {
             setSelected(
@@ -403,8 +468,7 @@ export default function AgendaIndex({
     return (
         <>
             <Head title={t('Agenda')} />
-            <style>{`.gd-overbooked{outline:2px dashed #dc2626}.gd-status-arrived .fc-event-title::before{content:"● "}.gd-urgent{box-shadow:inset 4px 0 0 #dc2626}.gd-status-no_show{opacity:.6;text-decoration:line-through}.fc{--fc-today-bg-color:rgba(15,118,110,.06)}`}</style>
-            <div className="flex flex-col gap-3 p-4">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 p-4 md:p-6">
                 <PageHeader
                     title={t('Agenda')}
                     actions={
@@ -477,18 +541,18 @@ export default function AgendaIndex({
                         {doctors.map((d) => (
                             <span
                                 key={d.id}
-                                className="flex items-center gap-1"
+                                className="flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1"
                             >
                                 <span
-                                    className="size-3 rounded-sm"
-                                    style={{ border: `2px solid ${d.color}` }}
+                                    className="size-2.5 rounded-full"
+                                    style={{ background: d.color ?? '#54607a' }}
                                 />
                                 {d.name}
                             </span>
                         ))}
                     </div>
                 )}
-                <div className="rounded-xl border bg-card p-2">
+                <div className="gd-cal rounded-xl border bg-card p-3 shadow-xs md:p-4">
                     <FullCalendar
                         ref={calendar}
                         plugins={[
@@ -520,6 +584,10 @@ export default function AgendaIndex({
                         eventDrop={onMove}
                         eventResize={onMove}
                         eventClick={onClick}
+                        eventContent={renderEvent}
+                        dayHeaderFormat={{ weekday: 'short', day: 'numeric' }}
+                        slotEventOverlap={false}
+                        expandRows
                         events={fetchEvents}
                         eventTimeFormat={{
                             hour: '2-digit',
@@ -722,6 +790,11 @@ export default function AgendaIndex({
                                     {selected.is_urgent && (
                                         <span className="text-xs font-semibold text-red-600">
                                             {t('Urgence')}
+                                        </span>
+                                    )}
+                                    {selected.source === 'online' && (
+                                        <span className="rounded bg-sky-100 px-1.5 text-xs text-sky-800">
+                                            {t('Pris en ligne')}
                                         </span>
                                     )}
                                 </div>

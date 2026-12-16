@@ -41,6 +41,7 @@ services:
         depends_on: [app]
         restart: unless-stopped
 
+    # Section 4.9: sends the appointment reminders every 5 minutes.
     scheduler:
         image: gesdoc-app
         <<: *app-env
@@ -76,6 +77,12 @@ services:
     gotenberg:
         image: gotenberg/gotenberg:8
         profiles: ['pdf']
+        restart: unless-stopped
+
+    # Antivirus for uploaded documents (docker compose --profile antivirus up -d), then set GESDOC_CLAMAV_HOST=clamav
+    clamav:
+        image: clamav/clamav:stable
+        profiles: ['antivirus']
         restart: unless-stopped
 
 volumes:

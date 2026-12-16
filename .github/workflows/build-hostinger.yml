@@ -1,0 +1,69 @@
+name: build-hostinger
+
+# After the tests pass on main, build the ready-to-deploy version and commit it
+# on the hostinger-build branch. Hostinger (Git deployment into public_html) pulls
+# that branch. GitHub never connects to the server and holds no secret for it.
+on:
+  workflow_run:
+    workflows: [tests]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-hostinger
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      # Wayfinder runs artisan during the Vite build: it needs the PHP dependencies and a throwaway key.
+      - name: Build front-end
+        run: |
+          composer install --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+          rm .env
+
+      - name: Commit on hostinger-build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin hostinger-build >/dev/null; then
+            git fetch -q origin hostinger-build
+            git worktree add -q dist FETCH_HEAD
+          else
+            git worktree add -q --orphan -b hostinger-build dist
+          fi
+          scripts/build-hostinger.sh dist
+          cd dist
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -q -m "Build de ${GITHUB_SHA::7} pour Hostinger"
+          git push origin HEAD:hostinger-build
