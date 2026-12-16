@@ -1,0 +1,22 @@
+# GesDoc on Hostinger shared hosting.
+# The branch is deployed into public_html; only the public/ folder may be reached
+# from the web. Everything else (app code, .env, storage, vendor) stays private.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS.
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Every request goes to public/ (index.php or a built asset).
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Never serve hidden files (.env, .git…), even if mod_rewrite is off.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes
