@@ -1,0 +1,22 @@
+{
+    "source": {
+        "directories": [
+            "../src"
+        ]
+    },
+    "phpUnit": {
+        "configDir": "."
+    },
+    "logs": {
+        "text": "../infection.txt"
+    },
+    "mutators": {
+        "@default": true,
+        "MBString": {
+            "settings": {
+                "mb_substr": false,
+                "mb_strlen": false
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+parameters:
+  paths:
+    - './../src'
+  layers:
+    - name: 'CoseLib'
+      collectors:
+        - type: 'classLike'
+          value: '^Cose\\'
+    - name: 'Vendors'
+      collectors:
+        - { type: 'classLike', value: '^CBOR\\' }
+        - { type: 'classLike', value: '^Brick\\' }
+        - { type: 'classLike', value: '^SpomkyLabs\\Pki\\' }
+        - { type: 'classLike', value: '^AESKW\\' }
+  ruleset:
+    CoseLib:
+      - Vendors

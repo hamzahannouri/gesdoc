@@ -1,0 +1,118 @@
+<?php
+
+namespace Laravel\Fortify\Tests;
+
+use Database\Factories\UserFactory;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
+use Orchestra\Testbench\Attributes\RequiresLaravel;
+use Orchestra\Testbench\Attributes\WithMigration;
+
+#[WithMigration]
+class VerifyEmailControllerTest extends OrchestraTestCase
+{
+    use RefreshDatabase;
+
+    public function test_the_email_can_be_verified()
+    {
+        $this->assertEmailCanBeVerified();
+    }
+
+    #[RequiresLaravel('>=13.4.0')]
+    public function test_the_email_can_be_verified_using_failed_on_unknown_fields()
+    {
+        FormRequest::failOnUnknownFields(true);
+
+        $this->assertEmailCanBeVerified();
+    }
+
+    protected function assertEmailCanBeVerified(): void
+    {
+        $user = UserFactory::new()->unverified()->create([
+            'email' => 'taylor@laravel.com',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            [
+                'id' => $user->getKey(),
+                'hash' => sha1($user->email),
+            ]
+        );
+
+        $response = $this->actingAs($user)
+            ->withSession(['url.intended' => 'http://foo.com/bar'])
+            ->get($url);
+
+        $response->assertRedirect('http://foo.com/bar');
+    }
+
+    public function test_redirected_if_email_is_already_verified()
+    {
+        Event::fake([Verified::class]);
+
+        $user = UserFactory::new()->create([
+            'email' => 'taylor@laravel.com',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            [
+                'id' => $user->getKey(),
+                'hash' => sha1('taylor@laravel.com'),
+            ]
+        );
+
+        $response = $this->actingAs($user)->get($url);
+
+        $response->assertStatus(302);
+        Event::assertNotDispatched(Verified::class);
+    }
+
+    public function test_email_is_not_verified_if_id_does_not_match()
+    {
+        $user = UserFactory::new()->unverified()->create([
+            'email' => 'taylor@laravel.com',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            [
+                'id' => $user->getKey() + 1,
+                'hash' => sha1('taylor@laravel.com'),
+            ]
+        );
+
+        $response = $this->actingAs($user)->get($url);
+
+        $response->assertStatus(403);
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_email_is_not_verified_if_email_does_not_match()
+    {
+        $user = UserFactory::new()->unverified()->create([
+            'email' => 'taylor@laravel.com',
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            [
+                'id' => $user->getKey(),
+                'hash' => sha1('abigail@laravel.com'),
+            ]
+        );
+
+        $response = $this->actingAs($user)->get($url);
+
+        $response->assertStatus(403);
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+}

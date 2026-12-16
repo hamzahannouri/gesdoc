@@ -1,0 +1,8 @@
+.env
+/storage/*.key
+/storage/app/.app_key
+/public/hot
+/public/storage
+/bootstrap/cache/config.php
+/bootstrap/cache/routes-*.php
+/bootstrap/cache/events.php
