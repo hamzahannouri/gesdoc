@@ -20,7 +20,26 @@ type PatientData = Record<string, string | null> & {
     consent_reminders_at?: string | null;
 };
 
-type Props = { patient: PatientData | null; prefill: Record<string, string> };
+type Organism = {
+    id: number;
+    code: string;
+    name: string;
+    name_ar: string | null;
+    kind: string;
+};
+
+type Props = {
+    patient: PatientData | null;
+    prefill: Record<string, string>;
+    organisms: Organism[];
+};
+
+const KIND_OF: Record<string, string> = {
+    amo_cnss: 'amo',
+    cnops: 'amo',
+    mutuelle: 'mutuelle',
+    assurance: 'assurance',
+};
 
 const FIELDS = [
     'last_name',
@@ -44,7 +63,10 @@ const FIELDS = [
     'coverage_type',
     'coverage_organism',
     'coverage_number',
+    'insurance_organism_id',
     'admin_notes',
+    'reminder_channel',
+    'preferred_language',
 ] as const;
 
 function age(birth: string): number | null {
@@ -64,13 +86,22 @@ function age(birth: string): number | null {
     return a;
 }
 
-export default function PatientForm({ patient, prefill }: Props) {
+export default function PatientForm({ patient, prefill, organisms }: Props) {
     const t = useT();
     const initial = Object.fromEntries(
-        FIELDS.map((f) => [f, (patient?.[f] as string) ?? prefill[f] ?? '']),
+        FIELDS.map((f) => [
+            f,
+            patient?.[f] != null ? String(patient[f]) : (prefill[f] ?? ''),
+        ]),
     ) as Record<(typeof FIELDS)[number], string>;
     if (!initial.sex) {
         initial.sex = 'F';
+    }
+    if (!initial.reminder_channel) {
+        initial.reminder_channel = 'sms';
+    }
+    if (!initial.preferred_language) {
+        initial.preferred_language = 'fr';
     }
     if (!initial.coverage_type) {
         initial.coverage_type = 'none';
@@ -315,9 +346,14 @@ export default function PatientForm({ patient, prefill }: Props) {
                             >
                                 <NativeSelect
                                     value={data.coverage_type}
-                                    onChange={(e) =>
-                                        setData('coverage_type', e.target.value)
-                                    }
+                                    onChange={(e) => {
+                                        const v = e.target.value;
+                                        setData((d) => ({
+                                            ...d,
+                                            coverage_type: v,
+                                            insurance_organism_id: '',
+                                        }));
+                                    }}
                                 >
                                     {Object.entries(COVERAGE_LABELS).map(
                                         ([k, v]) => (
@@ -328,10 +364,43 @@ export default function PatientForm({ patient, prefill }: Props) {
                                     )}
                                 </NativeSelect>
                             </Field>
-                            {data.coverage_type !== 'none' &&
-                                text('coverage_organism', 'Organisme')}
+                            {data.coverage_type !== 'none' && (
+                                <Field
+                                    label={t('Organisme')}
+                                    error={errors.insurance_organism_id}
+                                >
+                                    <NativeSelect
+                                        value={data.insurance_organism_id}
+                                        onChange={(e) =>
+                                            setData(
+                                                'insurance_organism_id',
+                                                e.target.value,
+                                            )
+                                        }
+                                    >
+                                        <option value="">{t('Choisir')}</option>
+                                        {organisms
+                                            .filter(
+                                                (o) =>
+                                                    o.kind ===
+                                                    KIND_OF[data.coverage_type],
+                                            )
+                                            .map((o) => (
+                                                <option key={o.id} value={o.id}>
+                                                    {o.name}
+                                                </option>
+                                            ))}
+                                    </NativeSelect>
+                                </Field>
+                            )}
                             {data.coverage_type !== 'none' &&
                                 text('coverage_number', "N° d'immatriculation")}
+                            {(data.coverage_type === 'mutuelle' ||
+                                data.coverage_type === 'assurance') &&
+                                text(
+                                    'coverage_organism',
+                                    'Nom de la mutuelle ou assurance',
+                                )}
                         </div>
                     </Panel>
                     <Panel title={t('Consentements et notes')}>
@@ -372,6 +441,49 @@ export default function PatientForm({ patient, prefill }: Props) {
                                     )}
                                 </span>
                             </label>
+                            {data.consent_reminders && (
+                                <div className="grid grid-cols-2 gap-3">
+                                    <Field
+                                        label={t('Rappels par')}
+                                        error={errors.reminder_channel}
+                                    >
+                                        <NativeSelect
+                                            value={data.reminder_channel}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'reminder_channel',
+                                                    e.target.value,
+                                                )
+                                            }
+                                        >
+                                            <option value="sms">SMS</option>
+                                            <option value="whatsapp">
+                                                WhatsApp
+                                            </option>
+                                            <option value="email">
+                                                {t('E-mail')}
+                                            </option>
+                                        </NativeSelect>
+                                    </Field>
+                                    <Field
+                                        label={t('Langue des messages')}
+                                        error={errors.preferred_language}
+                                    >
+                                        <NativeSelect
+                                            value={data.preferred_language}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'preferred_language',
+                                                    e.target.value,
+                                                )
+                                            }
+                                        >
+                                            <option value="fr">Français</option>
+                                            <option value="ar">العربية</option>
+                                        </NativeSelect>
+                                    </Field>
+                                </div>
+                            )}
                             <Field
                                 label={t('Notes administratives')}
                                 error={errors.admin_notes}

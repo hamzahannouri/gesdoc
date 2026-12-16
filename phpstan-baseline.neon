@@ -133,6 +133,96 @@ parameters:
 			path: app/Http/Controllers/AgendaController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\Patient\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Patient\>\:\:\$insurance_organism_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AmoController\:\:careSheet\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AmoController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AmoController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AmoController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Pagination\\AbstractPaginator\<int,App\\Models\\PriorAuthorization\>\:\:through\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Pagination\\AbstractPaginator\<int,App\\Models\\PriorAuthorization\>\:\:through\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/AmoController.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/AppointmentAnswerController.php
+
+		-
+			message: '#^Cannot call method setTimezone\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/AppointmentAnswerController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AppointmentAnswerController\:\:answer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AppointmentAnswerController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AppointmentAnswerController\:\:page\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AppointmentAnswerController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AppointmentAnswerController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AppointmentAnswerController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\AppointmentType\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\AppointmentType\>\:\:\$duration_minutes\.$#'
 			identifier: property.notFound
 			count: 1
@@ -211,9 +301,27 @@ parameters:
 			path: app/Http/Controllers/AppointmentController.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/BillingController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/BillingController.php
+
+		-
 			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 7
+			path: app/Http/Controllers/BillingController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
 			path: app/Http/Controllers/BillingController.php
 
 		-
@@ -224,6 +332,12 @@ parameters:
 
 		-
 			message: '#^Method App\\Http\\Controllers\\BillingController\:\:checkout\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/BillingController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\BillingController\:\:claim\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/BillingController.php
@@ -365,6 +479,42 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/CabinetSwitchController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InsuranceOrganism\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InsuranceOrganism\>\:\:\$active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Console/OrganismController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InsuranceOrganism\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InsuranceOrganism\>\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Console/OrganismController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\InsuranceOrganism\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InsuranceOrganism\>\:\:fill\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Console/OrganismController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Console\\OrganismController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Console/OrganismController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Console\\OrganismController\:\:save\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Console/OrganismController.php
+
+		-
+			message: '#^Parameter \#2 \$subject of static method App\\Services\\Audit\:\:log\(\) expects Illuminate\\Database\\Eloquent\\Model\|null, App\\Models\\InsuranceOrganism\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InsuranceOrganism\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Console/OrganismController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Act\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Act\>\:\:\$code\.$#'
@@ -523,6 +673,12 @@ parameters:
 			path: app/Http/Controllers/DashboardController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\DictationController\:\:transcribe\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/DictationController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\DocumentTemplate\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DocumentTemplate\>\:\:\$body\.$#'
 			identifier: property.notFound
 			count: 1
@@ -637,6 +793,150 @@ parameters:
 			path: app/Http/Controllers/ExpenseController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\LabTest\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\LabTest\>\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LabTest\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\LabTest\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toReference\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:units\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Cannot assign new offset to array\|string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LabController\:\:flag\(\) has parameter \$range with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LabController\:\:latestKey\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LabController\:\:patientData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LabController\:\:saveTarget\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LabController\:\:saveTest\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LabController\:\:settingsProps\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LabController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\LabController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{code\: string, name\: string, value\: float, unit\: string, sampled_on\: mixed, flag\: string\|null\}, Closure\(App\\Models\\LabResult\)\: array\{code\: string, name\: string, value\: float, unit\: string, sampled_on\: mixed, flag\: string\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, lab_test_id\: int\<0, max\>, sampled_on\: mixed, value\: float, unit\: string, value_ref\: float, file\: array\{id\: int\<1, max\>, title\: mixed\}\|null, entered_by\: mixed, entered_at\: string, history\: array\{\}\|string\}, Closure\(App\\Models\\LabResult\)\: array\{id\: int\<0, max\>, lab_test_id\: int\<0, max\>, sampled_on\: mixed, value\: float, unit\: string, value_ref\: float, file\: array\{id\: int\<1, max\>, title\: mixed\}\|null, entered_by\: mixed, entered_at\: string, history\: array\{\}\|string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortBy\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\LabResult\)\: int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Http/Controllers/LabController.php
+
+		-
 			message: '#^Method App\\Http\\Controllers\\LocaleController\:\:__invoke\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -697,6 +997,36 @@ parameters:
 			path: app/Http/Controllers/OfflineController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\InsuranceOrganism\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InsuranceOrganism\>\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InsuranceOrganism\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InsuranceOrganism\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InsuranceOrganism\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InsuranceOrganism\>\:\:\$kind\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\InsuranceOrganism\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\InsuranceOrganism\>\:\:coverageType\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
 			identifier: method.notFound
 			count: 2
@@ -705,7 +1035,7 @@ parameters:
 		-
 			message: '#^Cannot call method toDateString\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 3
 			path: app/Http/Controllers/PatientController.php
 
 		-
@@ -717,6 +1047,18 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\PatientController\:\:archive\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PatientController\:\:coverage\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PatientController\:\:coverage\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: app/Http/Controllers/PatientController.php
 
@@ -811,6 +1153,18 @@ parameters:
 			path: app/Http/Controllers/PatientController.php
 
 		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, category\: string, title\: string, document_date\: mixed, mime\: string, size\: int\<0, max\>, scan_status\: string, uploaded_by\: mixed\}, Closure\(App\\Models\\PatientFile\)\: array\{id\: int\<0, max\>, category\: string, title\: string, document_date\: mixed, mime\: string, size\: int\<0, max\>, scan_status\: string, uploaded_by\: mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
 			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Consultation\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: method.unresolvableReturnType
 			count: 1
@@ -818,6 +1172,12 @@ parameters:
 
 		-
 			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\MedicalHistory\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: method.unresolvableReturnType
 			count: 1
 			path: app/Http/Controllers/PatientController.php
@@ -839,6 +1199,126 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/PatientController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PatientFileController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$size\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PatientFileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PatientFileController\:\:content\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PatientFileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PatientFileController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PatientFileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PatientFileController\:\:link\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PatientFileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PatientFileController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PatientFileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PatientFileController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PatientFileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:booking\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:code\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:editMove\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:hold\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:mine\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:move\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:pending\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:requestMine\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:resend\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:verify\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:view\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PortalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PortalController\:\:view\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/PortalController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Prescription\:\:\$verify_token\.$#'
@@ -967,6 +1447,84 @@ parameters:
 			path: app/Http/Controllers/PrescriptionController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\Patient\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Patient\>\:\:\$consent_reminders_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$consent_reminders_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$starts_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ReminderController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ReminderController\:\:saveSettings\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ReminderController\:\:settingsProps\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ReminderController\:\:storeFollowUp\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ReminderController\:\:updateFollowUp\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\FollowUpReminder\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\ReminderController\:\:\$reminders is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\FollowUpReminder\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/ReminderController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Act\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Act\>\:\:\$price_cents\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1027,6 +1585,12 @@ parameters:
 			path: app/Http/Controllers/SettingsController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\SettingsController\:\:portalProps\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/SettingsController.php
+
+		-
 			message: '#^Method App\\Http\\Controllers\\SettingsController\:\:saveAct\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1034,6 +1598,18 @@ parameters:
 
 		-
 			message: '#^Method App\\Http\\Controllers\\SettingsController\:\:saveAppointmentType\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SettingsController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SettingsController\:\:saveConvention\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/SettingsController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SettingsController\:\:savePortal\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/SettingsController.php
@@ -1147,6 +1723,174 @@ parameters:
 			path: app/Http/Controllers/SettingsController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\StatsController\:\:export\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StatsController\:\:filters\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StatsController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StatsController\:\:print\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Parameter \#2 \$rows of method App\\Support\\SimpleXlsx\:\:addSheet\(\) expects list\<list\<bool\|float\|int\|string\|null\>\>, non\-empty\-array\<array\{\(array\|string\), \(array\|string\), \(array\|string\), \(array\|string\), \(array\|string\)\}\|array\{mixed, mixed, mixed, mixed, float\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Parameter \#2 \$rows of method App\\Support\\SimpleXlsx\:\:addSheet\(\) expects list\<list\<bool\|float\|int\|string\|null\>\>, non\-empty\-array\<array\{\(array\|string\), \(array\|string\), \(array\|string\), \(array\|string\)\}\|array\{mixed, mixed, mixed, float\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Parameter \#2 \$rows of method App\\Support\\SimpleXlsx\:\:addSheet\(\) expects list\<list\<bool\|float\|int\|string\|null\>\>, non\-empty\-array\<array\{\(array\|string\), \(array\|string\), \(array\|string\)\}\|array\{mixed, mixed, float\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Parameter \#2 \$rows of method App\\Support\\SimpleXlsx\:\:addSheet\(\) expects list\<list\<bool\|float\|int\|string\|null\>\>, non\-empty\-array\<array\{\}\|array\{0\: mixed, 1\: mixed, 2\?\: mixed\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 8
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 8
+			path: app/Http/Controllers/StatsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$expires_on\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lot_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StockController\:\:adjust\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StockController\:\:discard\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StockController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StockController\:\:receive\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StockController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StockController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StockController\:\:use\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\StockController\:\:validated\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, kind\: string, quantity\: int, reason\: string\|null, lot\: mixed, user\: mixed, created_at\: string\}, Closure\(App\\Models\\StockMovement\)\: array\{id\: int\<0, max\>, kind\: string, quantity\: int, reason\: string\|null, lot\: mixed, user\: mixed, created_at\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, lot_number\: string\|null, expires_on\: mixed, received_on\: mixed, quantity\: int, expired\: bool\}, Closure\(App\\Models\\StockLot\)\: array\{id\: int\<0, max\>, lot_number\: string\|null, expires_on\: mixed, received_on\: mixed, quantity\: int, expired\: bool\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:first\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\StockLot\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:contains\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|Illuminate\\Database\\Eloquent\\Model\|int\|string, Closure\(App\\Models\\StockLot\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StockController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: app/Http/Controllers/StockController.php
+
+		-
 			message: '#^Cannot call method copy\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -1213,6 +1957,18 @@ parameters:
 			path: app/Http/Controllers/WaitingRoomController.php
 
 		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Http/Middleware/SetCurrentCabinet.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: app/Http/Middleware/SetCurrentCabinet.php
+
+		-
 			message: '#^Using nullsafe property access "\?\-\>locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1249,10 +2005,154 @@ parameters:
 			path: app/Models/Cabinet.php
 
 		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Plan\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Cabinet.php
+
+		-
+			message: '#^Method App\\Models\\CabinetConvention\:\:organism\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CabinetConvention.php
+
+		-
 			message: '#^Cannot call method copy\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Models/Consultation.php
+
+		-
+			message: '#^Method App\\Models\\FollowUpReminder\:\:doctor\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/FollowUpReminder.php
+
+		-
+			message: '#^Method App\\Models\\FollowUpReminder\:\:patient\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/FollowUpReminder.php
+
+		-
+			message: '#^Method App\\Models\\InsuranceOrganism\:\:options\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/InsuranceOrganism.php
+
+		-
+			message: '#^Method App\\Models\\InsuranceOrganism\:\:scopeActive\(\) has parameter \$q with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/InsuranceOrganism.php
+
+		-
+			message: '#^Method App\\Models\\InsuranceOrganism\:\:scopeActive\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/InsuranceOrganism.php
+
+		-
+			message: '#^Method App\\Models\\Invoice\:\:organism\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Invoice.php
+
+		-
+			message: '#^Method App\\Models\\LabResult\:\:enteredBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LabResult.php
+
+		-
+			message: '#^Method App\\Models\\LabResult\:\:file\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LabResult.php
+
+		-
+			message: '#^Method App\\Models\\LabResult\:\:test\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LabResult.php
+
+		-
+			message: '#^Method App\\Models\\LabTest\:\:rangeFor\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Method App\\Models\\LabTest\:\:units\(\) should return list\<string\> but returns non\-empty\-array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Offset ''factor'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Offset ''high'' on non\-falsy\-string in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Offset ''low'' on non\-falsy\-string in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Offset ''max_age'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Offset ''min_age'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Offset ''sex'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\*NEVER\*, \*NEVER\*\>\|iterable\<\*NEVER\*, \*NEVER\*\>\|null, array\{\}\|string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 2
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 3
+			path: app/Models/LabTest.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 3
+			path: app/Models/LabTest.php
 
 		-
 			message: '#^Argument of an invalid type array\|string supplied for foreach, only iterables are supported\.$#'
@@ -1276,6 +2176,24 @@ parameters:
 			message: '#^Cannot access property \$age on string\.$#'
 			identifier: property.nonObject
 			count: 2
+			path: app/Models/Patient.php
+
+		-
+			message: '#^Method App\\Models\\Patient\:\:files\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Patient.php
+
+		-
+			message: '#^Method App\\Models\\Patient\:\:labResults\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Patient.php
+
+		-
+			message: '#^Method App\\Models\\Patient\:\:organism\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
 			path: app/Models/Patient.php
 
 		-
@@ -1303,6 +2221,24 @@ parameters:
 			path: app/Models/Patient.php
 
 		-
+			message: '#^Method App\\Models\\PatientFile\:\:patient\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PatientFile.php
+
+		-
+			message: '#^Method App\\Models\\PatientFile\:\:uploader\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PatientFile.php
+
+		-
+			message: '#^Method App\\Models\\PerformedAct\:\:act\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PerformedAct.php
+
+		-
 			message: '#^Method App\\Models\\PerformedAct\:\:scopeUnbilled\(\) has parameter \$q with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
@@ -1313,6 +2249,84 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/PerformedAct.php
+
+		-
+			message: '#^Method App\\Models\\PrescriptionLine\:\:medication\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PrescriptionLine.php
+
+		-
+			message: '#^Cannot call method diffInDays\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/PriorAuthorization.php
+
+		-
+			message: '#^Method App\\Models\\PriorAuthorization\:\:doctor\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PriorAuthorization.php
+
+		-
+			message: '#^Method App\\Models\\PriorAuthorization\:\:organism\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PriorAuthorization.php
+
+		-
+			message: '#^Method App\\Models\\PriorAuthorization\:\:patient\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PriorAuthorization.php
+
+		-
+			message: '#^Method App\\Models\\ReminderMessage\:\:appointment\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ReminderMessage.php
+
+		-
+			message: '#^Method App\\Models\\ReminderMessage\:\:patient\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ReminderMessage.php
+
+		-
+			message: '#^Method App\\Models\\StockItem\:\:lots\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/StockItem.php
+
+		-
+			message: '#^Method App\\Models\\StockItem\:\:movements\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/StockItem.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/StockLot.php
+
+		-
+			message: '#^Method App\\Models\\StockLot\:\:item\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/StockLot.php
+
+		-
+			message: '#^Method App\\Models\\StockMovement\:\:lot\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/StockMovement.php
+
+		-
+			message: '#^Method App\\Models\\StockMovement\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/StockMovement.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$current_cabinet_id\.$#'
@@ -1349,6 +2363,180 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: app/Services/Audit.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Portal/PortalService.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Portal/PortalService.php
+
+		-
+			message: '#^Method App\\Services\\Portal\\PortalService\:\:hours\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Portal/PortalService.php
+
+		-
+			message: '#^Method App\\Services\\Portal\\PortalService\:\:matchPatient\(\) has parameter \$identity with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Portal/PortalService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$consent_reminders_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Reminders/ReminderService.php
+
+		-
+			message: '#^Cannot call method setTimezone\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Reminders/ReminderService.php
+
+		-
+			message: '#^Method App\\Services\\Reminders\\ReminderService\:\:candidates\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Services/Reminders/ReminderService.php
+
+		-
+			message: '#^Method App\\Services\\Reminders\\ReminderService\:\:newMessage\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Reminders/ReminderService.php
+
+		-
+			message: '#^Method App\\Services\\Reminders\\ReminderService\:\:render\(\) has parameter \$vars with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Reminders/ReminderService.php
+
+		-
+			message: '#^Parameter \#1 \$patient of method App\\Services\\Reminders\\ReminderService\:\:newMessage\(\) expects App\\Models\\Patient, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Reminders/ReminderService.php
+
+		-
+			message: '#^Parameter \#3 \$patient of method App\\Services\\Reminders\\ReminderService\:\:render\(\) expects App\\Models\\Patient, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Reminders/ReminderService.php
+
+		-
+			message: '#^Cannot call method diffInYears\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Method App\\Services\\Stats\\StatsService\:\:bandLabel\(\) has parameter \$b with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Method App\\Services\\Stats\\StatsService\:\:demographics\(\) has parameter \$patientIds with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Method App\\Services\\Stats\\StatsService\:\:demographics\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Method App\\Services\\Stats\\StatsService\:\:diagnoses\(\) has parameter \$consultations with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Method App\\Services\\Stats\\StatsService\:\:diagnoses\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Method App\\Services\\Stats\\StatsService\:\:report\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Offset ''F''\|''M'' might not exist on non\-empty\-array\{M\?\: int, F\?\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Services/Stats/StatsService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lot_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Stock/StockService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Stock/StockService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Stock\\StockService\:\:locked\(\) expects App\\Models\\StockItem, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Stock/StockService.php
+
+		-
+			message: '#^Parameter \#2 \$lot of method App\\Services\\Stock\\StockService\:\:movement\(\) expects App\\Models\\StockLot, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Stock/StockService.php
+
+		-
+			message: '#^Parameter \#4 \$quantity of method App\\Services\\Stock\\StockService\:\:movement\(\) expects int, float\|int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Stock/StockService.php
+
+		-
+			message: '#^Template type T of method App\\Services\\Stock\\StockService\:\:locked\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: app/Services/Stock/StockService.php
+
+		-
+			message: '#^Method App\\Support\\SimpleXlsx\:\:sheetXml\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/SimpleXlsx.php
 
 		-
 			message: '#^Parameter \#2 \$offset of function substr expects int, int\<0, max\>\|false given\.$#'

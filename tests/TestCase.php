@@ -21,7 +21,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function makeCabinet(string $name = ''): Cabinet
     {
-        return Cabinet::create(['name' => $name ?: 'Cabinet '.Str::random(5), 'city' => 'Casablanca', 'settings' => []]);
+        return Cabinet::create(['name' => $name ?: 'Cabinet '.Str::random(5), 'city' => 'Casablanca', 'settings' => [], 'onboarded_at' => now()]);
     }
 
     /** A user with an active membership in the cabinet (a new cabinet when none is given). */

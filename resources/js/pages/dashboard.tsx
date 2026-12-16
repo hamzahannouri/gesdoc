@@ -36,7 +36,12 @@ type Props = {
     }[];
     counts: Record<string, number>;
     cashToday: Record<string, number> | null;
-    alerts: { type: 'info' | 'warning'; message: string; count?: number }[];
+    alerts: {
+        type: 'info' | 'warning';
+        message: string;
+        count?: number;
+        href?: string;
+    }[];
 };
 
 export default function Dashboard({
@@ -106,7 +111,16 @@ export default function Dashboard({
                                 ) : (
                                     <Info className="size-4" />
                                 )}
-                                {t(a.message, { count: a.count ?? 0 })}
+                                {a.href ? (
+                                    <Link
+                                        href={a.href}
+                                        className="underline-offset-2 hover:underline"
+                                    >
+                                        {t(a.message, { count: a.count ?? 0 })}
+                                    </Link>
+                                ) : (
+                                    t(a.message, { count: a.count ?? 0 })
+                                )}
                             </div>
                         ))}
                     </div>
@@ -192,14 +206,27 @@ export default function Dashboard({
 
                     {cashToday && (
                         <Panel
-                            title={t('Encaissements du jour')}
+                            title={
+                                can('billing.read')
+                                    ? t('Encaissements du jour')
+                                    : t('Mes encaissements du jour')
+                            }
                             actions={
-                                <Link
-                                    href="/caisse"
-                                    className="text-sm text-primary"
-                                >
-                                    {t('Caisse')}
-                                </Link>
+                                can('billing.read') ? (
+                                    <Link
+                                        href="/caisse"
+                                        className="text-sm text-primary"
+                                    >
+                                        {t('Caisse')}
+                                    </Link>
+                                ) : (
+                                    <Link
+                                        href="/statistiques"
+                                        className="text-sm text-primary"
+                                    >
+                                        {t('Mes statistiques')}
+                                    </Link>
+                                )
                             }
                         >
                             <ul className="space-y-1 text-sm">

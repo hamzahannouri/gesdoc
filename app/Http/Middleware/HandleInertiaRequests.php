@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Http\Controllers\BrandingController;
+use App\Http\Controllers\DictationController;
 use App\Models\Cabinet;
 use App\Support\CurrentCabinet;
 use Illuminate\Http\Request;
@@ -52,6 +53,7 @@ class HandleInertiaRequests extends Middleware
                 'timezone' => $current->cabinet()->timezone,
                 'metier' => $current->cabinet()->metier,
                 'modules' => $current->cabinet()->modules(),
+                'dictation' => DictationController::mode($current),
             ] : null,
             // Separate key: some pages pass their own `cabinet` prop, which would hide these.
             'cabinet_branding' => $current->cabinet() ? [

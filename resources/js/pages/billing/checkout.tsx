@@ -33,7 +33,9 @@ type Props = {
         phone: string | null;
         coverage_type: string;
         coverage_organism: string | null;
+        coverage_number: string | null;
     };
+    convention: { organism: string; rate: number } | null;
     acts: PerformedAct[];
     openInvoices: InvoiceSummary[];
     session: CashSessionInfo | null;
@@ -45,6 +47,7 @@ type PayLine = { amount: string; method: string; reference: string };
 
 export default function Checkout({
     patient,
+    convention,
     acts,
     openInvoices,
     session,
@@ -60,6 +63,7 @@ export default function Checkout({
     const [payLines, setPayLines] = useState<PayLine[]>([]);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
+    const [thirdParty, setThirdParty] = useState(false);
 
     const subtotal = useMemo(
         () =>
@@ -70,6 +74,11 @@ export default function Checkout({
     );
     const discountCents = discount ? toCents(discount) : 0;
     const total = Math.max(0, subtotal - discountCents);
+    const organismShare =
+        thirdParty && convention
+            ? Math.round((total * convention.rate) / 100)
+            : 0;
+    const patientShare = total - organismShare;
     const paying = payLines.reduce(
         (s, p) => s + (p.amount ? toCents(p.amount) : 0),
         0,
@@ -78,7 +87,11 @@ export default function Checkout({
     // Default: pay everything in cash, once the cash desk is open.
     const startPayment = () =>
         setPayLines([
-            { amount: String(total / 100), method: 'cash', reference: '' },
+            {
+                amount: String(patientShare / 100),
+                method: 'cash',
+                reference: '',
+            },
         ]);
 
     const toggle = (id: number) =>
@@ -94,6 +107,7 @@ export default function Checkout({
                 act_ids: selected,
                 discount_cents: discountCents || null,
                 discount_reason: discountReason || null,
+                third_party: thirdParty,
                 payments: payLines
                     .filter((p) => p.amount)
                     .map((p) => ({
@@ -108,6 +122,7 @@ export default function Checkout({
                     setPayLines([]);
                     setDiscount('');
                     setDiscountReason('');
+                    setThirdParty(false);
                     setErrors({});
                 },
                 onFinish: () => setBusy(false),
@@ -235,10 +250,53 @@ export default function Checkout({
                                 </Field>
                             </div>
                             <Row
-                                label={t('Total à payer')}
+                                label={t('Total')}
                                 value={money(total)}
-                                strong
+                                strong={!thirdParty}
                             />
+                            {convention && (
+                                <div className="grid gap-1 rounded-md border p-2">
+                                    <label className="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            checked={thirdParty}
+                                            onChange={(e) => {
+                                                setThirdParty(e.target.checked);
+                                                setPayLines([]);
+                                            }}
+                                        />
+                                        {t('Tiers payant :organism (:rate %)', {
+                                            organism: convention.organism,
+                                            rate: String(convention.rate),
+                                        })}
+                                    </label>
+                                    {thirdParty && !patient.coverage_number && (
+                                        <p className="text-xs text-destructive">
+                                            {t(
+                                                "Renseignez le numéro d'immatriculation du patient avant le tiers payant.",
+                                            )}
+                                        </p>
+                                    )}
+                                    {thirdParty && (
+                                        <Row
+                                            label={t('Part organisme')}
+                                            value={money(organismShare)}
+                                        />
+                                    )}
+                                    {errors.third_party && (
+                                        <p className="text-xs text-destructive">
+                                            {errors.third_party}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+                            {thirdParty && (
+                                <Row
+                                    label={t('Reste à charge du patient')}
+                                    value={money(patientShare)}
+                                    strong
+                                />
+                            )}
 
                             {session && can('billing.write') && (
                                 <div className="grid gap-2 border-t pt-3">
@@ -365,7 +423,7 @@ export default function Checkout({
                                                             amount: String(
                                                                 Math.max(
                                                                     0,
-                                                                    total -
+                                                                    patientShare -
                                                                         paying,
                                                                 ) / 100,
                                                             ),
@@ -385,7 +443,10 @@ export default function Checkout({
                                             <Row
                                                 label={t('Reste dû')}
                                                 value={money(
-                                                    Math.max(0, total - paying),
+                                                    Math.max(
+                                                        0,
+                                                        patientShare - paying,
+                                                    ),
                                                 )}
                                             />
                                         </>

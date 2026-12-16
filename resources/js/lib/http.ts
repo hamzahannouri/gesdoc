@@ -82,3 +82,29 @@ export function qs(
 
     return str ? `?${str}` : '';
 }
+
+/** Multipart upload outside Inertia (file previews). */
+export async function postForm<T>(url: string, form: FormData): Promise<T> {
+    const res = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-XSRF-TOKEN': xsrfToken(),
+        },
+        body: form,
+    });
+    if (res.status === 401 || res.status === 419) {
+        window.location.href = '/login';
+        throw new HttpError(res.status, { message: 'Session expirée' });
+    }
+    const data = res.headers.get('content-type')?.includes('application/json')
+        ? await res.json()
+        : {};
+    if (!res.ok) {
+        throw new HttpError(res.status, data);
+    }
+
+    return data as T;
+}

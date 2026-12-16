@@ -43,6 +43,7 @@ jobs:
         with:
           php-version: '8.3'
           tools: composer:v2
+          extensions: pdo_pgsql, pgsql, redis
           coverage: none
 
       - name: Setup Node

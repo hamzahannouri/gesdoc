@@ -15,14 +15,17 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // The patient portal (lot 3) may already have added the slug column.
+        if (! Schema::hasColumn('cabinets', 'slug')) {
+            Schema::table('cabinets', fn (Blueprint $table) => $table->string('slug', 60)->nullable()->unique());
+        }
         Schema::table('cabinets', function (Blueprint $table) {
-            $table->string('slug', 60)->nullable()->unique()->after('name');
             $table->string('login_background_path')->nullable()->after('logo_path');
             $table->string('brand_color', 7)->nullable()->after('login_background_path');
         });
 
-        $taken = [];
-        foreach (DB::table('cabinets')->orderBy('id')->get(['id', 'name']) as $cabinet) {
+        $taken = DB::table('cabinets')->whereNotNull('slug')->pluck('slug')->all();
+        foreach (DB::table('cabinets')->whereNull('slug')->orderBy('id')->get(['id', 'name']) as $cabinet) {
             $base = Str::slug($cabinet->name) ?: 'cabinet';
             $base = Str::limit($base, 50, '');
             $slug = $base;
@@ -37,8 +40,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('cabinets', function (Blueprint $table) {
-            $table->dropUnique(['slug']);
-            $table->dropColumn(['slug', 'login_background_path', 'brand_color']);
+            $table->dropColumn(['login_background_path', 'brand_color']);
         });
     }
 };

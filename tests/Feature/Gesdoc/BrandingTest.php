@@ -25,7 +25,7 @@ class BrandingTest extends TestCase
         $this->assertSame('cabinet-dr-alami', $a->slug);
         $this->assertSame('cabinet-dr-alami-2', $b->slug);
         $this->assertSame('cabinet-plateforme', $c->slug);
-        $this->assertSame(url('/c/cabinet-dr-alami'), $a->loginUrl());
+        $this->assertSame(url('/c/cabinet-dr-alami/connexion'), $a->loginUrl());
     }
 
     public function test_cabinet_login_page_shows_only_the_cabinet_branding(): void
@@ -33,7 +33,7 @@ class BrandingTest extends TestCase
         $cabinet = $this->makeCabinet('Cabinet Lumière');
         $cabinet->update(['brand_color' => '#123456', 'phone' => '+212600000001']);
 
-        $this->get("/c/{$cabinet->slug}")->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/c/{$cabinet->slug}/connexion")->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
             ->component('auth/login')
             ->where('brand.name', 'Cabinet Lumière')
             ->where('brand.slug', $cabinet->slug)
@@ -41,7 +41,7 @@ class BrandingTest extends TestCase
             ->where('brand.logo_url', null)
             ->missing('brand.phone'));
 
-        $this->get('/c/inconnu')->assertNotFound();
+        $this->get('/c/inconnu/connexion')->assertNotFound();
         // The generic page is not tied to the last cabinet visited.
         $this->get('/login')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->where('brand', null));
     }
@@ -53,7 +53,7 @@ class BrandingTest extends TestCase
         $user = $this->member('collaborateur', $first, ['password' => 'secret-pass-123']);
         Membership::create(['cabinet_id' => $second->id, 'user_id' => $user->id, 'role' => 'collaborateur', 'is_active' => true]);
 
-        $this->get("/c/{$second->slug}");
+        $this->get("/c/{$second->slug}/connexion");
         $this->post('/login', ['email' => $user->email, 'password' => 'secret-pass-123'])->assertRedirect();
 
         $this->assertAuthenticatedAs($user);
@@ -66,7 +66,7 @@ class BrandingTest extends TestCase
         $other = $this->makeCabinet('Autre cabinet');
         $user = $this->member('titulaire', $mine, ['password' => 'secret-pass-123']);
 
-        $this->get("/c/{$other->slug}");
+        $this->get("/c/{$other->slug}/connexion");
         $this->post('/login', ['email' => $user->email, 'password' => 'secret-pass-123']);
 
         $this->assertSame($mine->id, $user->fresh()->current_cabinet_id);
@@ -77,7 +77,7 @@ class BrandingTest extends TestCase
         $cabinet = $this->makeCabinet('Retour');
         $user = $this->member('titulaire', $cabinet);
 
-        $this->actingAs($user)->post('/logout')->assertRedirect("/c/{$cabinet->slug}");
+        $this->actingAs($user)->post('/logout')->assertRedirect("/c/{$cabinet->slug}/connexion");
     }
 
     public function test_titulaire_uploads_logo_and_background_which_are_served_publicly(): void
@@ -103,7 +103,7 @@ class BrandingTest extends TestCase
         auth()->logout();
         $this->get('/c/clinique-atlas/logo')->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->get('/c/clinique-atlas/fond')->assertOk();
-        $this->get('/c/clinique-atlas')->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get('/c/clinique-atlas/connexion')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('brand.logo_url', $cabinet->logoUrl())
             ->where('brand.background_url', $cabinet->backgroundUrl()));
 

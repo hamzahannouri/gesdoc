@@ -1,29 +1,55 @@
 <?php
 
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\AmoController;
+use App\Http\Controllers\AppointmentAnswerController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BrandingController;
 use App\Http\Controllers\CabinetSwitchController;
+use App\Http\Controllers\Console\OrganismController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DictationController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\LabController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\OfflineController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\PatientFileController;
 use App\Http\Controllers\Platform\PlatformCabinetController;
 use App\Http\Controllers\Platform\PlatformController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PrescriptionController;
+use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StatsController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\WaitingRoomController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('locale', LocaleController::class)->name('locale.update');
 Route::get('verifier/{token}', [VerificationController::class, 'show'])->middleware('throttle:30,1')->name('verify.show');
+Route::get('r/{token}', [AppointmentAnswerController::class, 'show'])->middleware('throttle:30,1')->name('appointments.answer');
+Route::post('r/{token}', [AppointmentAnswerController::class, 'answer'])->middleware('throttle:10,1')->name('appointments.answer.store');
+Route::get('r/{token}/deplacer', [PortalController::class, 'editMove'])->middleware('throttle:30,1')->name('appointments.move');
+Route::post('r/{token}/deplacer', [PortalController::class, 'move'])->middleware('throttle:10,1')->name('appointments.move.store');
+
+// 4.14 Patient portal: public page, online booking, the patient's own appointments.
+Route::prefix('c/{slug}')->group(function () {
+    Route::get('/', [PortalController::class, 'show'])->middleware('throttle:60,1')->name('portal.show');
+    Route::get('rdv', [PortalController::class, 'booking'])->middleware('throttle:60,1')->name('portal.book');
+    Route::post('rdv', [PortalController::class, 'hold'])->middleware('throttle:10,1')->name('portal.hold');
+    Route::get('code', [PortalController::class, 'code'])->middleware('throttle:30,1')->name('portal.code');
+    Route::post('code', [PortalController::class, 'verify'])->middleware('throttle:10,1')->name('portal.verify');
+    Route::post('code/renvoyer', [PortalController::class, 'resend'])->middleware('throttle:3,10')->name('portal.resend');
+    Route::get('mes-rdv', [PortalController::class, 'mine'])->middleware('throttle:30,1')->name('portal.mine');
+    Route::post('mes-rdv', [PortalController::class, 'requestMine'])->middleware('throttle:5,10')->name('portal.mine.request');
+});
 Route::get('hors-ligne', [OfflineController::class, 'page'])->name('offline.page');
 
 // Phase 2: each cabinet has its own sign-in page and public branding images.
@@ -31,7 +57,7 @@ Route::get('c/{slug}/{kind}', [BrandingController::class, 'asset'])->whereIn('ki
 
 // Google sign-in: only for accounts that already exist (no sign-up).
 Route::middleware('guest')->group(function () {
-    Route::get('c/{slug}', [BrandingController::class, 'login'])->name('cabinet.login');
+    Route::get('c/{slug}/connexion', [BrandingController::class, 'login'])->name('cabinet.login');
     Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
@@ -128,22 +154,75 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('caisse/patients/{patient}/invoices', [BillingController::class, 'storeInvoice'])->name('invoices.store');
         Route::post('factures/{invoice}/payments', [BillingController::class, 'pay'])->name('invoices.pay');
         Route::post('factures/{invoice}/cancel', [BillingController::class, 'cancel'])->name('invoices.cancel');
+        Route::post('factures/{invoice}/organisme', [BillingController::class, 'claim'])->middleware('feature:amo')->name('invoices.claim');
         Route::post('caisse/sessions', [BillingController::class, 'openSession'])->name('cash-sessions.open');
     });
     Route::post('caisse/sessions/{session}/close', [BillingController::class, 'closeSession'])->middleware('can:cash.close')->name('cash-sessions.close');
 
+    // 4.8 AMO: care sheet summary and prior authorizations
+    Route::get('consultations/{consultation}/feuille-de-soins', [AmoController::class, 'careSheet'])->middleware(['can:prescriptions.print', 'feature:amo'])->name('consultations.care-sheet');
+    Route::middleware(['can:amo.manage', 'feature:amo'])->group(function () {
+        Route::get('accords-prealables', [AmoController::class, 'index'])->name('prior-auth.index');
+        Route::post('accords-prealables', [AmoController::class, 'store'])->name('prior-auth.store');
+        Route::post('accords-prealables/{authorization}', [AmoController::class, 'update'])->name('prior-auth.update');
+    });
+
     // FA-07 / FA-08 Expenses and monthly export
+    // CO-08 Voice dictation through a self-hosted transcription server
+    Route::post('dictee', [DictationController::class, 'transcribe'])->middleware(['can:clinical.write', 'throttle:30,1'])->name('dictation.transcribe');
+
+    // 4.15 Simple stock (SK-01)
+    Route::middleware('can:stock.manage')->group(function () {
+        Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+        Route::post('stock', [StockController::class, 'store'])->name('stock.store');
+        Route::put('stock/{item}', [StockController::class, 'update'])->name('stock.update');
+        Route::post('stock/{item}/entree', [StockController::class, 'receive'])->name('stock.receive');
+        Route::post('stock/{item}/sortie', [StockController::class, 'use'])->name('stock.use');
+        Route::put('stock/lots/{lot}', [StockController::class, 'adjust'])->name('stock.adjust');
+        Route::post('stock/lots/{lot}/rebut', [StockController::class, 'discard'])->name('stock.discard');
+    });
     Route::middleware(['can:expenses.manage', 'module:depenses'])->group(function () {
         Route::get('depenses', [ExpenseController::class, 'index'])->name('expenses.index');
         Route::post('depenses', [ExpenseController::class, 'store'])->name('expenses.store');
         Route::delete('depenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
-        Route::get('depenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
+        Route::get('depenses/export', [ExpenseController::class, 'export'])->middleware('feature:advanced_stats')->name('expenses.export');
+    });
+
+    // 4.9 Reminders
+    Route::get('rappels', [ReminderController::class, 'index'])->middleware('can:agenda.read')->name('reminders.index');
+    Route::middleware('can:agenda.write')->group(function () {
+        Route::post('rappels/suivi', [ReminderController::class, 'storeFollowUp'])->name('follow-ups.store');
+        Route::post('rappels/suivi/{followUp}', [ReminderController::class, 'updateFollowUp'])->name('follow-ups.update');
+    });
+
+    // 4.10 Documents and lab results
+    Route::middleware('can:documents.upload')->group(function () {
+        Route::post('patients/{patient}/fichiers', [PatientFileController::class, 'store'])->name('patient-files.store');
+        Route::put('fichiers/{file}', [PatientFileController::class, 'update'])->name('patient-files.update');
+        Route::post('patients/{patient}/analyses', [LabController::class, 'store'])->name('lab-results.store');
+    });
+    Route::middleware('can:clinical.read')->group(function () {
+        Route::get('fichiers/{file}/lien', [PatientFileController::class, 'link'])->name('patient-files.link');
+        Route::get('fichiers/{file}/contenu', [PatientFileController::class, 'content'])->middleware('signed')->name('patient-files.content');
+    });
+    Route::middleware('can:clinical.write')->group(function () {
+        Route::delete('fichiers/{file}', [PatientFileController::class, 'destroy'])->name('patient-files.destroy');
+        Route::put('analyses/{result}', [LabController::class, 'update'])->name('lab-results.update');
+        Route::post('patients/{patient}/objectifs', [LabController::class, 'saveTarget'])->name('lab-targets.save');
+        Route::post('parametres/analyses', [LabController::class, 'saveTest'])->name('lab-tests.save');
+    });
+
+    // 4.11 Statistics (access checked in the controller: stats.read or stats.read_own)
+    Route::middleware('feature:advanced_stats')->group(function () {
+        Route::get('statistiques', [StatsController::class, 'index'])->name('stats.index');
+        Route::get('statistiques/excel', [StatsController::class, 'export'])->name('stats.export');
+        Route::get('statistiques/imprimer', [StatsController::class, 'print'])->name('stats.print');
     });
 
     // 4.12 Users and cabinet settings
     Route::middleware('can:settings.read')->group(function () {
         Route::get('parametres/{tab?}', [SettingsController::class, 'index'])
-            ->where('tab', 'cabinet|equipe|horaires|actes|modeles|journal|export')->name('cabinet-settings.index');
+            ->where('tab', 'cabinet|equipe|horaires|actes|conventions|rappels|portail|analyses|modeles|journal|export')->name('cabinet-settings.index');
     });
     Route::middleware('can:settings.write')->group(function () {
         Route::put('parametres/cabinet', [SettingsController::class, 'updateCabinet'])->name('cabinet-settings.update');
@@ -152,6 +231,9 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('parametres/types-rdv', [SettingsController::class, 'saveAppointmentType'])->name('appointment-types.save');
         Route::post('parametres/actes', [SettingsController::class, 'saveAct'])->name('acts.save');
         Route::post('parametres/modeles', [SettingsController::class, 'saveTemplate'])->name('document-templates.save');
+        Route::post('parametres/conventions', [SettingsController::class, 'saveConvention'])->middleware('feature:amo')->name('conventions.save');
+        Route::post('parametres/rappels', [ReminderController::class, 'saveSettings'])->name('reminders.settings');
+        Route::post('parametres/portail', [SettingsController::class, 'savePortal'])->name('portal.settings');
     });
     Route::middleware('can:users.manage')->group(function () {
         Route::post('parametres/equipe', [SettingsController::class, 'invite'])->name('members.invite');
@@ -174,6 +256,9 @@ Route::middleware(['auth', '2fa', 'platform'])->prefix('plateforme')->name('plat
     Route::post('cabinets/{cabinet}/membres/{user}/lien-mot-de-passe', [PlatformCabinetController::class, 'sendResetLink'])->name('cabinets.reset-link');
     Route::get('plans', [PlatformController::class, 'plans'])->name('plans.index');
     Route::post('plans', [PlatformController::class, 'savePlan'])->name('plans.save');
+    // Insurance organisms (CNSS, CNOPS, mutuelles): one list shared by every cabinet, no patient data.
+    Route::get('organismes', [OrganismController::class, 'index'])->name('organisms.index');
+    Route::post('organismes', [OrganismController::class, 'save'])->name('organisms.save');
 });
 
 require __DIR__.'/settings.php';

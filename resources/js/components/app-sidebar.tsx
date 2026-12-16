@@ -1,11 +1,15 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BarChart3,
+    BellRing,
     Building2,
     CalendarDays,
     Clock3,
+    FileCheck2,
     HandCoins,
     Layers,
     LayoutGrid,
+    Package,
     Receipt,
     Settings2,
     Users,
@@ -45,6 +49,11 @@ export function AppSidebar() {
             href: '/plateforme/plans',
             icon: Layers,
         },
+        {
+            title: t('Organismes'),
+            href: '/plateforme/organismes',
+            icon: FileCheck2,
+        },
     ];
 
     const items: (NavItem & { ability?: string; module?: string })[] = [
@@ -80,11 +89,44 @@ export function AppSidebar() {
             ability: 'billing.read',
         },
         {
+            title: t('Rappels'),
+            href: '/rappels',
+            icon: BellRing,
+            ability: 'agenda.read',
+        },
+        {
+            title: t('Accords préalables'),
+            href: '/accords-prealables',
+            icon: FileCheck2,
+            ability: 'amo.manage',
+            module: 'amo',
+        },
+        {
+            title: t('Statistiques'),
+            href: '/statistiques',
+            icon: BarChart3,
+            ability: 'stats.read',
+            module: 'stats_avancees',
+        },
+        {
+            title: t('Mes statistiques'),
+            href: '/statistiques',
+            icon: BarChart3,
+            ability: 'stats.read_own',
+            module: 'stats_avancees',
+        },
+        {
             title: t('Dépenses'),
             href: '/depenses',
             icon: HandCoins,
             ability: 'expenses.manage',
             module: 'depenses',
+        },
+        {
+            title: t('Stock'),
+            href: '/stock',
+            icon: Package,
+            ability: 'stock.manage',
         },
         {
             title: t('Paramètres du cabinet'),

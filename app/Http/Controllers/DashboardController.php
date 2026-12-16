@@ -7,6 +7,7 @@ use App\Models\CashSession;
 use App\Models\Consultation;
 use App\Models\Payment;
 use App\Models\PerformedAct;
+use App\Services\Stock\StockService;
 use App\Support\CurrentCabinet;
 use Carbon\CarbonImmutable;
 use Inertia\Inertia;
@@ -51,9 +52,21 @@ class DashboardController extends Controller
             }
         }
 
+        if ($current->can('stock.manage')) {
+            $stock = app(StockService::class)->alerts();
+            if ($stock['out'] + $stock['low']) {
+                $alerts[] = ['type' => 'warning', 'message' => ':count article(s) du stock sous le seuil d\'alerte.', 'count' => $stock['out'] + $stock['low'], 'href' => '/stock'];
+            }
+            if ($stock['expired'] + $stock['expiring']) {
+                $alerts[] = ['type' => 'warning', 'message' => ':count lot(s) périmé(s) ou qui périment dans 30 jours.', 'count' => $stock['expired'] + $stock['expiring'], 'href' => '/stock'];
+            }
+        }
+
         $cashToday = null;
-        if ($current->can('billing.read')) {
+        // ST-01: a collaborating doctor sees the receipts of his own notes only (RG-ST-01).
+        if ($current->can('billing.read') || $current->can('billing.read_own')) {
             $cashToday = Payment::query()->whereBetween('paid_at', [$dayStart, $dayEnd])
+                ->when(! $current->can('billing.read'), fn ($q) => $q->whereHas('invoice', fn ($i) => $i->where('doctor_id', auth()->id())))
                 ->selectRaw('method, sum(amount_cents) as total')->groupBy('method')->pluck('total', 'method');
         }
 
