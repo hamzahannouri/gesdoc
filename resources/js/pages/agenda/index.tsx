@@ -724,6 +724,11 @@ export default function AgendaIndex({
                                             {t('Urgence')}
                                         </span>
                                     )}
+                                    {selected.source === 'online' && (
+                                        <span className="rounded bg-sky-100 px-1.5 text-xs text-sky-800">
+                                            {t('Pris en ligne')}
+                                        </span>
+                                    )}
                                 </div>
                                 <div>
                                     {formatDateTime(selected.starts_at, tz)} –{' '}

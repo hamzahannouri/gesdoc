@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureSubscriptionAccess;
 use App\Http\Middleware\EnsureTwoFactorEnabled;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequirePlanFeature;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCurrentCabinet;
 use App\Http\Middleware\SetLocale;
@@ -37,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        $middleware->alias(['2fa' => EnsureTwoFactorEnabled::class, 'module' => EnsureModule::class, 'platform' => EnsurePlatformAdmin::class]);
+        $middleware->alias(['2fa' => EnsureTwoFactorEnabled::class, 'module' => EnsureModule::class, 'platform' => EnsurePlatformAdmin::class, 'feature' => RequirePlanFeature::class]);
 
         // The cabinet must be known before route-model binding, so that bound models are filtered.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentCabinet::class);

@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
             : Password::min(12));
 
         // EX-SEC-04: abilities come from the member's role in the current cabinet (matrix 3.2).
+        Gate::define('platform-admin', fn ($user) => (bool) $user->is_super_admin);
+
         Gate::before(function ($user, string $ability) {
             if (str_contains($ability, '.')) {
                 return app(CurrentCabinet::class)->can($ability) ?: null;

@@ -9,6 +9,37 @@ return [
     // Empty = documents open as print-ready HTML pages (browser "Save as PDF").
     'gotenberg_url' => env('GOTENBERG_URL'),
 
+    // CO-08 (lot 3): voice dictation of consultation notes. Off by default.
+    //  - "browser": speech recognition built into the browser (Chrome, Edge, Safari). The browser
+    //    maker processes the audio on its own servers, outside GesDoc's hosting.
+    //  - "server": the audio goes to a transcription server you host (any endpoint compatible with
+    //    POST /v1/audio/transcriptions, such as a Whisper server). Nothing is kept by GesDoc.
+    'dictation' => [
+        'driver' => env('GESDOC_DICTATION_DRIVER', 'off'),
+        'url' => env('GESDOC_STT_URL'),
+        'token' => env('GESDOC_STT_TOKEN'),
+        'model' => env('GESDOC_STT_MODEL', 'whisper-1'),
+        'timeout' => (int) env('GESDOC_STT_TIMEOUT', 60),
+    ],
+
+    // Section 4.9. Real SMS / WhatsApp providers are not wired yet: the "log" driver writes
+    // each message to the application log instead of sending it.
+    'reminders' => [
+        'sms_driver' => env('GESDOC_SMS_DRIVER', 'log'),
+        'whatsapp_driver' => env('GESDOC_WHATSAPP_DRIVER', 'log'),
+        'send_from' => '08:00',          // RG-RA-03, Morocco time
+        'send_until' => '20:00',
+        'day_before_from' => '10:00',    // the day-before reminder leaves from this hour
+    ],
+
+    // RG-DO-02: optional ClamAV daemon (docker compose --profile antivirus).
+    'clamav' => [
+        'host' => env('GESDOC_CLAMAV_HOST'),
+        'port' => env('GESDOC_CLAMAV_PORT', 3310),
+    ],
+
+    // Section 4.13 and chapter 8: the SaaS offer. Prices live in the plans table (console).
+
     'default_settings' => [
         'no_show_threshold' => 3,          // RG-AG-04
         'no_show_window_months' => 12,
@@ -30,5 +61,36 @@ return [
             'bmi' => [18.5, 25],
         ],
         'vaccine_booster_days' => 365,     // default proposal for RG-CO-06
+        'storage_quota_mb' => 2048,        // RG-DO-01, replaced by the plan's quota in lot 2 SaaS
+        // 4.14 Patient portal. Off until the cabinet opens it in Paramètres > Portail patient.
+        'portal_enabled' => false,         // PP-03 public page
+        'portal_booking' => false,         // PP-01 and PP-02
+        'portal_days_ahead' => 30,
+        'portal_min_notice_hours' => 2,    // no online booking closer than this
+        'portal_change_hours' => 24,       // moving or cancelling online stops this long before
+        'portal_message' => null,          // short text on the public page
+        'portal_map_url' => null,          // link to a map (Google Maps, OpenStreetMap)
+        'portal_code_template' => [        // RG-PP-01
+            'fr' => '{code} est votre code pour le {cabinet}. Il expire dans 10 minutes.',
+            'ar' => '{code} هو رمزكم لدى {cabinet}. ينتهي بعد 10 دقائق.',
+        ],
+        'dictation_enabled' => false,      // CO-08, only if the platform has a dictation driver
+        'reminders_enabled' => true,       // RA-01, only for patients who consented (RG-RA-01)
+        'reminder_two_hours' => true,
+        // RA-03. Variables: {patient} {date} {heure} {cabinet} {telephone} {lien}. No reason, no specialty (RG-RA-02).
+        'reminder_templates' => [
+            'day_before' => [
+                'fr' => 'Bonjour {patient}, rappel de votre rendez-vous demain {date} à {heure} au {cabinet}. Confirmer ou annuler : {lien}',
+                'ar' => 'مرحبا {patient}، نذكركم بموعدكم غدا {date} على الساعة {heure} في {cabinet}. للتأكيد أو الإلغاء: {lien}',
+            ],
+            'two_hours' => [
+                'fr' => 'Bonjour {patient}, votre rendez-vous au {cabinet} est aujourd\'hui à {heure}. En cas d\'empêchement : {lien}',
+                'ar' => 'مرحبا {patient}، موعدكم في {cabinet} اليوم على الساعة {heure}. في حالة تعذر الحضور: {lien}',
+            ],
+            'follow_up' => [
+                'fr' => 'Bonjour {patient}, le {cabinet} vous rappelle qu\'il est temps de prendre rendez-vous. Appelez le {telephone}.',
+                'ar' => 'مرحبا {patient}، يذكركم {cabinet} بأن الوقت قد حان لأخذ موعد. اتصلوا على {telephone}.',
+            ],
+        ],
     ],
 ];

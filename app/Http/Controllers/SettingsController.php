@@ -7,14 +7,18 @@ use App\Models\Act;
 use App\Models\Appointment;
 use App\Models\AppointmentType;
 use App\Models\AuditLog;
+use App\Models\Cabinet;
+use App\Models\CabinetConvention;
 use App\Models\DoctorSchedule;
 use App\Models\DocumentTemplate;
+use App\Models\InsuranceOrganism;
 use App\Models\Invoice;
 use App\Models\Membership;
 use App\Models\Patient;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\Reminders\ReminderService;
 use App\Support\CurrentCabinet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +47,7 @@ class SettingsController extends Controller
 
         $props += match ($tab) {
             'cabinet' => ['cabinet' => $cabinet->only(['id', 'name', 'specialty', 'address', 'city', 'phone', 'email', 'inpe', 'ordre_number', 'ice', 'tax_id', 'timezone', 'locale']), 'settings' => $cabinet->allSettings(),
-                'branding' => [...$cabinet->brand(), 'login_url' => $cabinet->loginUrl()]],
+                'branding' => [...$cabinet->brand(), 'login_url' => $cabinet->loginUrl()], 'dictationDriver' => config('gesdoc.dictation.driver')],
             'equipe' => ['members' => Membership::query()->where('cabinet_id', $cabinet->id)->with('user')->orderBy('role')->get()->map(fn (Membership $m) => [
                 'id' => $m->id,
                 'user_id' => $m->user_id,
@@ -73,6 +77,13 @@ class SettingsController extends Controller
                     ->orderByDesc('id')->paginate(50)->withQueryString()
                     ->through(fn (AuditLog $l) => ['id' => $l->id, 'action' => $l->action, 'user' => $l->user?->name, 'subject_type' => class_basename((string) $l->subject_type), 'subject_id' => $l->subject_id, 'meta' => $l->meta, 'ip' => $l->ip_address, 'created_at' => $l->created_at->toIso8601String()])
                 : null, 'chainValid' => $this->current->can('audit.read') ? Audit::verifyChain() === null : null],
+            'conventions' => [
+                'organisms' => InsuranceOrganism::options(),
+                'conventions' => CabinetConvention::query()->get(['id', 'insurance_organism_id', 'rate', 'active', 'notes']),
+            ],
+            'rappels' => ReminderController::settingsProps($this->current, app(ReminderService::class)),
+            'analyses' => LabController::settingsProps() + ['canEditLab' => $this->current->can('clinical.write')],
+            'portail' => $this->portalProps($cabinet),
             'export' => [],
             default => abort(404),
         };
@@ -100,6 +111,7 @@ class SettingsController extends Controller
             'settings.session_timeout_minutes' => ['integer', 'between:15,60'],
             'settings.consultation_edit_hours' => ['integer', 'between:1,72'],
             'settings.collaborators_see_all_patients' => ['boolean'],
+            'settings.dictation_enabled' => ['boolean'],
             'settings.assistant_discount_cap_cents' => ['integer', 'min:0'],
             'settings.vat_mode' => [Rule::in(['exempt', 'standard'])],
             'settings.vaccine_booster_days' => ['integer', 'between:7,3650'],
@@ -145,10 +157,66 @@ class SettingsController extends Controller
             'duration_minutes' => ['required', 'integer', 'between:5,240'],
             'color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'active' => ['boolean'],
+            'online' => ['boolean'],
         ]);
         $type = ! empty($data['id']) ? AppointmentType::query()->findOrFail($data['id']) : new AppointmentType(['position' => (int) AppointmentType::query()->max('position') + 1]);
         $type->fill(collect($data)->except('id')->all())->save();
         Audit::log('settings.appointment_type', $type);
+
+        return back();
+    }
+
+    /** 4.14: words that cannot be used as a portal address. */
+    public const RESERVED_SLUGS = Cabinet::RESERVED_SLUGS;
+
+    private function portalProps(Cabinet $cabinet): array
+    {
+        return [
+            'portal' => [
+                'slug' => $cabinet->slug,
+                'url' => $cabinet->slug ? route('portal.show', $cabinet->slug) : null,
+                'portal_enabled' => (bool) $cabinet->setting('portal_enabled'),
+                'portal_booking' => (bool) $cabinet->setting('portal_booking'),
+                'portal_days_ahead' => (int) $cabinet->setting('portal_days_ahead'),
+                'portal_min_notice_hours' => (int) $cabinet->setting('portal_min_notice_hours'),
+                'portal_change_hours' => (int) $cabinet->setting('portal_change_hours'),
+                'portal_message' => $cabinet->setting('portal_message'),
+                'portal_map_url' => $cabinet->setting('portal_map_url'),
+                'portal_code_template' => $cabinet->setting('portal_code_template'),
+            ],
+            'types' => AppointmentType::query()->orderBy('position')->get(['id', 'name', 'duration_minutes', 'active', 'online']),
+            'hasSchedules' => DoctorSchedule::query()->exists(),
+        ];
+    }
+
+    /** 4.14: patient portal settings (PP-01 to PP-05). */
+    public function savePortal(Request $request)
+    {
+        $cabinet = $this->current->cabinet();
+        $data = $request->validate([
+            // The address is shared by the patient portal and the staff sign-in page, so it is always set.
+            'slug' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
+                Rule::notIn(self::RESERVED_SLUGS), Rule::unique('cabinets', 'slug')->ignore($cabinet->id)],
+            'portal_enabled' => ['boolean'],
+            'portal_booking' => ['boolean'],
+            'portal_days_ahead' => ['required', 'integer', 'between:1,90'],
+            'portal_min_notice_hours' => ['required', 'integer', 'between:0,72'],
+            'portal_change_hours' => ['required', 'integer', 'between:0,168'],
+            'portal_message' => ['nullable', 'string', 'max:500'],
+            'portal_map_url' => ['nullable', 'url:https', 'max:500'],
+            'portal_code_template.fr' => ['required', 'string', 'max:160', 'regex:/\{code\}/'],
+            'portal_code_template.ar' => ['required', 'string', 'max:160', 'regex:/\{code\}/'],
+        ], [
+            'slug.regex' => __('Utilisez des lettres minuscules sans accents, des chiffres et des tirets.'),
+            'slug.not_in' => __('Cette adresse est réservée. Choisissez-en une autre.'),
+            'slug.unique' => __('Cette adresse est déjà prise par un autre cabinet.'),
+            'portal_code_template.*.regex' => __('Le message doit contenir {code}.'),
+        ]);
+
+        $settings = collect($data)->except('slug')->all();
+        $cabinet->forceFill(['slug' => $data['slug'], 'settings' => array_replace($cabinet->settings ?? [], $settings)])->save();
+        Audit::log('settings.portal', $cabinet, ['enabled' => (bool) ($data['portal_enabled'] ?? false), 'booking' => (bool) ($data['portal_booking'] ?? false)]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paramètres enregistrés.')]);
 
         return back();
     }
@@ -162,6 +230,7 @@ class SettingsController extends Controller
             'label' => ['required', 'string', 'max:150'],
             'kind' => ['required', Rule::in(Act::KINDS)],
             'key_letter' => ['nullable', 'string', 'max:10'],
+            'coefficient' => ['nullable', 'numeric', 'min:0', 'max:9999'],
             'price_cents' => ['required', 'integer', 'min:0'],
             'min_price_cents' => ['nullable', 'integer', 'min:0', 'lte:price_cents'],
             'max_price_cents' => ['nullable', 'integer', 'gte:price_cents'],
@@ -175,6 +244,22 @@ class SettingsController extends Controller
         $before = $act->price_cents;
         $act->fill(collect($data)->except('id')->all())->save();
         Audit::log('settings.act', $act, ['price_from' => $before, 'price_to' => $act->price_cents]);
+
+        return back();
+    }
+
+    /** AM-03: conventions for tiers payant, one per organism. */
+    public function saveConvention(Request $request)
+    {
+        $data = $request->validate([
+            'insurance_organism_id' => ['required', 'integer', Rule::exists('insurance_organisms', 'id')->where('active', true)],
+            'rate' => ['required', 'integer', 'min:1', 'max:100'],
+            'active' => ['boolean'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+        $convention = CabinetConvention::query()->firstOrNew(['insurance_organism_id' => $data['insurance_organism_id']]);
+        $convention->fill($data)->save();
+        Audit::log('settings.convention', $convention, ['rate' => $convention->rate, 'active' => $convention->active]);
 
         return back();
     }
