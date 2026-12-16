@@ -7,6 +7,7 @@ use App\Models\Membership;
 use App\Models\User;
 use App\Support\CurrentCabinet;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Features;
 
@@ -32,6 +33,17 @@ abstract class TestCase extends BaseTestCase
         Membership::create(['cabinet_id' => $cabinet->id, 'user_id' => $user->id, 'role' => $role, 'is_active' => true]);
 
         return $user;
+    }
+
+    /**
+     * Row-level security and the append-only trigger exist only in PostgreSQL. On MySQL
+     * (Hostinger shared hosting, demo data only) these barriers are absent by design.
+     */
+    protected function requiresPostgres(): void
+    {
+        if (DB::getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('PostgreSQL only: row-level security.');
+        }
     }
 
     /** Run code (model factories, direct inserts) inside a cabinet, as the seeders do. */

@@ -47,7 +47,7 @@ class StockService
         return $this->locked($item, function (StockItem $item) use ($quantity, $reason) {
             $lots = $item->lots()->where('quantity', '>', 0)
                 ->where(fn ($q) => $q->whereNull('expires_on')->orWhereDate('expires_on', '>=', today()))
-                ->orderByRaw('expires_on asc nulls last')->orderBy('id')->lockForUpdate()->get();
+                ->orderByRaw('expires_on is null, expires_on asc')->orderBy('id')->lockForUpdate()->get();
             $available = (int) $lots->sum('quantity');
             if ($available < $quantity) {
                 throw ValidationException::withMessages(['quantity' => __('Stock utilisable insuffisant : :n disponible(s), hors produits périmés.', ['n' => $available])]);

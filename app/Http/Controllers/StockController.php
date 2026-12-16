@@ -20,7 +20,7 @@ class StockController extends Controller
     public function index(Request $request)
     {
         $soon = today()->addDays(StockService::EXPIRY_WARNING_DAYS);
-        $items = StockItem::query()->with(['lots' => fn ($q) => $q->where('quantity', '>', 0)->orderByRaw('expires_on asc nulls last')])
+        $items = StockItem::query()->with(['lots' => fn ($q) => $q->where('quantity', '>', 0)->orderByRaw('expires_on is null, expires_on asc')])
             ->when(! $request->boolean('archives'), fn ($q) => $q->where('active', true))
             ->orderBy('name')->get();
         $selected = $request->integer('article') ? $items->firstWhere('id', $request->integer('article')) : null;

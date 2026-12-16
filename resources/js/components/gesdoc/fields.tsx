@@ -105,17 +105,17 @@ export function Panel({
 }) {
     return (
         <section
-            className={cn('rounded-xl border bg-card p-4 shadow-xs', className)}
+            className={cn('rounded-xl border bg-card shadow-xs', className)}
         >
             {(title || actions) && (
-                <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="flex min-h-13 items-center justify-between gap-2 border-b px-5 py-3">
                     {title && (
-                        <h2 className="text-sm font-semibold">{title}</h2>
+                        <h2 className="text-[15px] font-semibold">{title}</h2>
                     )}
                     {actions}
                 </div>
             )}
-            {children}
+            <div className="p-5">{children}</div>
         </section>
     );
 }

@@ -25,18 +25,25 @@ return new class extends Migration
         Schema::table('reminder_messages', function (Blueprint $table) {
             $table->timestamp('appointment_starts_at')->nullable();
         });
-        DB::statement('update reminder_messages set appointment_starts_at = appointments.starts_at from appointments where appointments.id = reminder_messages.appointment_id');
+        DB::statement(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)
+            ? 'update reminder_messages join appointments on appointments.id = reminder_messages.appointment_id set reminder_messages.appointment_starts_at = appointments.starts_at'
+            : 'update reminder_messages set appointment_starts_at = appointments.starts_at from appointments where appointments.id = reminder_messages.appointment_id');
+        // New index first: MySQL needs an index starting with appointment_id for the foreign key.
+        Schema::table('reminder_messages', function (Blueprint $table) {
+            $table->unique(['appointment_id', 'kind', 'appointment_starts_at'], 'reminder_messages_once_per_date');
+        });
         Schema::table('reminder_messages', function (Blueprint $table) {
             $table->dropUnique(['appointment_id', 'kind']);
-            $table->unique(['appointment_id', 'kind', 'appointment_starts_at'], 'reminder_messages_once_per_date');
         });
     }
 
     public function down(): void
     {
         Schema::table('reminder_messages', function (Blueprint $table) {
-            $table->dropUnique('reminder_messages_once_per_date');
             $table->unique(['appointment_id', 'kind']);
+        });
+        Schema::table('reminder_messages', function (Blueprint $table) {
+            $table->dropUnique('reminder_messages_once_per_date');
             $table->dropColumn('appointment_starts_at');
         });
         Schema::table('appointments', fn (Blueprint $table) => $table->dropColumn('moved_at'));

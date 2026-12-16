@@ -649,6 +649,12 @@ parameters:
 			path: app/Http/Controllers/DashboardController.php
 
 		-
+			message: '#^Cannot call method setTimezone\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/DashboardController.php
+
+		-
 			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -661,6 +667,42 @@ parameters:
 			path: app/Http/Controllers/DashboardController.php
 
 		-
+			message: '#^Offset ''consultations'' might not exist on array\{date\?\: string, consultations\?\: int\<0, max\>, no_show\?\: int\<0, max\>, revenue\?\: 0\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Offset ''consultations'' might not exist on array\{date\?\: string, consultations\?\: int\<0, max\>, no_show\?\: int\<0, max\>, revenue\?\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Offset ''date'' might not exist on array\{date\?\: string, consultations\?\: int\<0, max\>, no_show\?\: int\<0, max\>, revenue\?\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Offset ''no_show'' might not exist on array\{date\?\: string, consultations\?\: int\<0, max\>, no_show\?\: int\<0, max\>, revenue\?\: 0\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Offset ''no_show'' might not exist on array\{date\?\: string, consultations\?\: int\<0, max\>, no_show\?\: int\<0, max\>, revenue\?\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Offset ''revenue'' might not exist on array\{date\?\: string, consultations\?\: int\<0, max\>, no_show\?\: int\<0, max\>, revenue\?\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Http/Controllers/DashboardController.php
+
+		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -669,6 +711,12 @@ parameters:
 		-
 			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/DashboardController.php
 
@@ -2221,6 +2269,18 @@ parameters:
 			path: app/Models/Patient.php
 
 		-
+			message: '#^Parameter \#1 \$sql of method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:orWhereRaw\(\) expects literal\-string, non\-falsy\-string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Patient.php
+
+		-
+			message: '#^Parameter \#1 \$sql of method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:whereRaw\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|literal\-string, non\-falsy\-string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Patient.php
+
+		-
 			message: '#^Method App\\Models\\PatientFile\:\:patient\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
@@ -2585,3 +2645,9 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 2
 			path: database/seeders/DemoCabinetSeeder.php
+
+		-
+			message: '#^Method Database\\Seeders\\DemoHistorySeeder\:\:generate\(\) has parameter \$members with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: database/seeders/DemoHistorySeeder.php

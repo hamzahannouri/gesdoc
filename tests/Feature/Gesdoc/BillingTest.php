@@ -119,10 +119,16 @@ class BillingTest extends TestCase
         Audit::log('test.two', null, ['n' => 2]);
         $this->assertNull(Audit::verifyChain($cabinet->id));
 
-        // The table is append-only (trigger); a database owner switching it off is what we simulate.
-        DB::statement('alter table audit_logs disable trigger user');
+        // PostgreSQL: the table is append-only (trigger); a database owner switching it off is what we simulate.
+        // MySQL has no such trigger: the hash chain is then the only protection, which is what this test checks.
+        $postgres = DB::getDriverName() === 'pgsql';
+        if ($postgres) {
+            DB::statement('alter table audit_logs disable trigger user');
+        }
         DB::table('audit_logs')->where('action', 'test.one')->update(['meta' => json_encode(['n' => 99])]);
-        DB::statement('alter table audit_logs enable trigger user');
+        if ($postgres) {
+            DB::statement('alter table audit_logs enable trigger user');
+        }
         $this->assertNotNull(Audit::verifyChain($cabinet->id));
     }
 }

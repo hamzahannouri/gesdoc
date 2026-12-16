@@ -183,3 +183,11 @@ Pour la dictée : mode `browser` acceptable ou non au regard de la loi 09-08 (la
 - **Une seule adresse par cabinet** : `/c/{slug}` est la page publique du portail patient, `/c/{slug}/connexion` la page de connexion du personnel. L'adresse est toujours remplie.
 - Le quota de stockage est celui du plan ; sans abonnement, le réglage du cabinet s'applique.
 - Le code importé ajoute des erreurs phpstan anciennes au baseline, comme pour le reste du code. Il sera réduit progressivement.
+
+## Deux bases de données : PostgreSQL et MySQL (16 décembre 2026)
+
+- Le même code tourne sur **PostgreSQL** (cible principale, sécurité par ligne entre cabinets, journal d'audit « ajout seul » en base) et sur **MySQL / MariaDB** (hébergement mutualisé Hostinger).
+- Les petites différences SQL passent par `App\Support\Sql` (ILIKE, concaténation, intervalles, verrous de transaction).
+- Sur MySQL, l'isolation entre cabinets repose uniquement sur l'application (scope Eloquent). **MySQL sert à la démo et aux tests, avec des données fictives** ; les vrais patients iront sur PostgreSQL, sur un serveur au Maroc.
+- La CI lance les tests sur les deux bases ; les deux tests de sécurité par ligne ne tournent que sur PostgreSQL.
+- Branches : `dev` (travail quotidien, les PR arrivent ici), `prod` (recette), `main` (version stable), `hostinger-build` (version compilée, générée automatiquement depuis `main`).

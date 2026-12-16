@@ -10,6 +10,7 @@ use App\Models\ReminderMessage;
 use App\Models\SmsCreditMovement;
 use App\Services\Audit;
 use App\Support\CurrentCabinet;
+use App\Support\Sql;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -93,7 +94,7 @@ class ReminderService
             $this->candidates('two_hours')
                 ->where('starts_at', '>', $now)
                 ->where('starts_at', '<=', $now->addHours(2))
-                ->whereRaw("created_at <= starts_at - interval '2 hours'")
+                ->whereRaw('created_at <= '.Sql::minusHours('starts_at', 2))
                 ->each(fn (Appointment $a) => $count($this->sendForAppointment($a, 'two_hours', $now)));
         }
 
