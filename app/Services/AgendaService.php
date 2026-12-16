@@ -104,4 +104,61 @@ class AgendaService
 
         return null;
     }
+
+    /**
+     * PP-01: every free slot of a duration for a doctor, day by day, from a moment.
+     * Slots follow each other from the start of each working period; after a busy period
+     * the next slot starts on the following 5-minute mark.
+     *
+     * @return array<string, list<CarbonImmutable>> local date (Y-m-d) => UTC starts
+     */
+    public function freeSlots(int $doctorId, int $durationMinutes, CarbonImmutable $from, int $days, ?int $ignoreAppointmentId = null): array
+    {
+        $from = $from->utc();
+        $day = $from->setTimezone($this->tz())->startOfDay();
+        $result = [];
+
+        for ($i = 0; $i < $days; $i++) {
+            $date = $day->addDays($i);
+            $intervals = $this->workingIntervals($doctorId, $date);
+            if ($intervals->isEmpty()) {
+                continue;
+            }
+            $dayStart = $intervals->min(fn ($x) => $x[0]);
+            $dayEnd = $intervals->max(fn ($x) => $x[1]);
+            $busy = Appointment::query()
+                ->where('doctor_id', $doctorId)
+                ->when($ignoreAppointmentId, fn ($q) => $q->whereKeyNot($ignoreAppointmentId))
+                ->whereIn('status', ['planned', 'confirmed', 'arrived', 'in_consultation'])
+                ->where('starts_at', '<', $dayEnd)->where('ends_at', '>', $dayStart)
+                ->get(['starts_at', 'ends_at'])
+                ->map(fn ($a) => [CarbonImmutable::parse($a->starts_at), CarbonImmutable::parse($a->ends_at)])
+                ->merge($this->blocksBetween($doctorId, $dayStart, $dayEnd)
+                    ->map(fn ($b) => [CarbonImmutable::parse($b->starts_at), CarbonImmutable::parse($b->ends_at)]));
+
+            $slots = [];
+            foreach ($intervals as [$start, $end]) {
+                $cursor = $start;
+                while ($cursor->addMinutes($durationMinutes)->lte($end)) {
+                    $slotEnd = $cursor->addMinutes($durationMinutes);
+                    $conflict = $busy->filter(fn ($b) => $b[0]->lt($slotEnd) && $b[1]->gt($cursor))->sortByDesc(fn ($b) => $b[1]->timestamp)->first();
+                    if ($conflict) {
+                        $next = $conflict[1]->max($cursor->addMinutes(5));
+                        $cursor = $next->addMinutes((5 - $next->minute % 5) % 5)->startOfMinute();
+
+                        continue;
+                    }
+                    if ($cursor->gte($from)) {
+                        $slots[] = $cursor;
+                    }
+                    $cursor = $slotEnd;
+                }
+            }
+            if ($slots !== []) {
+                $result[$date->format('Y-m-d')] = $slots;
+            }
+        }
+
+        return $result;
+    }
 }

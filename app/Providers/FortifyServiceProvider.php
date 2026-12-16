@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\BrandingController;
+use App\Http\Responses\LogoutResponse;
+use App\Models\Cabinet;
 use App\Models\User;
 use App\Services\Audit;
 use Illuminate\Auth\Events\Failed;
@@ -18,6 +21,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -31,6 +35,8 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        // Bound in boot() so it wins over Fortify's own default binding.
+        $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
 
         // A deactivated user can no longer sign in (RG-ACC-05).
         Fortify::authenticateUsing(function (Request $request) {
@@ -50,11 +56,16 @@ class FortifyServiceProvider extends ServiceProvider
 
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'googleEnabled' => GoogleAuthController::enabled(),
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(function (Request $request) {
+            // The generic page is not tied to a cabinet; /c/{slug} is.
+            $request->session()->forget(BrandingController::SESSION_KEY);
+
+            return Inertia::render('auth/login', [
+                'canResetPassword' => Features::enabled(Features::resetPasswords()),
+                'googleEnabled' => GoogleAuthController::enabled(),
+                'status' => $request->session()->get('status'),
+            ]);
+        });
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => $request->email,
@@ -90,10 +101,21 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureAuditEvents(): void
     {
         Event::listen(Login::class, function (Login $event) {
-            $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+            $user = $event->user;
+            $attributes = ['last_login_at' => now()];
+            // Signed in from a cabinet's own page: open that cabinet if the user belongs to it.
+            $cabinetId = session(BrandingController::SESSION_KEY);
+            if ($user instanceof User && is_int($cabinetId) && $user->membershipFor($cabinetId)) {
+                $attributes['current_cabinet_id'] = $cabinetId;
+            }
+            $user->forceFill($attributes)->saveQuietly();
             Audit::log('auth.login', $event->user, cabinetId: $event->user->current_cabinet_id);
         });
         Event::listen(Logout::class, function (Logout $event) {
+            if ($event->user instanceof User && $event->user->current_cabinet_id) {
+                $slug = Cabinet::query()->whereKey($event->user->current_cabinet_id)->value('slug');
+                request()->attributes->set(LogoutResponse::ATTRIBUTE, $slug);
+            }
             if ($event->user) {
                 Audit::log('auth.logout', $event->user, cabinetId: $event->user->current_cabinet_id);
             }

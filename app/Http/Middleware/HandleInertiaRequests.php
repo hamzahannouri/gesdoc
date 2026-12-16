@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\BrandingController;
+use App\Http\Controllers\DictationController;
+use App\Models\Cabinet;
 use App\Support\CurrentCabinet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -50,7 +53,15 @@ class HandleInertiaRequests extends Middleware
                 'timezone' => $current->cabinet()->timezone,
                 'metier' => $current->cabinet()->metier,
                 'modules' => $current->cabinet()->modules(),
+                'dictation' => DictationController::mode($current),
             ] : null,
+            // Separate key: some pages pass their own `cabinet` prop, which would hide these.
+            'cabinet_branding' => $current->cabinet() ? [
+                'logo_url' => $current->cabinet()->logoUrl(),
+                'color' => $current->cabinet()->brand_color,
+            ] : null,
+            // Branding of the sign-in pages, when the visitor came through /c/{slug}.
+            'brand' => fn () => $user ? null : $this->brand($request),
             'subscription' => fn () => $this->subscription($current),
             'cabinets' => fn () => $user ? $user->memberships()->where('is_active', true)->with('cabinet:id,name')->get()
                 ->map(fn ($m) => ['id' => $m->cabinet_id, 'name' => $m->cabinet->name, 'role' => $m->role])->values() : [],
@@ -81,6 +92,14 @@ class HandleInertiaRequests extends Middleware
             'billing_cycle' => $details ? $subscription->billing_cycle : null,
             'users' => $details ? ['used' => $cabinet->activeUsersCount(), 'max' => $cabinet->maxUsers()] : null,
         ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function brand(Request $request): ?array
+    {
+        $id = $request->session()->get(BrandingController::SESSION_KEY);
+
+        return is_int($id) ? Cabinet::query()->whereKey($id)->first()?->brand() : null;
     }
 
     /** @return array<string,string> */

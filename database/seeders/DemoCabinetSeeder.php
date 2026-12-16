@@ -8,7 +8,6 @@ use App\Models\AppointmentType;
 use App\Models\Cabinet;
 use App\Models\Consultation;
 use App\Models\DoctorSchedule;
-use App\Models\DocumentTemplate;
 use App\Models\MedicalHistory;
 use App\Models\Membership;
 use App\Models\Patient;

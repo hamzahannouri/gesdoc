@@ -8,10 +8,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
  * @property string $name
+ * @property string|null $slug
+ * @property string|null $logo_path
+ * @property string|null $login_background_path
+ * @property string|null $brand_color
+ * @property int $sms_credits
  * @property string $specialty
  * @property string $metier
  * @property list<string>|null $extra_modules
@@ -23,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property string $locale
  * @property array<string, mixed>|null $settings
  * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read Subscription|null $subscription
  * @property-read CabinetUsage|null $latestUsage
  * @property-read int|null $active_users
@@ -30,6 +37,73 @@ use Illuminate\Support\Carbon;
 class Cabinet extends Model
 {
     protected $guarded = ['id'];
+
+    /** Slugs that would be confusing as a login address. */
+    public const RESERVED_SLUGS = ['admin', 'api', 'app', 'console', 'gesdoc', 'login', 'plateforme', 'portail', 'rdv', 'support', 'www'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Cabinet $cabinet) {
+            $cabinet->slug ??= static::uniqueSlug($cabinet->name);
+        });
+    }
+
+    /** A free slug derived from a name: "Cabinet Dr Alami" → "cabinet-dr-alami", then "-2", "-3"… */
+    public static function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::limit(Str::slug($name), 50, '') ?: 'cabinet';
+        if (in_array($base, self::RESERVED_SLUGS, true)) {
+            $base = 'cabinet-'.$base;
+        }
+        $slug = $base;
+        for ($i = 2; static::query()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists(); $i++) {
+            $slug = $base.'-'.$i;
+        }
+
+        return $slug;
+    }
+
+    /** Staff sign-in page of the cabinet. /c/{slug} itself is the patient portal. */
+    public function loginUrl(): ?string
+    {
+        return $this->slug ? url('/c/'.$this->slug.'/connexion') : null;
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->brandingUrl($this->logo_path, 'logo');
+    }
+
+    public function backgroundUrl(): ?string
+    {
+        return $this->brandingUrl($this->login_background_path, 'fond');
+    }
+
+    private function brandingUrl(?string $path, string $kind): ?string
+    {
+        if (! $path || ! $this->slug) {
+            return null;
+        }
+
+        // The file name changes on every upload, so it doubles as a cache buster.
+        return url("/c/{$this->slug}/{$kind}").'?v='.substr(md5($path), 0, 8);
+    }
+
+    /**
+     * What a sign-in page may show about the cabinet. Nothing here is personal data.
+     *
+     * @return array{name: string, slug: string|null, logo_url: string|null, background_url: string|null, color: string|null}
+     */
+    public function brand(): array
+    {
+        return [
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'logo_url' => $this->logoUrl(),
+            'background_url' => $this->backgroundUrl(),
+            'color' => $this->brand_color,
+        ];
+    }
 
     protected function casts(): array
     {
@@ -136,6 +210,45 @@ class Cabinet extends Model
     public function maxUsers(): ?int
     {
         return $this->subscription?->plan?->max_users;
+    }
+
+    /** Lot 2/3 features, now switched on as modules of the plan, the métier or the platform admin. */
+    public const FEATURE_MODULES = ['sms_reminders' => 'rappels_sms', 'amo' => 'amo', 'advanced_stats' => 'stats_avancees'];
+
+    public function hasFeature(string $feature): bool
+    {
+        return $this->hasModule(self::FEATURE_MODULES[$feature] ?? $feature);
+    }
+
+    /** Quota of the plan: max_users, max_doctors, storage_mb. Null means no limit. */
+    public function limit(string $key): ?int
+    {
+        return match ($key) {
+            'max_users' => $this->maxUsers(),
+            // Without a subscription (cabinet created by hand), the cabinet setting applies.
+            'storage_mb' => $this->subscription ? $this->subscription->plan?->storage_limit_mb : (int) $this->setting('storage_quota_mb'),
+            default => null,
+        };
+    }
+
+    public function isReadOnly(): bool
+    {
+        return in_array($this->accessLevel(), ['read_only', 'suspended'], true);
+    }
+
+    /** @return array<string,int> */
+    public function usage(): array
+    {
+        $members = Membership::query()->where('cabinet_id', $this->id)->where('is_active', true);
+
+        return [
+            'users' => (clone $members)->count(),
+            'doctors' => (clone $members)->whereIn('role', ['titulaire', 'collaborateur'])->count(),
+            'storage_bytes' => (int) PatientFile::withoutGlobalScopes()->whereNull('deleted_at')->where('cabinet_id', $this->id)->sum('size'),
+            'sms_month' => (int) -SmsCreditMovement::withoutGlobalScopes()->where('cabinet_id', $this->id)
+                ->where('amount', '<', 0)->where('created_at', '>=', now()->startOfMonth())->sum('amount'),
+            'sms_credits' => (int) $this->sms_credits,
+        ];
     }
 
     public function canAddUser(): bool

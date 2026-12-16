@@ -1,3 +1,2 @@
-source: hamzahannouri/gesdoc main @ 22db7f3c1849b53b6ec2f8fe4b4effb8021af160
-built: 2026-12-16T16:18Z
-php: ^8.3 · node build: vite · composer: --no-dev
+source: 4af4ffca442bb39819da3b0af0e2ee0523603de9
+built: 2026-12-16T17:02Z
