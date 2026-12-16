@@ -158,7 +158,7 @@ class PrescriptionController extends Controller
         }
 
         return response()->json(Medication::query()
-            ->where(fn ($q) => $q->where('name', 'ilike', $term.'%')->orWhere('dci', 'ilike', '%'.$term.'%'))
+            ->where(fn ($q) => $q->where('name', \App\Support\Sql::ilike(), $term.'%')->orWhere('dci', \App\Support\Sql::ilike(), '%'.$term.'%'))
             ->orderBy('name')->limit(15)
             ->get(['id', 'name', 'dci', 'dosage', 'form', 'presentation', 'ppv_cents']));
     }
@@ -170,7 +170,7 @@ class PrescriptionController extends Controller
 
         return response()->json(Exam::query()
             ->when($request->query('type'), fn ($q, $t) => $q->where('type', $t))
-            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('label', 'ilike', '%'.$term.'%')->orWhere('code', 'ilike', $term.'%')))
+            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('label', \App\Support\Sql::ilike(), '%'.$term.'%')->orWhere('code', \App\Support\Sql::ilike(), $term.'%')))
             ->orderBy('label')->limit(30)->get(['id', 'type', 'code', 'label', 'label_ar']));
     }
 
