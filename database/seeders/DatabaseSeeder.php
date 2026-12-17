@@ -83,13 +83,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Platform admin (demo only): sees cabinets and subscriptions, never patient data.
-        $admin = User::create([
-            'name' => 'Plateforme GesDoc',
-            'email' => 'plateforme@gesdoc.test',
-            'password' => 'password',
-            'locale' => 'fr',
-        ]);
-        $admin->forceFill(['is_super_admin' => true, 'email_verified_at' => now()])->save();
+        $this->call(PlatformAdminSeeder::class);
 
         app(UsageMeter::class)->measureAll();
         $this->call(DemoHistorySeeder::class);
