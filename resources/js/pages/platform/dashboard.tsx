@@ -91,14 +91,17 @@ export default function PlatformDashboard({
                     }
                 />
 
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                     {tiles.map((tile) => (
                         <div
                             key={tile.label}
-                            className="rounded-xl border bg-card p-4 shadow-xs"
+                            className="min-w-0 rounded-xl border bg-card p-4 shadow-xs max-sm:last:col-span-2"
                         >
                             <tile.icon className="mb-2 size-5 text-primary" />
-                            <div className="text-xl font-semibold" dir="ltr">
+                            <div
+                                className="text-lg font-semibold break-words tabular-nums sm:text-xl"
+                                dir="ltr"
+                            >
                                 {tile.value}
                             </div>
                             <div className="text-xs text-muted-foreground">
