@@ -103,7 +103,7 @@ export function BrandingForm({
                         {branding.login_url && (
                             <div className="flex flex-wrap items-center gap-2 text-sm">
                                 <code
-                                    className="rounded bg-muted px-2 py-1"
+                                    className="max-w-full rounded-md bg-muted px-2 py-1 break-all"
                                     dir="ltr"
                                 >
                                     {branding.login_url}
@@ -284,7 +284,7 @@ function ImageInput({
     const t = useT();
 
     return (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded border bg-muted">
                 {current ? (
                     <img
@@ -298,6 +298,7 @@ function ImageInput({
             </div>
             <Input
                 type="file"
+                className="min-w-0 flex-1 basis-48"
                 accept="image/png,image/jpeg,image/webp"
                 disabled={disabled}
                 onChange={(e) => {

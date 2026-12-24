@@ -6,7 +6,7 @@ import {
     ShieldAlert,
     Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BrandingForm } from '@/components/gesdoc/branding-form';
 import {
     Empty,
@@ -59,25 +59,37 @@ const TABS: [Tab, string, (p: Props) => boolean][] = [
 
 export default function CabinetSettings(props: Props) {
     const t = useT();
+    // On a phone the tabs scroll sideways: bring the open one into view.
+    const current = useRef<HTMLAnchorElement>(null);
+    useEffect(() => {
+        current.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }, [props.tab]);
 
     return (
         <>
             <Head title={t('Paramètres')} />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 p-4 md:p-5">
                 <PageHeader title={t('Paramètres du cabinet')} />
-                <div className="flex flex-wrap gap-1 border-b">
+                <nav
+                    aria-label={t('Sections des paramètres')}
+                    className="flex overflow-x-auto border-b md:flex-wrap"
+                >
                     {TABS.filter(([, , show]) => show(props)).map(
                         ([key, label]) => (
                             <Link
                                 key={key}
+                                ref={props.tab === key ? current : undefined}
                                 href={`/parametres/${key}`}
-                                className={`-mb-px border-b-2 px-3 py-2 text-sm ${props.tab === key ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                                aria-current={
+                                    props.tab === key ? 'page' : undefined
+                                }
+                                className={`shrink-0 border-b-[3px] px-3 py-2 text-sm whitespace-nowrap focus-visible:-outline-offset-2 ${props.tab === key ? 'border-primary font-semibold' : 'border-transparent text-muted-foreground hover:bg-muted hover:text-foreground'}`}
                             >
                                 {t(label)}
                             </Link>
                         ),
                     )}
-                </div>
+                </nav>
                 {props.tab === 'cabinet' && <CabinetTab {...props} />}
                 {props.tab === 'equipe' && <TeamTab {...props} />}
                 {props.tab === 'horaires' && <ScheduleTab {...props} />}
@@ -96,7 +108,7 @@ export default function CabinetSettings(props: Props) {
 
 function CabinetTab(props: Props) {
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
             <CabinetForm {...props} />
             <BrandingForm branding={props.branding} canWrite={props.canWrite} />
         </div>
@@ -164,10 +176,10 @@ function CabinetForm({ cabinet, settings, canWrite, dictationDriver }: Props) {
                 e.preventDefault();
                 form.put('/parametres/cabinet', { preserveScroll: true });
             }}
-            className="grid gap-4 lg:grid-cols-2"
+            className="grid items-start gap-3 lg:grid-cols-2"
         >
             <Panel title={t('Identité du cabinet (en-tête des documents)')}>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid items-end gap-3 sm:grid-cols-2">
                     {field('name', 'Nom du cabinet')}
                     {field('specialty', 'Spécialité')}
                     {field('address', 'Adresse')}
@@ -191,7 +203,7 @@ function CabinetForm({ cabinet, settings, canWrite, dictationDriver }: Props) {
                 </div>
             </Panel>
             <Panel title={t('Règles de fonctionnement')}>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid items-end gap-3 sm:grid-cols-2">
                     <Field label={t("Heure d'ouverture")}>
                         <Input
                             type="time"
@@ -381,13 +393,15 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
         });
 
     return (
-        <div className="grid gap-4">
+        <div className="grid gap-3">
             <Panel
+                flush
                 title={t('Membres du cabinet')}
                 actions={
                     seats && (
                         <span
-                            className={`text-sm ${seats.max !== null && seats.used >= seats.max ? 'font-medium text-amber-700' : 'text-muted-foreground'}`}
+                            data-tone="waiting"
+                            className={`text-sm ${seats.max !== null && seats.used >= seats.max ? 'font-semibold text-(--tone)' : 'text-muted-foreground'}`}
                         >
                             {seats.max === null
                                 ? t(':n comptes actifs', { n: seats.used })
@@ -400,40 +414,23 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                 }
             >
                 <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                        <thead className="text-xs text-muted-foreground">
-                            <tr className="border-b">
-                                <th className="py-2 text-start font-medium">
-                                    {t('Nom')}
-                                </th>
-                                <th className="py-2 text-start font-medium">
-                                    {t('Rôle')}
-                                </th>
-                                <th className="py-2 text-start font-medium">
-                                    {t('Actif')}
-                                </th>
-                                <th className="py-2 text-start font-medium">
-                                    {t('Hors ligne')}
-                                </th>
-                                <th className="py-2 text-start font-medium">
-                                    {t('Double authentification')}
-                                </th>
-                                <th className="py-2 text-start font-medium">
-                                    {t('Accès médical temporaire')}
-                                </th>
-                                <th className="py-2 text-start font-medium">
-                                    {t('Couleur agenda')}
-                                </th>
+                    <table className="gd-table gd-table-stack">
+                        <thead>
+                            <tr>
+                                <th>{t('Nom')}</th>
+                                <th>{t('Rôle')}</th>
+                                <th>{t('Actif')}</th>
+                                <th>{t('Hors ligne')}</th>
+                                <th>{t('Double authentification')}</th>
+                                <th>{t('Accès médical temporaire')}</th>
+                                <th>{t('Couleur agenda')}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {(members as any[]).map((m) => (
-                                <tr
-                                    key={m.id}
-                                    className="border-b last:border-0"
-                                >
-                                    <td className="py-2">
-                                        <div className="font-medium">
+                                <tr key={m.id}>
+                                    <td className="gd-cell-main">
+                                        <div className="font-semibold">
                                             {m.title ? `${m.title} ` : ''}
                                             {m.name}
                                         </div>
@@ -441,10 +438,11 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                                             {m.email}
                                         </div>
                                     </td>
-                                    <td className="py-2">
+                                    <td data-label={t('Rôle')}>
                                         {canManageUsers && !m.is_me ? (
                                             <NativeSelect
-                                                className="w-44"
+                                                className="w-52"
+                                                aria-label={`${t('Rôle')} · ${m.name}`}
                                                 value={m.role}
                                                 onChange={(e) =>
                                                     update(m.id, {
@@ -465,9 +463,10 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                                             t(m.role_label)
                                         )}
                                     </td>
-                                    <td className="py-2">
+                                    <td data-label={t('Actif')}>
                                         <input
                                             type="checkbox"
+                                            aria-label={`${t('Actif')} · ${m.name}`}
                                             disabled={
                                                 !canManageUsers || m.is_me
                                             }
@@ -479,9 +478,10 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                                             }
                                         />
                                     </td>
-                                    <td className="py-2">
+                                    <td data-label={t('Hors ligne')}>
                                         <input
                                             type="checkbox"
+                                            aria-label={`${t('Hors ligne')} · ${m.name}`}
                                             disabled={!canManageUsers}
                                             checked={m.offline_allowed}
                                             onChange={(e) =>
@@ -492,21 +492,35 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                                             }
                                         />
                                     </td>
-                                    <td className="py-2">
+                                    <td
+                                        data-label={t(
+                                            'Double authentification',
+                                        )}
+                                    >
                                         {m.two_factor ? (
-                                            <CheckCircle2 className="size-4 text-emerald-600" />
+                                            <span data-tone="done">
+                                                <CheckCircle2 className="inline size-4 text-(--tone)" />
+                                            </span>
                                         ) : (
-                                            <span className="text-xs text-amber-700">
+                                            <span
+                                                className="gd-pill"
+                                                data-tone="waiting"
+                                            >
                                                 {t('Non activée')}
                                             </span>
                                         )}
                                     </td>
-                                    <td className="py-2">
+                                    <td
+                                        data-label={t(
+                                            'Accès médical temporaire',
+                                        )}
+                                    >
                                         {m.role === 'assistante' &&
                                         canManageUsers ? (
                                             <div className="flex items-center gap-2">
                                                 <NativeSelect
                                                     className="w-36"
+                                                    aria-label={`${t('Accès médical temporaire')} · ${m.name}`}
                                                     value=""
                                                     onChange={(e) =>
                                                         e.target.value !== '' &&
@@ -547,11 +561,13 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                                             '—'
                                         )}
                                     </td>
-                                    <td className="py-2">
+                                    <td data-label={t('Couleur agenda')}>
                                         {(m.role === 'titulaire' ||
                                             m.role === 'collaborateur') && (
                                             <input
                                                 type="color"
+                                                aria-label={`${t('Couleur agenda')} · ${m.name}`}
+                                                className="h-8 w-12 cursor-pointer rounded-md border bg-card disabled:cursor-default"
                                                 disabled={!canManageUsers}
                                                 value={m.color ?? '#2563eb'}
                                                 onChange={(e) =>
@@ -567,7 +583,7 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                         </tbody>
                     </table>
                 </div>
-                <p className="mt-3 text-xs text-muted-foreground">
+                <p className="border-t px-4 py-3 text-xs text-muted-foreground">
                     {t(
                         "L'accès médical temporaire permet à l'assistante de consulter le dossier médical pendant une durée limitée, à la demande du médecin. Chaque accès est tracé.",
                     )}
@@ -583,7 +599,7 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                                 onSuccess: () => invite.reset(),
                             });
                         }}
-                        className="grid gap-3 sm:grid-cols-4"
+                        className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4"
                     >
                         <Field
                             label={t('Nom complet')}
@@ -681,12 +697,12 @@ function TeamTab({ members, roles, canManageUsers, seats }: Props) {
                                 </Field>
                             </>
                         )}
-                        <div className="flex items-end sm:col-span-4">
+                        <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
                             <Button type="submit" disabled={invite.processing}>
                                 <Plus className="size-4" />{' '}
                                 {t("Envoyer l'invitation")}
                             </Button>
-                            <span className="ms-3 text-xs text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                                 {t(
                                     'La personne reçoit un lien pour choisir son mot de passe.',
                                 )}
@@ -734,7 +750,7 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
     const [type, setType] = useState(emptyType);
 
     return (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-3 lg:grid-cols-2">
             <Panel
                 title={t('Horaires de consultation')}
                 actions={
@@ -768,9 +784,11 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                     {slots.map((s, i) => (
                         <div
                             key={i}
-                            className="grid grid-cols-[1fr_110px_110px_auto] gap-2"
+                            className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-[1fr_120px_120px_auto]"
                         >
                             <NativeSelect
+                                className="col-span-3 sm:col-span-1"
+                                aria-label={t('Jour')}
                                 disabled={!canWrite}
                                 value={s.weekday}
                                 onChange={(e) =>
@@ -797,6 +815,7 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                             <Input
                                 type="time"
                                 disabled={!canWrite}
+                                aria-label={t('Début')}
                                 value={s.starts_at}
                                 onChange={(e) =>
                                     setSlots(
@@ -814,6 +833,7 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                             <Input
                                 type="time"
                                 disabled={!canWrite}
+                                aria-label={t('Fin')}
                                 value={s.ends_at}
                                 onChange={(e) =>
                                     setSlots(
@@ -832,6 +852,8 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                                 <Button
                                     variant="ghost"
                                     size="icon"
+                                    title={t('Supprimer')}
+                                    aria-label={t('Supprimer')}
                                     onClick={() =>
                                         setSlots(
                                             slots.filter((_, j) => j !== i),
@@ -844,7 +866,7 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                         </div>
                     ))}
                     {canWrite && (
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap justify-between gap-2 border-t pt-3">
                             <Button
                                 variant="outline"
                                 onClick={() =>
@@ -877,11 +899,11 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                 </div>
             </Panel>
             <Panel title={t('Types de rendez-vous')}>
-                <ul className="mb-3 divide-y text-sm">
+                <ul className="gd-rows -mx-4 -mt-4 mb-3 border-b text-sm">
                     {(types as any[]).map((ty) => (
                         <li
                             key={ty.id}
-                            className={`flex items-center gap-2 py-1.5 ${ty.active ? '' : 'opacity-50'}`}
+                            className={ty.active ? '' : 'opacity-50'}
                         >
                             <span
                                 className="size-3 rounded-full"
@@ -889,17 +911,19 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                             />
                             <span className="flex-1">{ty.name}</span>
                             {ty.online && (
-                                <span className="rounded bg-sky-100 px-1.5 text-xs text-sky-800">
+                                <span className="gd-pill" data-tone="confirmed">
                                     {t('En ligne')}
                                 </span>
                             )}
-                            <span className="text-muted-foreground">
+                            <span className="text-muted-foreground tabular-nums">
                                 {ty.duration_minutes} min
                             </span>
                             {canWrite && (
-                                <button
+                                <Button
                                     type="button"
-                                    className="text-primary underline"
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-7 px-2 text-primary"
                                     onClick={() =>
                                         setType({
                                             id: ty.id,
@@ -913,7 +937,7 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                                     }
                                 >
                                     {t('Modifier')}
-                                </button>
+                                </Button>
                             )}
                         </li>
                     ))}
@@ -922,6 +946,7 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                     <div className="grid grid-cols-[1fr_90px_60px] gap-2">
                         <Input
                             placeholder={t('Nom du type')}
+                            aria-label={t('Nom du type')}
                             value={type.name}
                             onChange={(e) =>
                                 setType({ ...type, name: e.target.value })
@@ -930,6 +955,7 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                         <Input
                             type="number"
                             min={5}
+                            aria-label={t('Durée (min)')}
                             value={type.duration_minutes}
                             onChange={(e) =>
                                 setType({
@@ -940,6 +966,8 @@ function ScheduleTab({ doctors, schedules, types, canWrite }: Props) {
                         />
                         <Input
                             type="color"
+                            className="p-1"
+                            aria-label={t('Couleur agenda')}
                             value={type.color}
                             onChange={(e) =>
                                 setType({ ...type, color: e.target.value })
@@ -1046,29 +1074,17 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
         );
 
     return (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <Panel title={t('Catalogue des actes')}>
-                <table className="w-full text-sm">
-                    <thead className="text-xs text-muted-foreground">
-                        <tr className="border-b">
-                            <th className="py-2 text-start font-medium">
-                                {t('Code')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Libellé')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Type')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Cotation')}
-                            </th>
-                            <th className="py-2 text-end font-medium">
-                                {t('Tarif')}
-                            </th>
-                            <th className="py-2 text-end font-medium">
-                                {t('Fourchette')}
-                            </th>
+        <div className="grid items-start gap-3 2xl:grid-cols-[minmax(0,1fr)_360px]">
+            <Panel title={t('Catalogue des actes')} flush>
+                <table className="gd-table gd-table-stack">
+                    <thead>
+                        <tr>
+                            <th>{t('Code')}</th>
+                            <th>{t('Libellé')}</th>
+                            <th>{t('Type')}</th>
+                            <th>{t('Cotation')}</th>
+                            <th className="text-end!">{t('Tarif')}</th>
+                            <th className="text-end!">{t('Fourchette')}</th>
                             <th />
                         </tr>
                     </thead>
@@ -1076,14 +1092,21 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                         {(acts as any[]).map((a) => (
                             <tr
                                 key={a.id}
-                                className={`border-b last:border-0 ${a.active ? '' : 'opacity-50'}`}
+                                className={a.active ? '' : 'opacity-50'}
                             >
-                                <td className="py-1.5">{a.code}</td>
-                                <td className="py-1.5">{a.label}</td>
-                                <td className="py-1.5">
+                                <td
+                                    className="font-mono text-xs"
+                                    data-label={t('Code')}
+                                >
+                                    {a.code}
+                                </td>
+                                <td className="gd-cell-main font-semibold">
+                                    {a.label}
+                                </td>
+                                <td data-label={t('Type')}>
                                     {t(KIND_LABELS[a.kind] ?? a.kind)}
                                 </td>
-                                <td className="py-1.5">
+                                <td data-label={t('Cotation')}>
                                     {[
                                         a.key_letter,
                                         a.coefficient !== null
@@ -1093,20 +1116,33 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                                         .filter((x) => x !== null && x !== '')
                                         .join(' ') || '—'}
                                 </td>
-                                <td className="py-1.5 text-end tabular-nums">
+                                <td
+                                    className="text-end font-semibold whitespace-nowrap tabular-nums"
+                                    data-label={t('Tarif')}
+                                >
                                     {money(a.price_cents)}
                                 </td>
-                                <td className="py-1.5 text-end text-xs text-muted-foreground tabular-nums">
-                                    {a.min_price_cents !== null ||
-                                    a.max_price_cents !== null
-                                        ? `${money(a.min_price_cents ?? a.price_cents)} – ${money(a.max_price_cents ?? a.price_cents)}`
-                                        : '—'}
+                                <td
+                                    className="text-end text-xs text-muted-foreground tabular-nums"
+                                    data-label={t('Fourchette')}
+                                >
+                                    <bdi
+                                        dir="ltr"
+                                        className="whitespace-nowrap"
+                                    >
+                                        {a.min_price_cents !== null ||
+                                        a.max_price_cents !== null
+                                            ? `${money(a.min_price_cents ?? a.price_cents)} – ${money(a.max_price_cents ?? a.price_cents)}`
+                                            : '—'}
+                                    </bdi>
                                 </td>
-                                <td className="py-1.5 text-end">
+                                <td className="text-end">
                                     {canWrite && (
-                                        <button
+                                        <Button
                                             type="button"
-                                            className="text-primary underline"
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-7 px-2 text-primary"
                                             onClick={() =>
                                                 setForm({
                                                     id: a.id,
@@ -1147,7 +1183,7 @@ function ActsTab({ acts, kinds, canWrite }: Props) {
                                             }
                                         >
                                             {t('Modifier')}
-                                        </button>
+                                        </Button>
                                     )}
                                 </td>
                             </tr>
@@ -1364,27 +1400,19 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
         );
 
     return (
-        <Panel title={t('Conventions de tiers payant')}>
-            <p className="mb-3 text-sm text-muted-foreground">
+        <Panel title={t('Conventions de tiers payant')} flush>
+            <p className="px-4 py-3 text-sm text-muted-foreground">
                 {t(
                     'Le tiers payant est proposé à la caisse seulement pour les organismes avec une convention active. Le taux est la part payée par l’organisme.',
                 )}
             </p>
-            <table className="w-full text-sm">
-                <thead className="text-xs text-muted-foreground">
-                    <tr className="border-b">
-                        <th className="py-2 text-start font-medium">
-                            {t('Organisme')}
-                        </th>
-                        <th className="py-2 text-start font-medium">
-                            {t('Type')}
-                        </th>
-                        <th className="py-2 text-end font-medium">
-                            {t('Part organisme')}
-                        </th>
-                        <th className="py-2 text-start font-medium">
-                            {t('Convention')}
-                        </th>
+            <table className="gd-table gd-table-stack">
+                <thead>
+                    <tr>
+                        <th>{t('Organisme')}</th>
+                        <th>{t('Type')}</th>
+                        <th className="text-end!">{t('Part organisme')}</th>
+                        <th>{t('Convention')}</th>
                         <th />
                     </tr>
                 </thead>
@@ -1395,15 +1423,21 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
                             edit !== null && edit.id === o.id ? edit : null;
 
                         return (
-                            <tr key={o.id} className="border-b last:border-0">
-                                <td className="py-1.5">{o.name}</td>
-                                <td className="py-1.5">
+                            <tr key={o.id}>
+                                <td className="gd-cell-main font-semibold">
+                                    {o.name}
+                                </td>
+                                <td data-label={t('Type')}>
                                     {t(KIND[o.kind] ?? o.kind)}
                                 </td>
-                                <td className="py-1.5 text-end tabular-nums">
+                                <td
+                                    className="text-end tabular-nums"
+                                    data-label={t('Part organisme')}
+                                >
                                     {editing ? (
                                         <Input
-                                            className="ms-auto w-20"
+                                            className="ms-auto inline-flex w-20"
+                                            aria-label={t('Part organisme')}
                                             type="number"
                                             min={1}
                                             max={100}
@@ -1421,9 +1455,9 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
                                         '—'
                                     )}
                                 </td>
-                                <td className="py-1.5">
+                                <td data-label={t('Convention')}>
                                     {editing ? (
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
                                             <label className="flex items-center gap-1">
                                                 <input
                                                     type="checkbox"
@@ -1443,6 +1477,10 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
                                                 placeholder={t(
                                                     'Note (n° de convention…)',
                                                 )}
+                                                aria-label={t(
+                                                    'Note (n° de convention…)',
+                                                )}
+                                                className="w-52"
                                                 onChange={(e) =>
                                                     setEdit({
                                                         ...editing,
@@ -1460,11 +1498,13 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
                                         t('Aucune')
                                     )}
                                 </td>
-                                <td className="py-1.5 text-end whitespace-nowrap">
+                                <td className="text-end">
                                     {canWrite && !editing && (
-                                        <button
+                                        <Button
                                             type="button"
-                                            className="text-primary underline"
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-7 px-2 text-primary"
                                             onClick={() =>
                                                 setEdit({
                                                     id: o.id,
@@ -1479,7 +1519,7 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
                                             }
                                         >
                                             {c ? t('Modifier') : t('Ajouter')}
-                                        </button>
+                                        </Button>
                                     )}
                                     {editing && (
                                         <span className="flex justify-end gap-2">
@@ -1501,7 +1541,11 @@ function ConventionsTab({ organisms, conventions, canWrite }: Props) {
                     })}
                 </tbody>
             </table>
-            {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+            {error && (
+                <p className="border-t px-4 py-2 text-sm text-destructive">
+                    {error}
+                </p>
+            )}
         </Panel>
     );
 }
@@ -1554,28 +1598,20 @@ function LabTestsTab({ labTests, canEditLab }: Props) {
     };
 
     return (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <Panel title={t('Référentiel des analyses')}>
-                <p className="mb-3 text-sm text-muted-foreground">
+        <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <Panel title={t('Référentiel des analyses')} flush>
+                <p className="px-4 py-3 text-sm text-muted-foreground">
                     {t(
                         'Les valeurs normales du référentiel commun sont indicatives (adulte) et doivent être vérifiées avec le laboratoire du patient. Les analyses marquées « clé » s’affichent dans la fiche patient et pendant la consultation.',
                     )}
                 </p>
-                <table className="w-full text-sm">
-                    <thead className="text-xs text-muted-foreground">
-                        <tr className="border-b">
-                            <th className="py-2 text-start font-medium">
-                                {t('Code')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Analyse')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Unité')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Valeurs normales')}
-                            </th>
+                <table className="gd-table gd-table-stack">
+                    <thead>
+                        <tr>
+                            <th>{t('Code')}</th>
+                            <th>{t('Analyse')}</th>
+                            <th>{t('Unité')}</th>
+                            <th>{t('Valeurs normales')}</th>
                             <th />
                         </tr>
                     </thead>
@@ -1583,15 +1619,21 @@ function LabTestsTab({ labTests, canEditLab }: Props) {
                         {(labTests as any[]).map((l) => (
                             <tr
                                 key={l.id}
-                                className={`border-b last:border-0 ${l.active ? '' : 'opacity-50'}`}
+                                className={l.active ? '' : 'opacity-50'}
                             >
-                                <td className="py-1.5 font-mono text-xs">
+                                <td
+                                    className="font-mono text-xs"
+                                    data-label={t('Code')}
+                                >
                                     {l.code}
                                 </td>
-                                <td className="py-1.5">
+                                <td className="gd-cell-main">
                                     {l.name}{' '}
                                     {l.key && (
-                                        <span className="ms-1 rounded bg-primary/10 px-1 text-xs text-primary">
+                                        <span
+                                            className="gd-pill ms-1"
+                                            data-tone="confirmed"
+                                        >
                                             {t('clé')}
                                         </span>
                                     )}
@@ -1601,7 +1643,7 @@ function LabTestsTab({ labTests, canEditLab }: Props) {
                                         </span>
                                     )}
                                 </td>
-                                <td className="py-1.5">
+                                <td data-label={t('Unité')}>
                                     {[
                                         l.unit,
                                         ...((l.alt_units ?? []) as any[]).map(
@@ -1609,14 +1651,19 @@ function LabTestsTab({ labTests, canEditLab }: Props) {
                                         ),
                                     ].join(', ')}
                                 </td>
-                                <td className="py-1.5 text-xs">
+                                <td
+                                    className="text-xs"
+                                    data-label={t('Valeurs normales')}
+                                >
                                     {range(l.ranges)}
                                 </td>
-                                <td className="py-1.5 text-end">
+                                <td className="text-end">
                                     {canEditLab && l.own && (
-                                        <button
+                                        <Button
                                             type="button"
-                                            className="text-primary underline"
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-7 px-2 text-primary"
                                             onClick={() =>
                                                 setForm({
                                                     id: l.id,
@@ -1641,7 +1688,7 @@ function LabTestsTab({ labTests, canEditLab }: Props) {
                                             }
                                         >
                                             {t('Modifier')}
-                                        </button>
+                                        </Button>
                                     )}
                                 </td>
                             </tr>
@@ -1837,17 +1884,20 @@ function TemplatesTab({ templates, variables, types, canWrite }: Props) {
     };
 
     return (
-        <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-            <Panel title={t('Modèles')}>
+        <div className="grid items-start gap-3 lg:grid-cols-[320px_minmax(0,1fr)]">
+            <Panel title={t('Modèles')} flush>
                 <ul className="divide-y text-sm">
                     {(templates as any[]).map((tpl) => (
                         <li
                             key={tpl.id}
-                            className={`py-1.5 ${tpl.active ? '' : 'opacity-50'}`}
+                            className={tpl.active ? '' : 'opacity-50'}
                         >
                             <button
                                 type="button"
-                                className="w-full text-start hover:underline"
+                                aria-current={
+                                    form.id === tpl.id ? 'true' : undefined
+                                }
+                                className="w-full border-s-[3px] border-transparent px-4 py-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-current:border-primary aria-current:bg-accent aria-current:font-semibold"
                                 onClick={() =>
                                     setForm({
                                         id: tpl.id,
@@ -1863,7 +1913,7 @@ function TemplatesTab({ templates, variables, types, canWrite }: Props) {
                                 }
                             >
                                 {tpl.name}{' '}
-                                <span className="text-xs text-muted-foreground">
+                                <span className="block text-xs font-normal text-muted-foreground">
                                     {t(TYPE_LABELS[tpl.type] ?? tpl.type)} ·{' '}
                                     {tpl.language.toUpperCase()}
                                 </span>
@@ -1874,7 +1924,7 @@ function TemplatesTab({ templates, variables, types, canWrite }: Props) {
                 {canWrite && (
                     <Button
                         variant="outline"
-                        className="mt-3"
+                        className="m-3"
                         onClick={() => setForm(empty)}
                     >
                         <Plus className="size-4" /> {t('Nouveau modèle')}
@@ -2027,15 +2077,16 @@ function AuditTab({ logs, chainValid }: Props) {
 
     return (
         <Panel
+            flush
             title={t("Journal d'audit")}
             actions={
                 chainValid ? (
-                    <span className="flex items-center gap-1 text-sm text-emerald-700">
+                    <span className="gd-pill" data-tone="done">
                         <CheckCircle2 className="size-4" />{' '}
                         {t('Chaîne intègre')}
                     </span>
                 ) : (
-                    <span className="flex items-center gap-1 text-sm text-red-700">
+                    <span className="gd-pill" data-tone="missed">
                         <ShieldAlert className="size-4" />{' '}
                         {t('Chaîne altérée : contactez le support')}
                     </span>
@@ -2043,62 +2094,61 @@ function AuditTab({ logs, chainValid }: Props) {
             }
         >
             <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                    <thead className="text-xs text-muted-foreground">
-                        <tr className="border-b">
-                            <th className="py-2 text-start font-medium">
-                                {t('Date')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Utilisateur')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Action')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Objet')}
-                            </th>
-                            <th className="py-2 text-start font-medium">
-                                {t('Détails')}
-                            </th>
-                            <th className="py-2 text-start font-medium">IP</th>
+                <table className="gd-table gd-table-stack">
+                    <thead>
+                        <tr>
+                            <th>{t('Date')}</th>
+                            <th>{t('Utilisateur')}</th>
+                            <th>{t('Action')}</th>
+                            <th>{t('Objet')}</th>
+                            <th>{t('Détails')}</th>
+                            <th>IP</th>
                         </tr>
                     </thead>
                     <tbody>
                         {page.data.map((l) => (
-                            <tr
-                                key={l.id}
-                                className="border-b align-top last:border-0"
-                            >
-                                <td className="py-1.5 whitespace-nowrap tabular-nums">
+                            <tr key={l.id} className="align-top">
+                                <td
+                                    className="whitespace-nowrap tabular-nums"
+                                    data-label={t('Date')}
+                                >
                                     {formatDateTime(l.created_at, tz)}
                                 </td>
-                                <td className="py-1.5">{l.user ?? '—'}</td>
-                                <td className="py-1.5 font-mono text-xs">
+                                <td data-label={t('Utilisateur')}>
+                                    {l.user ?? '—'}
+                                </td>
+                                <td
+                                    className="font-mono text-xs"
+                                    data-label={t('Action')}
+                                >
                                     {l.action}
                                 </td>
-                                <td className="py-1.5">
+                                <td data-label={t('Objet')}>
                                     {l.subject_type
                                         ? `${l.subject_type} #${l.subject_id}`
                                         : '—'}
                                 </td>
-                                <td className="py-1.5 font-mono text-xs text-muted-foreground">
+                                <td
+                                    className="max-w-80 font-mono text-xs break-all text-muted-foreground"
+                                    data-label={t('Détails')}
+                                >
                                     {l.meta ? JSON.stringify(l.meta) : ''}
                                 </td>
-                                <td className="py-1.5 text-xs">{l.ip}</td>
+                                <td className="text-xs">{l.ip}</td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
             {page.last_page > 1 && (
-                <nav className="mt-3 flex flex-wrap gap-1">
+                <nav className="flex flex-wrap gap-1 border-t p-3">
                     {page.links.map((l, i) =>
                         l.url ? (
                             <Link
                                 key={i}
                                 href={l.url}
-                                className={`rounded px-2 py-1 text-sm ${l.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
+                                aria-current={l.active ? 'page' : undefined}
+                                className={`rounded-md px-2.5 py-1 text-sm ${l.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
                             >
                                 <span
                                     dangerouslySetInnerHTML={{
@@ -2191,7 +2241,7 @@ function RemindersTab({
         });
 
     return (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
             <Panel title={t('Rappels de rendez-vous')}>
                 <form
                     className="grid gap-4"
@@ -2240,9 +2290,7 @@ function RemindersTab({
                             key={kind}
                             className="grid gap-2 rounded-md border p-3"
                         >
-                            <div className="text-sm font-medium">
-                                {t(label)}
-                            </div>
+                            <div className="text-sm font-bold">{t(label)}</div>
                             {['fr', 'ar'].map((lang) => {
                                 const value =
                                     data.reminder_templates?.[kind]?.[lang] ??
@@ -2304,7 +2352,7 @@ function RemindersTab({
                 </form>
             </Panel>
             <Panel title={t('Crédits SMS')}>
-                <div className="text-3xl font-semibold tabular-nums">
+                <div className="font-display text-4xl font-bold tabular-nums">
                     {smsCredits}
                 </div>
                 <p className="mb-3 text-xs text-muted-foreground">
@@ -2328,7 +2376,7 @@ function RemindersTab({
                                     </span>
                                 </span>
                                 <span
-                                    className={`tabular-nums ${m.amount < 0 ? 'text-muted-foreground' : 'text-emerald-700'}`}
+                                    className={`tabular-nums ${m.amount < 0 ? 'text-muted-foreground' : 'text-(--st-done)'}`}
                                 >
                                     {m.amount > 0 ? `+${m.amount}` : m.amount}
                                 </span>
@@ -2368,7 +2416,7 @@ function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
     const onlineTypes = (types as any[]).filter((ty) => ty.active && ty.online);
 
     return (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
             <Panel title={t('Portail patient')}>
                 <form
                     className="grid gap-4"
@@ -2403,13 +2451,14 @@ function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
                         )}
                     >
                         <div
-                            className="flex items-center gap-1 text-sm"
+                            className="flex flex-wrap items-center gap-1 text-sm"
                             dir="ltr"
                         >
-                            <span className="text-muted-foreground">
+                            <span className="break-all text-muted-foreground">
                                 {window.location.origin}/c/
                             </span>
                             <Input
+                                className="min-w-40 flex-1"
                                 disabled={!canWrite}
                                 value={data.slug}
                                 onChange={(e) =>
@@ -2565,9 +2614,9 @@ function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
                 <ul className="grid gap-2 text-sm">
                     <li className="flex items-start gap-2">
                         {settings.portal_enabled && settings.url ? (
-                            <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" />
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-(--st-done)" />
                         ) : (
-                            <ShieldAlert className="mt-0.5 size-4 text-amber-600" />
+                            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-(--st-waiting)" />
                         )}
                         <span>
                             {settings.portal_enabled && settings.url ? (
@@ -2589,9 +2638,9 @@ function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
                     </li>
                     <li className="flex items-start gap-2">
                         {hasSchedules ? (
-                            <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" />
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-(--st-done)" />
                         ) : (
-                            <ShieldAlert className="mt-0.5 size-4 text-amber-600" />
+                            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-(--st-waiting)" />
                         )}
                         <span>
                             {hasSchedules
@@ -2603,9 +2652,9 @@ function PortalTab({ portal, types, hasSchedules, canWrite }: Props) {
                     </li>
                     <li className="flex items-start gap-2">
                         {onlineTypes.length > 0 ? (
-                            <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" />
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-(--st-done)" />
                         ) : (
-                            <ShieldAlert className="mt-0.5 size-4 text-amber-600" />
+                            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-(--st-waiting)" />
                         )}
                         <span>
                             {onlineTypes.length > 0
