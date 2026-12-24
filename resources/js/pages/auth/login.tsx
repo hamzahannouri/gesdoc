@@ -27,12 +27,13 @@ export default function Login({
         <>
             <Head title={t('Connexion')} />
 
-            <div className="-mt-4 flex justify-center gap-2 text-sm">
+            <div className="-mt-2 flex justify-center gap-1 text-sm lg:justify-start">
                 {(['fr', 'ar'] as const).map((l) => (
                     <button
                         key={l}
                         type="button"
-                        className={`rounded px-2 py-0.5 ${locale === l ? 'bg-muted font-medium' : 'text-muted-foreground hover:text-foreground'}`}
+                        aria-pressed={locale === l}
+                        className={`rounded-md border px-3 py-1 ${locale === l ? 'border-primary bg-accent font-semibold text-accent-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                         onClick={() =>
                             router.post(
                                 '/locale',
@@ -50,10 +51,10 @@ export default function Login({
                 action="/login"
                 method="post"
                 resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
+                className="flex flex-col gap-5"
             >
                 {({ processing, errors }) => (
-                    <div className="grid gap-6">
+                    <div className="grid gap-5">
                         <div className="grid gap-2">
                             <Label htmlFor="email">{t('Adresse e-mail')}</Label>
                             <Input
