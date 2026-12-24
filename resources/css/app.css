@@ -416,6 +416,36 @@
         opacity: 0.45;
     }
 
+    /* Native checkboxes and radios in the charte. */
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--primary);
+    }
+
+    input[type='checkbox']:not([class]),
+    input[type='radio']:not([class]) {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+    }
+
+    /* Rows of a flush Panel: one line of work each. */
+    .gd-rows > li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        padding: 0.625rem 1rem;
+    }
+
+    .gd-rows > li + li {
+        border-top: 1px solid var(--border);
+    }
+
+    .gd-rows > li:hover {
+        background: color-mix(in oklab, var(--muted) 55%, transparent);
+    }
+
     /* Data tables: dense, one line per record, header stays readable. */
     .gd-table {
         width: 100%;
@@ -442,6 +472,48 @@
 }
 
 /* Agenda (FullCalendar) dressed in the GesDoc charte. */
+/* On phones a wide table becomes one block per record, each value named. */
+@media (width < 48rem) {
+    .gd-table.gd-table-stack,
+    .gd-table-stack tbody {
+        display: block;
+    }
+
+    .gd-table-stack thead {
+        display: none;
+    }
+
+    .gd-table-stack tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.375rem 1rem;
+        padding: 0.75rem 1rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .gd-table.gd-table-stack td {
+        border: 0;
+        padding: 0;
+        white-space: normal;
+    }
+
+    .gd-table-stack td[data-label]::before {
+        content: attr(data-label);
+        margin-inline-end: 0.375rem;
+        font-size: 0.75rem;
+        color: var(--muted-foreground);
+    }
+
+    .gd-table-stack td.gd-cell-main {
+        width: 100%;
+    }
+
+    .gd-table-stack td:empty {
+        display: none;
+    }
+}
+
 .gd-cal .fc {
     --fc-border-color: var(--border);
     --fc-page-bg-color: var(--card);

@@ -97,11 +97,14 @@ export function Panel({
     actions,
     children,
     className,
+    flush,
 }: {
     title?: ReactNode;
     actions?: ReactNode;
     children: ReactNode;
     className?: string;
+    /** No body padding, for tables and row lists that run edge to edge. */
+    flush?: boolean;
 }) {
     return (
         <section
@@ -115,7 +118,9 @@ export function Panel({
                     {actions}
                 </div>
             )}
-            <div className="min-w-0 overflow-x-auto p-4">{children}</div>
+            <div className={cn('min-w-0 overflow-x-auto', !flush && 'p-4')}>
+                {children}
+            </div>
         </section>
     );
 }

@@ -93,7 +93,7 @@ export default function BillingIndex({
     return (
         <>
             <Head title={t('Caisse')} />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 p-4 md:p-5">
                 <PageHeader
                     title={t('Caisse')}
                     actions={
@@ -106,16 +106,39 @@ export default function BillingIndex({
                 />
 
                 <Panel
+                    flush={!!session}
                     title={
-                        session
-                            ? t('Caisse ouverte depuis :h', {
-                                  h: formatTime(session.opened_at, tz),
-                              })
-                            : t('Caisse fermée')
+                        <span
+                            className="gd-pill"
+                            data-tone={session ? 'done' : 'planned'}
+                        >
+                            {session
+                                ? t('Caisse ouverte depuis :h', {
+                                      h: formatTime(session.opened_at, tz),
+                                  })
+                                : t('Caisse fermée')}
+                        </span>
+                    }
+                    actions={
+                        session &&
+                        can('cash.close') && (
+                            <Button
+                                size="sm"
+                                onClick={() => {
+                                    setCounted('');
+                                    setReason('');
+                                    setErrors({});
+                                    setCloseOpen(true);
+                                }}
+                            >
+                                <Lock className="size-4" />{' '}
+                                {t('Clôturer la caisse')}
+                            </Button>
+                        )
                     }
                 >
                     {session ? (
-                        <div className="flex flex-wrap items-end gap-6">
+                        <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3 lg:flex">
                             <Stat
                                 label={t('Fond de caisse')}
                                 value={money(session.opening_float_cents)}
@@ -132,21 +155,7 @@ export default function BillingIndex({
                                 value={money(session.expected_cash_cents)}
                                 strong
                             />
-                            {can('cash.close') && (
-                                <Button
-                                    className="ms-auto"
-                                    onClick={() => {
-                                        setCounted('');
-                                        setReason('');
-                                        setErrors({});
-                                        setCloseOpen(true);
-                                    }}
-                                >
-                                    <Lock className="size-4" />{' '}
-                                    {t('Clôturer la caisse')}
-                                </Button>
-                            )}
-                        </div>
+                        </dl>
                     ) : can('billing.write') ? (
                         <div className="flex flex-wrap items-end gap-3">
                             <Field label={t('Fond de caisse (MAD)')}>
@@ -180,9 +189,12 @@ export default function BillingIndex({
                 </Panel>
 
                 {freeAlerts.length > 0 && (
-                    <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-                        <div className="flex items-center gap-2 font-medium">
-                            <AlertTriangle className="size-4" />{' '}
+                    <div
+                        data-tone="waiting"
+                        className="rounded-lg border border-s-4 border-(--tone) bg-card p-3 text-sm"
+                    >
+                        <div className="flex items-center gap-2 font-semibold text-(--tone)">
+                            <AlertTriangle className="size-4 shrink-0" />{' '}
                             {t(
                                 'Consultations clôturées sans acte (à vérifier avec le médecin)',
                             )}
@@ -194,7 +206,7 @@ export default function BillingIndex({
                                         className="underline"
                                         href={`/patients/${a.patient.id}`}
                                     >
-                                        {a.patient.full_name}
+                                        <bdi>{a.patient.full_name}</bdi>
                                     </Link>{' '}
                                     · {a.doctor} ·{' '}
                                     {formatDateTime(a.closed_at, tz)}
@@ -204,22 +216,19 @@ export default function BillingIndex({
                     </div>
                 )}
 
-                <div className="grid gap-4 lg:grid-cols-2">
-                    <Panel title={t('À encaisser')}>
+                <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                    <Panel title={t('À encaisser')} flush={toBill.length > 0}>
                         {toBill.length === 0 ? (
                             <Empty>
                                 {t('Aucun acte en attente de facturation.')}
                             </Empty>
                         ) : (
-                            <ul className="divide-y text-sm">
+                            <ul className="gd-rows text-sm">
                                 {toBill.map((r) => (
-                                    <li
-                                        key={r.patient.id}
-                                        className="flex items-center gap-2 py-2"
-                                    >
-                                        <div className="flex-1">
-                                            <div className="font-medium">
-                                                {r.patient.full_name}
+                                    <li key={r.patient.id}>
+                                        <div className="min-w-40 flex-1">
+                                            <div className="font-semibold">
+                                                <bdi>{r.patient.full_name}</bdi>
                                             </div>
                                             <div className="text-xs text-muted-foreground">
                                                 {r.doctor} ·{' '}
@@ -229,7 +238,7 @@ export default function BillingIndex({
                                                 · {formatTime(r.since, tz)}
                                             </div>
                                         </div>
-                                        <span className="font-semibold tabular-nums">
+                                        <span className="ms-auto text-base font-semibold tabular-nums">
                                             {money(r.total_cents)}
                                         </span>
                                         {can('billing.write') && (
@@ -247,19 +256,18 @@ export default function BillingIndex({
                             </ul>
                         )}
                     </Panel>
-                    <Panel title={t('Impayés')}>
+                    <Panel title={t('Impayés')} flush={unpaid.length > 0}>
                         {unpaid.length === 0 ? (
                             <Empty>{t('Aucun impayé.')}</Empty>
                         ) : (
-                            <ul className="divide-y text-sm">
+                            <ul className="gd-rows text-sm">
                                 {unpaid.map((i) => (
-                                    <li
-                                        key={i.id}
-                                        className="flex items-center gap-2 py-2"
-                                    >
-                                        <div className="flex-1">
-                                            <div className="font-medium">
-                                                {i.patient?.full_name}
+                                    <li key={i.id}>
+                                        <div className="min-w-36 flex-1">
+                                            <div className="font-semibold">
+                                                <bdi>
+                                                    {i.patient?.full_name}
+                                                </bdi>
                                             </div>
                                             <div className="text-xs text-muted-foreground">
                                                 {i.number} ·{' '}
@@ -269,7 +277,7 @@ export default function BillingIndex({
                                                 )}
                                             </div>
                                         </div>
-                                        <span className="text-rose-700 tabular-nums">
+                                        <span className="ms-auto font-semibold text-(--st-missed) tabular-nums">
                                             {money(i.due_cents)}
                                         </span>
                                         {can('billing.write') && i.patient && (
@@ -290,33 +298,35 @@ export default function BillingIndex({
                             </ul>
                         )}
                     </Panel>
-                    <Panel title={t('Encaissements de la session')}>
+                    <Panel
+                        title={t('Encaissements de la session')}
+                        flush={todayPayments.length > 0}
+                    >
                         {todayPayments.length === 0 ? (
                             <Empty>{t('Aucun encaissement.')}</Empty>
                         ) : (
-                            <ul className="divide-y text-sm">
+                            <ul className="gd-rows text-sm">
                                 {todayPayments.map((p) => (
-                                    <li
-                                        key={p.id}
-                                        className="flex items-center gap-2 py-1.5"
-                                    >
+                                    <li key={p.id}>
                                         <span className="w-12 text-muted-foreground tabular-nums">
                                             {formatTime(p.paid_at, tz)}
                                         </span>
-                                        <span className="flex-1">
-                                            {p.patient}{' '}
+                                        <span className="min-w-32 flex-1">
+                                            <bdi className="font-medium">
+                                                {p.patient}
+                                            </bdi>{' '}
                                             <span className="text-xs text-muted-foreground">
                                                 {p.invoice}
                                             </span>
                                         </span>
-                                        <span className="text-xs">
+                                        <span className="text-xs text-muted-foreground">
                                             {t(
                                                 METHOD_LABELS[p.method] ??
                                                     p.method,
                                             )}
                                         </span>
                                         <span
-                                            className={`tabular-nums ${p.amount_cents < 0 ? 'text-rose-700' : ''}`}
+                                            className={`ms-auto font-semibold tabular-nums ${p.amount_cents < 0 ? 'text-(--st-missed)' : ''}`}
                                         >
                                             {money(p.amount_cents)}
                                         </span>
@@ -325,40 +335,51 @@ export default function BillingIndex({
                             </ul>
                         )}
                     </Panel>
-                    <Panel title={t('Clôtures précédentes')}>
+                    <Panel
+                        title={t('Clôtures précédentes')}
+                        flush={recentSessions.length > 0}
+                    >
                         {recentSessions.length === 0 ? (
                             <Empty>{t('Aucune clôture.')}</Empty>
                         ) : (
-                            <ul className="divide-y text-sm">
+                            <ul className="gd-rows text-sm">
                                 {recentSessions.map((s) => (
-                                    <li
-                                        key={s.id}
-                                        className="flex items-center gap-2 py-1.5"
-                                    >
+                                    <li key={s.id}>
                                         <span className="flex-1">
                                             {formatDateTime(s.closed_at, tz)}
                                         </span>
-                                        <span className="tabular-nums">
+                                        {s.difference_cents ? (
+                                            <span
+                                                className="gd-pill"
+                                                data-tone="missed"
+                                            >
+                                                {t('écart')}{' '}
+                                                {money(s.difference_cents)}
+                                            </span>
+                                        ) : null}
+                                        <span className="font-semibold tabular-nums">
                                             {money(
                                                 Object.values(
                                                     s.totals ?? {},
                                                 ).reduce((a, b) => a + b, 0),
                                             )}
                                         </span>
-                                        {s.difference_cents ? (
-                                            <span className="text-xs text-rose-700">
-                                                {t('écart')}{' '}
-                                                {money(s.difference_cents)}
-                                            </span>
-                                        ) : null}
-                                        <a
-                                            href={`/caisse/sessions/${s.id}/print`}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            title={t('Imprimer')}
+                                        <Button
+                                            size="icon"
+                                            variant="ghost"
+                                            className="size-8"
+                                            asChild
                                         >
-                                            <Printer className="size-4" />
-                                        </a>
+                                            <a
+                                                href={`/caisse/sessions/${s.id}/print`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                title={t('Imprimer')}
+                                                aria-label={t('Imprimer')}
+                                            >
+                                                <Printer className="size-4" />
+                                            </a>
+                                        </Button>
                                     </li>
                                 ))}
                             </ul>
@@ -374,12 +395,14 @@ export default function BillingIndex({
                     </DialogHeader>
                     {session && (
                         <div className="grid gap-3 text-sm">
-                            <p>
+                            <p className="rounded-md bg-muted px-3 py-2">
                                 {t('Espèces attendues')} :{' '}
-                                <strong>
+                                <strong className="text-lg tabular-nums">
                                     {money(session.expected_cash_cents)}
                                 </strong>{' '}
-                                ({t('fond de caisse inclus')})
+                                <span className="text-muted-foreground">
+                                    ({t('fond de caisse inclus')})
+                                </span>
                             </p>
                             <Field
                                 label={t('Espèces comptées (MAD)')}
@@ -398,11 +421,11 @@ export default function BillingIndex({
                             {difference !== null && difference !== 0 && (
                                 <>
                                     <p
-                                        className={
-                                            difference < 0
-                                                ? 'text-rose-700'
-                                                : 'text-amber-700'
+                                        role="status"
+                                        data-tone={
+                                            difference < 0 ? 'missed' : 'pay'
                                         }
+                                        className="rounded-md border border-(--tone) px-3 py-2 font-semibold text-(--tone) tabular-nums"
                                     >
                                         {t('Écart')} : {money(difference)}
                                     </p>
@@ -452,13 +475,19 @@ function Stat({
     strong?: boolean;
 }) {
     return (
-        <div>
-            <div className="text-xs text-muted-foreground">{label}</div>
-            <div
-                className={`tabular-nums ${strong ? 'text-lg font-semibold' : ''}`}
+        <div
+            className={`flex-1 px-4 py-2.5 ${strong ? 'col-span-2 bg-accent text-accent-foreground sm:col-span-1' : 'bg-card'}`}
+        >
+            <dt
+                className={`text-xs ${strong ? 'font-semibold' : 'text-muted-foreground'}`}
+            >
+                {label}
+            </dt>
+            <dd
+                className={`font-semibold tabular-nums ${strong ? 'text-xl' : 'text-base'}`}
             >
                 {value}
-            </div>
+            </dd>
         </div>
     );
 }

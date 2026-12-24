@@ -133,9 +133,9 @@ export default function Checkout({
     return (
         <>
             <Head title={`${t('Encaisser')} · ${patient.full_name}`} />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 p-4 md:p-5">
                 <PageHeader
-                    title={patient.full_name}
+                    title={<bdi>{patient.full_name}</bdi>}
                     subtitle={`${patient.file_number} · ${t(COVERAGE_LABELS[patient.coverage_type] ?? patient.coverage_type)} ${patient.coverage_organism ?? ''}`}
                     actions={
                         <Button variant="outline" asChild>
@@ -146,7 +146,10 @@ export default function Checkout({
                     }
                 />
                 {!session && (
-                    <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    <p
+                        data-tone="waiting"
+                        className="rounded-lg border border-s-4 border-(--tone) bg-card px-3 py-2 text-sm font-medium"
+                    >
                         {t(
                             "La caisse est fermée : vous pouvez émettre la note d'honoraires, mais pas encaisser.",
                         )}{' '}
@@ -156,53 +159,63 @@ export default function Checkout({
                     </p>
                 )}
 
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-                    <Panel title={t('Actes à facturer')}>
+                <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_400px]">
+                    <Panel
+                        title={t('Actes à facturer')}
+                        flush={acts.length > 0}
+                    >
                         {acts.length === 0 ? (
                             <Empty>
                                 {t('Aucun acte en attente pour ce patient.')}
                             </Empty>
                         ) : (
-                            <ul className="divide-y text-sm">
+                            <ul className="text-sm">
                                 {acts.map((a) => (
                                     <li
                                         key={a.id}
-                                        className="flex items-center gap-3 py-2"
+                                        className="border-b last:border-0"
                                     >
-                                        <input
-                                            type="checkbox"
-                                            checked={selected.includes(a.id)}
-                                            onChange={() => toggle(a.id)}
-                                        />
-                                        <div className="flex-1">
-                                            <div className="font-medium">
-                                                {a.label}{' '}
-                                                {a.quantity > 1 &&
-                                                    `× ${a.quantity}`}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                {a.code} · {a.doctor} ·{' '}
-                                                {formatDateTime(
-                                                    a.performed_at ?? null,
-                                                    tz,
+                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-muted/50 has-checked:bg-accent/40">
+                                            <input
+                                                type="checkbox"
+                                                checked={selected.includes(
+                                                    a.id,
                                                 )}
-                                            </div>
-                                        </div>
-                                        <span className="tabular-nums">
-                                            {money(a.total_cents)}
-                                        </span>
+                                                onChange={() => toggle(a.id)}
+                                            />
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block font-semibold">
+                                                    {a.label}{' '}
+                                                    {a.quantity > 1 &&
+                                                        `× ${a.quantity}`}
+                                                </span>
+                                                <span className="block text-xs text-muted-foreground">
+                                                    {a.code} · {a.doctor} ·{' '}
+                                                    {formatDateTime(
+                                                        a.performed_at ?? null,
+                                                        tz,
+                                                    )}
+                                                </span>
+                                            </span>
+                                            <span className="text-base font-semibold whitespace-nowrap tabular-nums">
+                                                {money(a.total_cents)}
+                                            </span>
+                                        </label>
                                     </li>
                                 ))}
                             </ul>
                         )}
                         {errors.act_ids && (
-                            <p className="mt-2 text-sm text-destructive">
+                            <p className="px-4 py-2 text-sm text-destructive">
                                 {errors.act_ids}
                             </p>
                         )}
                     </Panel>
 
-                    <Panel title={t("Note d'honoraires")}>
+                    <Panel
+                        title={t("Note d'honoraires")}
+                        className="lg:sticky lg:top-15"
+                    >
                         <div className="grid gap-3 text-sm">
                             <Row
                                 label={t('Sous-total')}
@@ -319,6 +332,9 @@ export default function Checkout({
                                                         type="number"
                                                         step="0.01"
                                                         min={0}
+                                                        aria-label={t(
+                                                            'Montant',
+                                                        )}
                                                         value={p.amount}
                                                         onChange={(e) =>
                                                             setPayLines(
@@ -337,6 +353,9 @@ export default function Checkout({
                                                         }
                                                     />
                                                     <NativeSelect
+                                                        aria-label={t(
+                                                            'Mode de paiement',
+                                                        )}
                                                         value={p.method}
                                                         onChange={(e) =>
                                                             setPayLines(
@@ -370,6 +389,10 @@ export default function Checkout({
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
+                                                        title={t('Supprimer')}
+                                                        aria-label={t(
+                                                            'Supprimer',
+                                                        )}
                                                         onClick={() =>
                                                             setPayLines(
                                                                 payLines.filter(
@@ -459,6 +482,7 @@ export default function Checkout({
                                 </div>
                             )}
                             <Button
+                                size="lg"
                                 disabled={!selected.length || busy}
                                 onClick={submit}
                             >
@@ -472,8 +496,8 @@ export default function Checkout({
                 </div>
 
                 {openInvoices.length > 0 && (
-                    <Panel title={t('Notes non soldées')}>
-                        <ul className="divide-y text-sm">
+                    <Panel title={t('Notes non soldées')} flush>
+                        <ul className="gd-rows text-sm">
                             {openInvoices.map((i) => (
                                 <OpenInvoice
                                     key={i.id}
@@ -507,9 +531,9 @@ function OpenInvoice({
     const [error, setError] = useState<string | null>(null);
 
     return (
-        <li className="flex flex-wrap items-center gap-2 py-2">
-            <div className="flex-1">
-                <div className="font-medium">
+        <li>
+            <div className="min-w-52 flex-1">
+                <div className="font-semibold">
                     {invoice.number}{' '}
                     <StatusPill
                         status={invoice.status}
@@ -525,25 +549,28 @@ function OpenInvoice({
                     {money(invoice.due_cents)}
                 </div>
             </div>
-            <a
-                className="text-primary underline"
-                href={`/factures/${invoice.id}/print`}
-                target="_blank"
-                rel="noreferrer"
-            >
-                {t('Imprimer')}
-            </a>
+            <Button size="sm" variant="ghost" asChild>
+                <a
+                    href={`/factures/${invoice.id}/print`}
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    <Printer className="size-4" /> {t('Imprimer')}
+                </a>
+            </Button>
             {session && can('billing.write') && (
                 <>
                     <Input
                         className="w-28"
                         type="number"
                         step="0.01"
+                        aria-label={t('Montant')}
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                     />
                     <NativeSelect
                         className="w-36"
+                        aria-label={t('Mode de paiement')}
                         value={method}
                         onChange={(e) => setMethod(e.target.value)}
                     >
@@ -589,7 +616,7 @@ function Row({
 }) {
     return (
         <div
-            className={`flex justify-between ${strong ? 'text-base font-semibold' : ''}`}
+            className={`flex items-baseline justify-between gap-2 ${strong ? 'rounded-md bg-accent px-3 py-2 text-lg font-bold text-accent-foreground' : ''}`}
         >
             <span>{label}</span>
             <span className="tabular-nums">{value}</span>
