@@ -468,7 +468,7 @@ export default function AgendaIndex({
     return (
         <>
             <Head title={t('Agenda')} />
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 p-4 md:p-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 p-4 md:p-5">
                 <PageHeader
                     title={t('Agenda')}
                     actions={
@@ -537,7 +537,7 @@ export default function AgendaIndex({
                     }
                 />
                 {!doctorId && doctors.length > 1 && (
-                    <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                         {doctors.map((d) => (
                             <span
                                 key={d.id}
@@ -552,7 +552,7 @@ export default function AgendaIndex({
                         ))}
                     </div>
                 )}
-                <div className="gd-cal rounded-xl border bg-card p-3 shadow-xs md:p-4">
+                <div className="gd-cal rounded-lg border bg-card p-2 shadow-xs md:p-3">
                     <FullCalendar
                         ref={calendar}
                         plugins={[

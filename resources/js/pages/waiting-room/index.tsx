@@ -18,6 +18,7 @@ import {
 } from '@/components/gesdoc/fields';
 import { PatientPicker } from '@/components/gesdoc/patient-picker';
 import { QuickPatientDialog } from '@/components/gesdoc/quick-patient-dialog';
+import { Spine, SpineItem } from '@/components/gesdoc/spine';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -114,7 +115,7 @@ export default function WaitingRoom({
     return (
         <>
             <Head title={t("Salle d'attente")} />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 p-4 md:p-5">
                 <PageHeader
                     title={t("Salle d'attente")}
                     subtitle={t(':n patient(s) en attente', {
@@ -162,7 +163,7 @@ export default function WaitingRoom({
                     }
                 />
 
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid items-start gap-3 lg:grid-cols-3">
                     <Panel title={t('File du jour')} className="lg:col-span-2">
                         {queue.length === 0 ? (
                             <Empty>
@@ -171,7 +172,7 @@ export default function WaitingRoom({
                                 )}
                             </Empty>
                         ) : (
-                            <ul className="divide-y">
+                            <Spine>
                                 {queue.map((a) => {
                                     const waited = a.arrived_at
                                         ? minutesSince(a.arrived_at, now)
@@ -181,30 +182,36 @@ export default function WaitingRoom({
                                         waited >= 30;
 
                                     return (
-                                        <li
+                                        <SpineItem
                                             key={a.id}
-                                            className={`flex flex-wrap items-center gap-3 py-3 ${a.queue_state === 'left' ? 'opacity-50' : ''}`}
+                                            status={a.queue_state ?? a.status}
+                                            current={
+                                                a.queue_state ===
+                                                'in_consultation'
+                                            }
+                                            time={
+                                                <>
+                                                    <span className="block">
+                                                        {a.source === 'walk_in'
+                                                            ? t('Sans RDV')
+                                                            : formatTime(
+                                                                  a.starts_at,
+                                                                  tz,
+                                                              )}
+                                                    </span>
+                                                    {a.arrived_at && (
+                                                        <span className="block text-xs font-normal text-muted-foreground">
+                                                            {t('arr.')}{' '}
+                                                            {formatTime(
+                                                                a.arrived_at,
+                                                                tz,
+                                                            )}
+                                                        </span>
+                                                    )}
+                                                </>
+                                            }
                                         >
-                                            <div className="w-14 text-center">
-                                                <div className="text-sm font-semibold tabular-nums">
-                                                    {a.source === 'walk_in'
-                                                        ? t('Sans RDV')
-                                                        : formatTime(
-                                                              a.starts_at,
-                                                              tz,
-                                                          )}
-                                                </div>
-                                                {a.arrived_at && (
-                                                    <div className="text-xs text-muted-foreground tabular-nums">
-                                                        {t('arr.')}{' '}
-                                                        {formatTime(
-                                                            a.arrived_at,
-                                                            tz,
-                                                        )}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <div className="min-w-0 flex-1">
+                                            <div className="min-w-48 flex-1">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     {a.is_urgent && (
                                                         <span className="flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white">
@@ -214,7 +221,7 @@ export default function WaitingRoom({
                                                     )}
                                                     <Link
                                                         href={`/patients/${a.patient?.id}`}
-                                                        className="font-medium hover:underline"
+                                                        className="text-[15px] font-semibold hover:underline"
                                                     >
                                                         {a.patient?.full_name}
                                                     </Link>
@@ -232,7 +239,7 @@ export default function WaitingRoom({
                                                         : ''}
                                                 </div>
                                             </div>
-                                            <div className="flex flex-col items-end gap-1">
+                                            <div className="flex flex-col items-start gap-1 sm:items-end">
                                                 <StatusPill
                                                     status={
                                                         a.queue_state ??
@@ -250,7 +257,7 @@ export default function WaitingRoom({
                                                 {a.queue_state ===
                                                     'waiting' && (
                                                     <span
-                                                        className={`text-xs tabular-nums ${late ? 'font-semibold text-red-600' : 'text-muted-foreground'}`}
+                                                        className={`text-xs tabular-nums ${late ? 'font-semibold text-destructive' : 'text-muted-foreground'}`}
                                                     >
                                                         {t(
                                                             'attend depuis :n min',
@@ -342,10 +349,10 @@ export default function WaitingRoom({
                                                         </Button>
                                                     )}
                                             </div>
-                                        </li>
+                                        </SpineItem>
                                     );
                                 })}
-                            </ul>
+                            </Spine>
                         )}
                     </Panel>
 
@@ -355,15 +362,13 @@ export default function WaitingRoom({
                                 {t('Aucun autre rendez-vous attendu.')}
                             </Empty>
                         ) : (
-                            <ul className="divide-y">
+                            <Spine>
                                 {expected.map((a) => (
-                                    <li
+                                    <SpineItem
                                         key={a.id}
-                                        className="flex items-center gap-2 py-2 text-sm"
+                                        status={a.status}
+                                        time={formatTime(a.starts_at, tz)}
                                     >
-                                        <span className="w-12 font-medium tabular-nums">
-                                            {formatTime(a.starts_at, tz)}
-                                        </span>
                                         <span className="min-w-0 flex-1 truncate">
                                             {a.patient?.full_name}
                                         </span>
@@ -381,9 +386,9 @@ export default function WaitingRoom({
                                                 {t('Arrivé')}
                                             </Button>
                                         )}
-                                    </li>
+                                    </SpineItem>
                                 ))}
-                            </ul>
+                            </Spine>
                         )}
                     </Panel>
                 </div>
