@@ -33,7 +33,7 @@ export default function Login({
                         key={l}
                         type="button"
                         aria-pressed={locale === l}
-                        className={`rounded-md border px-3 py-1 ${locale === l ? 'border-primary bg-accent font-semibold text-accent-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                        className={`rounded-md border px-3 py-1 ${locale === l ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                         onClick={() =>
                             router.post(
                                 '/locale',
