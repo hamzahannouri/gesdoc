@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Password of the *@gesdoc.test demo accounts. Empty = drawn at random when seeding.
+    'demo_password' => env('GESDOC_DEMO_PASSWORD'),
+
     // RG-UP-01 / EX-SEC-03: 2FA is mandatory for doctors and administrators.
     // Turned off in the demo .env so the seeded accounts can sign in at once.
     'enforce_2fa' => env('GESDOC_ENFORCE_2FA', true),
