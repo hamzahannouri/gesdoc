@@ -33,7 +33,7 @@ export function AppSidebarHeader({
     }, []);
 
     return (
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border/50 bg-background/95 px-3 backdrop-blur transition-[width,height] ease-linear supports-[backdrop-filter]:bg-background/80 sm:px-4 lg:static lg:h-16 lg:bg-transparent lg:backdrop-blur-none lg:group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-card/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
                 <SidebarTrigger className="-ms-1 size-9 lg:size-7" />
                 <div className="hidden min-w-0 truncate sm:block">
@@ -55,7 +55,7 @@ export function AppSidebarHeader({
                 {hasModule('hors_ligne') && <OfflineControl />}
                 {cabinets && cabinets.length > 1 && (
                     <select
-                        className="h-9 max-w-32 truncate rounded-md border bg-transparent px-2 text-sm sm:h-8 sm:max-w-48"
+                        className="h-9 max-w-32 truncate rounded-md border bg-card px-2 text-sm sm:h-8 sm:max-w-48"
                         value={cabinet?.id}
                         onChange={(e) =>
                             router.post(`/cabinets/${e.target.value}/switch`)
