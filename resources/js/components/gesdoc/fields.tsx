@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
 export const fieldClass =
-    'flex w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30';
+    'flex w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1.5 text-base shadow-xs sm:text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30';
 
 export const Textarea = forwardRef<
     HTMLTextAreaElement,
@@ -75,8 +75,8 @@ export function PageHeader({
 }) {
     return (
         <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-                <h1 className="text-xl font-semibold tracking-tight">
+            <div className="min-w-0">
+                <h1 className="text-xl font-semibold tracking-tight break-words">
                     {title}
                 </h1>
                 {subtitle && (
@@ -108,14 +108,14 @@ export function Panel({
             className={cn('rounded-xl border bg-card shadow-xs', className)}
         >
             {(title || actions) && (
-                <div className="flex min-h-13 items-center justify-between gap-2 border-b px-5 py-3">
+                <div className="flex min-h-13 flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
                     {title && (
                         <h2 className="text-[15px] font-semibold">{title}</h2>
                     )}
                     {actions}
                 </div>
             )}
-            <div className="p-5">{children}</div>
+            <div className="min-w-0 overflow-x-auto p-4 sm:p-5">{children}</div>
         </section>
     );
 }
