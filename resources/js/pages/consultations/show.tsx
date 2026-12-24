@@ -23,6 +23,7 @@ import {
     Field,
     NativeSelect,
     Panel,
+    StatusPill,
     Textarea,
 } from '@/components/gesdoc/fields';
 import { KeyResults, type KeyResult } from '@/components/gesdoc/patient-lab';
@@ -457,113 +458,132 @@ export default function ConsultationShow(props: Props) {
     return (
         <>
             <Head title={`${t('Consultation')} · ${patient.full_name}`} />
-            <div className="flex flex-col gap-3 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-semibold">
-                            <Link
-                                href={`/patients/${patient.id}`}
-                                className="hover:underline"
-                            >
-                                {patient.full_name}
-                            </Link>
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            {patient.file_number} ·{' '}
-                            {patient.sex === 'F' ? t('Féminin') : t('Masculin')}
-                            {patient.age !== null &&
-                                ` · ${t(':n ans', { n: patient.age })}`}{' '}
-                            ·{' '}
-                            {t('Consultation du :d', {
-                                d: formatDateTime(c.started_at, tz),
-                            })}{' '}
-                            · {c.doctor}
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        {editable && (
-                            <span className="text-xs text-muted-foreground">
-                                {saveError ? (
-                                    <span className="text-destructive">
-                                        {saveError}
-                                    </span>
-                                ) : dirty ? (
-                                    t('Modifications non enregistrées')
-                                ) : savedAt ? (
-                                    t('Enregistré à :h', {
-                                        h: new Date(savedAt).toLocaleTimeString(
-                                            [],
-                                            {
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 p-4 md:p-5">
+                <div className="z-10 rounded-lg border bg-card shadow-sm lg:sticky lg:top-14">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+                        <div className="min-w-0">
+                            <h1 className="text-xl leading-tight font-bold break-words">
+                                <Link
+                                    href={`/patients/${patient.id}`}
+                                    className="hover:underline"
+                                >
+                                    <bdi>{patient.full_name}</bdi>
+                                </Link>
+                            </h1>
+                            <p className="text-sm text-muted-foreground">
+                                {patient.file_number} ·{' '}
+                                {patient.sex === 'F'
+                                    ? t('Féminin')
+                                    : t('Masculin')}
+                                {patient.age !== null &&
+                                    ` · ${t(':n ans', { n: patient.age })}`}{' '}
+                                ·{' '}
+                                {t('Consultation du :d', {
+                                    d: formatDateTime(c.started_at, tz),
+                                })}{' '}
+                                · <bdi>{c.doctor}</bdi>
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {editable && (
+                                <span
+                                    role="status"
+                                    className="text-xs text-muted-foreground empty:-me-2"
+                                >
+                                    {saveError ? (
+                                        <span className="font-semibold text-destructive">
+                                            {saveError}
+                                        </span>
+                                    ) : dirty ? (
+                                        <span
+                                            data-tone="pay"
+                                            className="font-semibold text-(--tone)"
+                                        >
+                                            {t(
+                                                'Modifications non enregistrées',
+                                            )}
+                                        </span>
+                                    ) : savedAt ? (
+                                        t('Enregistré à :h', {
+                                            h: new Date(
+                                                savedAt,
+                                            ).toLocaleTimeString([], {
                                                 hour: '2-digit',
                                                 minute: '2-digit',
-                                            },
-                                        ),
-                                    })
-                                ) : (
-                                    ''
-                                )}
-                            </span>
-                        )}
-                        {editable && (
-                            <Button
-                                variant="outline"
-                                onClick={() => save(false)}
-                            >
-                                {t('Enregistrer')}
-                            </Button>
-                        )}
-                        {patient.coverage_type &&
-                            patient.coverage_type !== 'none' && (
-                                <Button variant="outline" asChild>
-                                    <a
-                                        href={`/consultations/${c.id}/feuille-de-soins`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                    >
-                                        <Printer className="size-4" />{' '}
-                                        {t('Feuille de soins')}
-                                    </a>
+                                            }),
+                                        })
+                                    ) : (
+                                        ''
+                                    )}
+                                </span>
+                            )}
+                            {editable && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => save(false)}
+                                >
+                                    {t('Enregistrer')}
                                 </Button>
                             )}
-                        <Button
-                            variant="outline"
-                            onClick={() => setFuOpen(true)}
-                        >
-                            <CalendarPlus className="size-4" />{' '}
-                            {t('Prochain RDV')}
-                        </Button>
-                        {c.status === 'open' && (
-                            <Button onClick={close}>
-                                <CheckCircle2 className="size-4" />{' '}
-                                {t('Clôturer')}
+                            {patient.coverage_type &&
+                                patient.coverage_type !== 'none' && (
+                                    <Button variant="outline" asChild>
+                                        <a
+                                            href={`/consultations/${c.id}/feuille-de-soins`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            <Printer className="size-4" />{' '}
+                                            {t('Feuille de soins')}
+                                        </a>
+                                    </Button>
+                                )}
+                            <Button
+                                variant="outline"
+                                onClick={() => setFuOpen(true)}
+                            >
+                                <CalendarPlus className="size-4" />{' '}
+                                {t('Prochain RDV')}
                             </Button>
-                        )}
-                        {c.status === 'closed' && (
-                            <span className="flex items-center gap-1 rounded bg-muted px-2 py-1 text-sm">
-                                <Lock className="size-4" /> {t('Clôturée')}
+                            {c.status === 'open' && (
+                                <Button onClick={close}>
+                                    <CheckCircle2 className="size-4" />{' '}
+                                    {t('Clôturer')}
+                                </Button>
+                            )}
+                            {c.status === 'closed' && (
+                                <span className="gd-pill" data-tone="done">
+                                    <Lock className="size-3.5" />{' '}
+                                    {t('Clôturée')}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                    {allergies.length > 0 && (
+                        <div className="flex items-center gap-2 rounded-b-[calc(var(--radius)-1px)] bg-red-600 px-4 py-1.5 text-sm font-semibold text-white">
+                            <AlertTriangle className="size-4 shrink-0" />
+                            <span>
+                                {t('Allergies')} :{' '}
+                                {allergies.map((a) => a.label).join(', ')}
                             </span>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
-
-                {allergies.length > 0 && (
-                    <div className="flex items-center gap-2 rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white">
-                        <AlertTriangle className="size-4" /> {t('Allergies')} :{' '}
-                        {allergies.map((a) => a.label).join(', ')}
-                    </div>
-                )}
                 {!editable && c.status === 'closed' && (
-                    <p className="rounded-md bg-muted px-3 py-2 text-sm">
+                    <p
+                        data-tone="planned"
+                        className="rounded-lg border border-s-4 border-(--tone) bg-card px-3 py-2 text-sm"
+                    >
                         {t(
                             'Consultation verrouillée. Pour compléter, ajoutez une note datée en bas de page.',
                         )}
                     </p>
                 )}
 
-                <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-                    <div className="grid gap-4">
+                <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_360px]">
+                    <div className="grid min-w-0 gap-3">
                         <Panel title={t('Constantes')}>
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+                            <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3 md:grid-cols-5">
                                 {VITALS.map((v) => {
                                     const bad = outOfRange(v.key, form[v.key]);
 
@@ -594,7 +614,8 @@ export default function ConsultationShow(props: Props) {
                                 })}
                                 <Field label={t('IMC')}>
                                     <div
-                                        className={`flex h-9 items-center rounded-md border px-3 text-sm tabular-nums ${outOfRange('bmi', bmi) ? 'border-red-500 text-red-700' : ''}`}
+                                        data-tone="missed"
+                                        className={`flex h-9 items-center rounded-md border bg-muted px-3 text-sm font-semibold tabular-nums ${outOfRange('bmi', bmi) ? 'border-(--tone) text-(--tone)' : ''}`}
                                     >
                                         {bmi ?? '—'}
                                     </div>
@@ -671,7 +692,7 @@ export default function ConsultationShow(props: Props) {
                             title={`${t('Actes réalisés')} · ${money(totalActs)}`}
                         >
                             {c.acts.length > 0 && (
-                                <ul className="mb-3 divide-y text-sm">
+                                <ul className="mb-3 divide-y border-b text-sm">
                                     {c.acts.map((a) => (
                                         <li
                                             key={a.id}
@@ -700,7 +721,10 @@ export default function ConsultationShow(props: Props) {
                                                     </div>
                                                 )}
                                                 {a.next_booster_on && (
-                                                    <div className="text-xs text-sky-700">
+                                                    <div
+                                                        data-tone="confirmed"
+                                                        className="text-xs text-(--tone)"
+                                                    >
                                                         {t(
                                                             'Rappel prévu le :d',
                                                             {
@@ -719,23 +743,31 @@ export default function ConsultationShow(props: Props) {
                                                     </div>
                                                 )}
                                             </div>
-                                            <span className="tabular-nums">
+                                            <span className="font-semibold whitespace-nowrap tabular-nums">
                                                 {money(a.total_cents)}
                                             </span>
                                             {a.billed && (
-                                                <span className="rounded bg-emerald-100 px-1.5 text-xs text-emerald-800">
+                                                <span
+                                                    className="gd-pill"
+                                                    data-tone="done"
+                                                >
                                                     {t('Facturé')}
                                                 </span>
                                             )}
                                             {!a.cancelled_at && (
-                                                <button
+                                                <Button
                                                     type="button"
+                                                    variant="ghost"
+                                                    size="icon"
                                                     title={t("Annuler l'acte")}
-                                                    className="text-muted-foreground hover:text-destructive"
+                                                    aria-label={t(
+                                                        "Annuler l'acte",
+                                                    )}
+                                                    className="size-7 text-muted-foreground hover:text-destructive"
                                                     onClick={() => cancelAct(a)}
                                                 >
                                                     <X className="size-4" />
-                                                </button>
+                                                </Button>
                                             )}
                                         </li>
                                     ))}
@@ -745,6 +777,7 @@ export default function ConsultationShow(props: Props) {
                                 <div className="grid gap-2">
                                     <div className="grid gap-2 sm:grid-cols-[1fr_120px_80px_auto]">
                                         <NativeSelect
+                                            aria-label={t('Ajouter un acte…')}
                                             value={actId}
                                             onChange={(e) =>
                                                 chooseAct(e.target.value)
@@ -764,6 +797,7 @@ export default function ConsultationShow(props: Props) {
                                             type="number"
                                             step="0.01"
                                             placeholder={t('Tarif MAD')}
+                                            aria-label={t('Tarif MAD')}
                                             value={actPrice}
                                             disabled={
                                                 !selectedAct ||
@@ -785,6 +819,7 @@ export default function ConsultationShow(props: Props) {
                                             type="number"
                                             min={1}
                                             max={20}
+                                            aria-label={t('Quantité')}
                                             value={actQty}
                                             onChange={(e) =>
                                                 setActQty(e.target.value)
@@ -882,7 +917,7 @@ export default function ConsultationShow(props: Props) {
                                 {c.addenda.map((a) => (
                                     <div
                                         key={a.id}
-                                        className="mb-2 rounded bg-muted p-2 text-sm"
+                                        className="mb-2 rounded-md border-s-2 border-primary bg-muted p-2 text-sm"
                                     >
                                         <div className="text-xs text-muted-foreground">
                                             {formatDateTime(a.created_at, tz)} ·{' '}
@@ -926,7 +961,7 @@ export default function ConsultationShow(props: Props) {
                         )}
                     </div>
 
-                    <div className="grid content-start gap-4">
+                    <div className="grid min-w-0 content-start gap-3">
                         <Panel
                             title={t('Ordonnances')}
                             actions={
@@ -952,12 +987,19 @@ export default function ConsultationShow(props: Props) {
                                 {thisVisit.map((p) => (
                                     <li
                                         key={p.id}
-                                        className={`rounded border p-2 ${p.status === 'cancelled' ? 'opacity-50' : ''}`}
+                                        className={`rounded-md border p-2.5 ${p.status === 'cancelled' ? 'opacity-50' : ''}`}
                                     >
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-medium">
-                                                {p.number ?? t('Brouillon')}
-                                            </span>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {p.number ? (
+                                                <span className="font-semibold">
+                                                    {p.number}
+                                                </span>
+                                            ) : (
+                                                <StatusPill
+                                                    status="draft"
+                                                    label={t('Brouillon')}
+                                                />
+                                            )}
                                             <span className="text-xs text-muted-foreground">
                                                 {t(
                                                     p.type === 'medicaments'
@@ -976,22 +1018,26 @@ export default function ConsultationShow(props: Props) {
                                                 .map((l) => l.label)
                                                 .join(' · ')}
                                         </div>
-                                        <div className="mt-1 flex flex-wrap gap-2">
+                                        <div className="mt-1.5 flex flex-wrap gap-1 empty:hidden">
                                             {p.status === 'draft' && (
                                                 <>
-                                                    <button
+                                                    <Button
                                                         type="button"
-                                                        className="text-primary underline"
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="h-7 px-2"
                                                         onClick={() => {
                                                             setEditing(p);
                                                             setEditorOpen(true);
                                                         }}
                                                     >
                                                         {t('Modifier')}
-                                                    </button>
-                                                    <button
+                                                    </Button>
+                                                    <Button
                                                         type="button"
-                                                        className="text-destructive underline"
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        className="h-7 px-2 text-destructive hover:text-destructive"
                                                         onClick={() =>
                                                             router.delete(
                                                                 `/prescriptions/${p.id}`,
@@ -1005,30 +1051,45 @@ export default function ConsultationShow(props: Props) {
                                                         }
                                                     >
                                                         {t('Supprimer')}
-                                                    </button>
+                                                    </Button>
                                                 </>
                                             )}
                                             {p.status === 'issued' && (
                                                 <>
-                                                    <a
-                                                        className="text-primary underline"
-                                                        href={`/prescriptions/${p.id}/print`}
-                                                        target="_blank"
-                                                        rel="noreferrer"
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="h-7 px-2"
+                                                        asChild
                                                     >
-                                                        {t('Imprimer A5')}
-                                                    </a>
-                                                    <a
-                                                        className="text-primary underline"
-                                                        href={`/prescriptions/${p.id}/print?format=a4`}
-                                                        target="_blank"
-                                                        rel="noreferrer"
+                                                        <a
+                                                            href={`/prescriptions/${p.id}/print`}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        >
+                                                            <Printer className="size-3.5" />{' '}
+                                                            {t('Imprimer A5')}
+                                                        </a>
+                                                    </Button>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="h-7 px-2"
+                                                        asChild
                                                     >
-                                                        A4
-                                                    </a>
-                                                    <button
+                                                        <a
+                                                            href={`/prescriptions/${p.id}/print?format=a4`}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        >
+                                                            A4
+                                                        </a>
+                                                    </Button>
+                                                    <Button
                                                         type="button"
-                                                        className="text-primary underline"
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        className="h-7 px-2"
                                                         onClick={() =>
                                                             window.confirm(
                                                                 t(
@@ -1048,7 +1109,7 @@ export default function ConsultationShow(props: Props) {
                                                         }
                                                     >
                                                         {t('Corriger')}
-                                                    </button>
+                                                    </Button>
                                                 </>
                                             )}
                                         </div>
@@ -1074,9 +1135,13 @@ export default function ConsultationShow(props: Props) {
                                                         .map((l) => l.label)
                                                         .join(', ')}
                                                 </span>
-                                                <button
+                                                <Button
                                                     type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="size-7"
                                                     title={t('Renouveler')}
+                                                    aria-label={t('Renouveler')}
                                                     onClick={() =>
                                                         router.post(
                                                             `/consultations/${c.id}/prescriptions/${p.id}/renew`,
@@ -1091,7 +1156,7 @@ export default function ConsultationShow(props: Props) {
                                                     }
                                                 >
                                                     <RotateCcw className="size-4" />
-                                                </button>
+                                                </Button>
                                             </li>
                                         ))}
                                     </ul>
@@ -1134,14 +1199,22 @@ export default function ConsultationShow(props: Props) {
                                                     {d.number}
                                                 </span>
                                             </span>
-                                            <a
-                                                href={`/documents/${d.id}/print`}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                title={t('Imprimer')}
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="size-7"
+                                                asChild
                                             >
-                                                <Printer className="size-4" />
-                                            </a>
+                                                <a
+                                                    href={`/documents/${d.id}/print`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    title={t('Imprimer')}
+                                                    aria-label={t('Imprimer')}
+                                                >
+                                                    <Printer className="size-4" />
+                                                </a>
+                                            </Button>
                                         </li>
                                     ))}
                                 </ul>
@@ -1177,21 +1250,26 @@ export default function ConsultationShow(props: Props) {
                             </Link>
                         </Panel>
 
-                        <Panel title={t('Consultations précédentes')}>
+                        <Panel
+                            title={t('Consultations précédentes')}
+                            flush={props.previous.length > 0}
+                        >
                             {props.previous.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
                                     {t('Première consultation.')}
                                 </p>
                             ) : (
-                                <ul className="grid gap-2 text-sm">
+                                <ul className="divide-y text-sm">
                                     {props.previous.map((p) => (
-                                        <li
-                                            key={p.id}
-                                            className="border-b pb-2 last:border-0"
-                                        >
+                                        <li key={p.id} className="px-4 py-2">
                                             <div className="text-xs text-muted-foreground">
-                                                {formatDate(p.started_at, tz)} ·{' '}
-                                                {p.doctor}
+                                                <span className="font-semibold text-foreground tabular-nums">
+                                                    {formatDate(
+                                                        p.started_at,
+                                                        tz,
+                                                    )}
+                                                </span>{' '}
+                                                · <bdi>{p.doctor}</bdi>
                                             </div>
                                             {p.reason && <div>{p.reason}</div>}
                                             {p.diagnosis && (
@@ -1200,7 +1278,10 @@ export default function ConsultationShow(props: Props) {
                                                 </div>
                                             )}
                                             {(p.weight || p.bp_systolic) && (
-                                                <div className="text-xs text-muted-foreground">
+                                                <div
+                                                    dir="ltr"
+                                                    className="text-xs text-muted-foreground rtl:text-right"
+                                                >
                                                     {p.weight
                                                         ? `${p.weight} kg`
                                                         : ''}{' '}
@@ -1389,7 +1470,11 @@ export default function ConsultationShow(props: Props) {
                             />
                         </Field>
                         {fuConflict && (
-                            <p className="rounded bg-red-50 p-2 text-sm text-red-800">
+                            <p
+                                role="alert"
+                                data-tone="missed"
+                                className="rounded-md border border-(--tone) p-2 text-sm font-medium text-(--tone)"
+                            >
                                 {fuConflict}
                             </p>
                         )}
