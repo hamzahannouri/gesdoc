@@ -56,7 +56,7 @@ Rendu PDF optionnel avec Gotenberg : `docker compose --profile pdf up -d`, puis 
 
 ## Comptes de démonstration
 
-Cabinet fictif « Cabinet Dr Alami » à Casablanca. Mot de passe pour tous : `password`.
+Cabinet fictif « Cabinet Dr Alami » à Casablanca. Aucun mot de passe n'est écrit dans le code : définis `GESDOC_DEMO_PASSWORD` (12 caractères au moins) avant le chargement, sinon un mot de passe aléatoire est affiché une seule fois dans la console. Sur une base déjà chargée, `php artisan gesdoc:demo-passwords` le remplace (`--disable` pour désactiver ces comptes).
 
 | Compte                 | Rôle                                                                                                                         |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |

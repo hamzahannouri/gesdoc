@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\CurrentCabinet;
+use App\Support\DemoAccounts;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // One random demo password per process, shared by all the seeders.
+        $this->app->singleton(DemoAccounts::class);
+
         $this->app->singleton(CurrentCabinet::class);
     }
 

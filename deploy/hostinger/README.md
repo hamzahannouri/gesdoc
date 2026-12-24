@@ -31,7 +31,8 @@ Ne pas la modifier à la main : elle est régénérée depuis `main` par `.githu
     php artisan gesdoc:platform-admin votre@email.ma   # compte super-admin, lien par e-mail
     ```
     Pour une démo : `php artisan db:seed --force` crée le cabinet et les comptes de démonstration
-    (mot de passe `password`). Ne jamais le lancer sur une base qui contient de vrais patients.
+    (mot de passe : `GESDOC_DEMO_PASSWORD`, sinon affiché une seule fois). Sur une base
+    déjà chargée : `php artisan gesdoc:demo-passwords`. Ne jamais lancer le seed sur une base qui contient de vrais patients.
 4. Tâche cron, chaque minute : `cd ~/domains/VOTRE-DOMAINE/public_html && php artisan schedule:run`
 5. Sauvegarder `.env` (APP_KEY) et la base de données.
 
