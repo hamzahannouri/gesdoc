@@ -15,7 +15,7 @@ import {
     Users,
     Wallet,
 } from 'lucide-react';
-import { useState, type ComponentType, type ReactNode } from 'react';
+import { Fragment, useState, type ComponentType, type ReactNode } from 'react';
 import {
     AreaChart,
     BarList,
@@ -27,6 +27,7 @@ import {
     type Part,
 } from '@/components/gesdoc/charts';
 import { Empty, Panel, StatusPill } from '@/components/gesdoc/fields';
+import { Spine, SpineItem, SpineNow } from '@/components/gesdoc/spine';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useCan } from '@/hooks/use-can';
@@ -153,7 +154,7 @@ function KpiTile({
     caption: string;
 }) {
     return (
-        <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs">
+        <div className="flex flex-col gap-2 rounded-lg border bg-card p-4 shadow-xs">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <Icon className="size-4" />
@@ -161,7 +162,7 @@ function KpiTile({
                 {label}
             </div>
             <div className="flex items-end justify-between gap-2">
-                <div className="text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
+                <div className="font-display text-2xl font-bold whitespace-nowrap tabular-nums">
                     {value}
                 </div>
                 {trend && (
@@ -218,7 +219,7 @@ function Activity({ analytics }: { analytics: Analytics }) {
         >
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-lg font-semibold tracking-tight">
+                    <h2 className="text-lg font-bold">
                         {t('Activité du cabinet')}
                     </h2>
                     <p className="text-sm text-muted-foreground">
@@ -305,7 +306,7 @@ function Activity({ analytics }: { analytics: Analytics }) {
                     />
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+                <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
                     {kpis.revenue ? (
                         <Panel
                             title={t('Recettes par jour')}
@@ -370,7 +371,7 @@ function Activity({ analytics }: { analytics: Analytics }) {
                 </div>
 
                 {kpis.revenue && (
-                    <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+                    <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
                         <Panel title={t('Encaissements par mode de paiement')}>
                             <SegmentedBar
                                 parts={parts}
@@ -408,24 +409,8 @@ function Activity({ analytics }: { analytics: Analytics }) {
     );
 }
 
-type Tone = 'brand' | 'warning' | 'danger' | 'neutral';
-const TONES: Record<Tone, string> = {
-    brand: 'bg-primary/10 text-primary',
-    warning:
-        'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-    danger: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
-    neutral: 'bg-muted text-muted-foreground',
-};
-
 const ACTIVE = ['arrived', 'waiting', 'in_consultation'];
 const UPCOMING = ['planned', 'confirmed'];
-const initials = (name: string) =>
-    name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((w) => w[0]?.toUpperCase())
-        .join('');
 
 export default function Dashboard({
     appointments,
@@ -445,42 +430,47 @@ export default function Dashboard({
         value: number;
         icon: ComponentType<{ className?: string }>;
         href: string;
-        tone: Tone;
+        tone: string;
+        /** Leads to the next tile: the three steps of a visit. */
+        step?: boolean;
     }[] = [
         {
             label: t('Rendez-vous du jour'),
             value: counts.total ?? 0,
             icon: CalendarDays,
             href: '/agenda',
-            tone: 'brand',
+            tone: 'confirmed',
+            step: true,
         },
         {
             label: t('En attente'),
             value: counts.waiting ?? 0,
             icon: Clock3,
             href: '/salle-attente',
-            tone: counts.waiting ? 'warning' : 'neutral',
+            tone: 'waiting',
+            step: true,
         },
         {
             label: t('En consultation'),
             value: counts.in_consultation ?? 0,
             icon: Stethoscope,
             href: '/salle-attente',
-            tone: counts.in_consultation ? 'brand' : 'neutral',
+            tone: 'consult',
+            step: true,
         },
         {
             label: t('À encaisser'),
             value: counts.to_pay ?? 0,
             icon: Wallet,
             href: can('billing.read') ? '/caisse' : '/salle-attente',
-            tone: counts.to_pay ? 'warning' : 'neutral',
+            tone: 'pay',
         },
         {
             label: t('Absents'),
             value: counts.no_show ?? 0,
             icon: UserX,
             href: '/agenda',
-            tone: counts.no_show ? 'danger' : 'neutral',
+            tone: 'missed',
         },
     ];
 
@@ -492,6 +482,18 @@ export default function Dashboard({
                 UPCOMING.includes(a.status) &&
                 new Date(a.starts_at).getTime() >= now - 15 * 60_000,
         );
+
+    // The "now" line goes before the first appointment still to come.
+    const upcoming = appointments.findIndex(
+        (a) => new Date(a.starts_at).getTime() > now,
+    );
+    const nowAt = upcoming === -1 ? appointments.length : upcoming;
+    const nowLine = (
+        <SpineNow
+            key="now"
+            time={formatTime(new Date(now).toISOString(), tz)}
+        />
+    );
 
     const cashTotal = cashToday
         ? Object.values(cashToday).reduce((s, v) => s + Number(v), 0)
@@ -517,7 +519,7 @@ export default function Dashboard({
     return (
         <>
             <Head title={t('Tableau de bord')} />
-            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 p-4 md:p-6">
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 p-4 md:p-5">
                 <header className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <p className="text-sm text-muted-foreground first-letter:uppercase">
@@ -528,7 +530,7 @@ export default function Dashboard({
                                 year: 'numeric',
                             })}
                         </p>
-                        <h1 className="text-2xl font-semibold tracking-tight">
+                        <h1 className="text-2xl leading-tight font-bold">
                             {t('Bonjour :name', {
                                 name: String(
                                     auth.user?.display_name ??
@@ -598,35 +600,42 @@ export default function Dashboard({
 
                 <section
                     aria-label={t("Aujourd'hui")}
-                    className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card shadow-xs sm:grid-cols-3 lg:grid-cols-5"
+                    className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border shadow-xs sm:grid-cols-3 lg:grid-cols-5"
                 >
                     {tiles.map((tile) => (
                         <Link
                             key={tile.label}
                             href={tile.href}
-                            className="group flex items-center gap-3 border-e border-b p-4 transition-colors last:border-e-0 hover:bg-accent/60 lg:border-b-0"
+                            data-tone={tile.tone}
+                            className={cn(
+                                'group relative bg-card px-4 py-3 transition-colors last:col-span-2 hover:bg-accent sm:last:col-span-1',
+                                tile.value > 0 &&
+                                    'shadow-[inset_0_3px_0_var(--tone)]',
+                            )}
                         >
+                            <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground group-hover:text-foreground">
+                                <tile.icon className="size-3.5 shrink-0 text-(--tone)" />
+                                <span className="truncate">{tile.label}</span>
+                            </span>
                             <span
                                 className={cn(
-                                    'flex size-10 shrink-0 items-center justify-center rounded-lg',
-                                    TONES[tile.tone],
+                                    'mt-0.5 block font-display text-3xl leading-tight font-bold tabular-nums',
+                                    tile.value === 0 && 'text-muted-foreground',
                                 )}
                             >
-                                <tile.icon className="size-5" />
+                                {tile.value}
                             </span>
-                            <span className="min-w-0">
-                                <span className="block text-2xl leading-tight font-semibold tabular-nums">
-                                    {tile.value}
-                                </span>
-                                <span className="block truncate text-xs text-muted-foreground group-hover:text-foreground">
-                                    {tile.label}
-                                </span>
-                            </span>
+                            {tile.step && (
+                                <ChevronRight
+                                    aria-hidden
+                                    className="absolute end-2 top-1/2 hidden size-4 -translate-y-1/2 text-muted-foreground/60 lg:block rtl:rotate-180"
+                                />
+                            )}
                         </Link>
                     ))}
                 </section>
 
-                <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+                <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
                     <Panel
                         title={t('Rendez-vous du jour')}
                         className="lg:col-span-2"
@@ -643,90 +652,87 @@ export default function Dashboard({
                         {appointments.length === 0 ? (
                             <Empty>{t("Aucun rendez-vous aujourd'hui.")}</Empty>
                         ) : (
-                            <ol className="-mx-2 flex flex-col">
-                                {appointments.map((a) => {
+                            <Spine>
+                                {appointments.map((a, index) => {
                                     const isNext = a.id === next?.id;
-                                    const past = [
-                                        'done',
-                                        'left',
-                                        'cancelled',
-                                        'no_show',
-                                    ].includes(a.status);
+
                                     return (
-                                        <li
-                                            key={a.id}
-                                            className={cn(
-                                                'flex items-center gap-3 rounded-lg border-s-[3px] border-transparent px-2 py-2.5 text-sm',
-                                                isNext &&
-                                                    'border-primary bg-primary/5',
-                                                past && 'opacity-60',
-                                            )}
-                                        >
-                                            <span className="w-12 shrink-0 font-semibold tabular-nums">
-                                                {formatTime(a.starts_at, tz)}
-                                            </span>
-                                            <span
-                                                className="flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-                                                style={{
-                                                    background:
-                                                        a.type?.color ??
-                                                        '#54607a',
-                                                }}
-                                                aria-hidden
-                                            >
-                                                {a.patient
-                                                    ? initials(
-                                                          a.patient.full_name,
-                                                      )
-                                                    : '?'}
-                                            </span>
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex items-center gap-2">
-                                                    {a.patient ? (
-                                                        <Link
-                                                            href={`/patients/${a.patient.id}`}
-                                                            className="truncate font-medium hover:underline"
-                                                        >
-                                                            {
-                                                                a.patient
-                                                                    .full_name
-                                                            }
-                                                        </Link>
-                                                    ) : (
-                                                        '—'
-                                                    )}
-                                                    {isNext && (
-                                                        <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
-                                                            {t('Prochain')}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <div className="truncate text-xs text-muted-foreground">
-                                                    {[
-                                                        a.type?.name
-                                                            ? t(a.type.name)
-                                                            : null,
-                                                        a.doctor,
-                                                    ]
-                                                        .filter(Boolean)
-                                                        .join(' · ')}
-                                                </div>
-                                            </div>
-                                            <StatusPill
-                                                status={a.status}
-                                                label={t(
-                                                    STATUS_LABELS[a.status] ??
-                                                        a.status,
+                                        <Fragment key={a.id}>
+                                            {index === nowAt && nowLine}
+                                            <SpineItem
+                                                time={formatTime(
+                                                    a.starts_at,
+                                                    tz,
                                                 )}
-                                            />
-                                        </li>
+                                                status={a.status}
+                                                current={isNext}
+                                            >
+                                                <div className="min-w-40 flex-1">
+                                                    <div className="flex items-center gap-2">
+                                                        {a.patient ? (
+                                                            <Link
+                                                                href={`/patients/${a.patient.id}`}
+                                                                className="truncate font-semibold hover:underline"
+                                                            >
+                                                                {
+                                                                    a.patient
+                                                                        .full_name
+                                                                }
+                                                            </Link>
+                                                        ) : (
+                                                            '—'
+                                                        )}
+                                                        {isNext && (
+                                                            <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                                                                {t('Prochain')}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                                        {a.type && (
+                                                            <span
+                                                                className="size-2 shrink-0 rounded-[2px]"
+                                                                style={{
+                                                                    background:
+                                                                        a.type
+                                                                            .color,
+                                                                }}
+                                                                aria-hidden
+                                                            />
+                                                        )}
+                                                        <span className="truncate">
+                                                            {[
+                                                                a.type?.name
+                                                                    ? t(
+                                                                          a.type
+                                                                              .name,
+                                                                      )
+                                                                    : null,
+                                                                a.doctor,
+                                                            ]
+                                                                .filter(Boolean)
+                                                                .join(' · ')}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <StatusPill
+                                                    status={a.status}
+                                                    label={t(
+                                                        STATUS_LABELS[
+                                                            a.status
+                                                        ] ?? a.status,
+                                                    )}
+                                                />
+                                            </SpineItem>
+                                        </Fragment>
                                     );
                                 })}
-                            </ol>
+                                {nowAt === appointments.length && nowLine}
+                            </Spine>
                         )}
                     </Panel>
 
-                    <div className="flex flex-col gap-6">
+                    <div className="flex flex-col gap-4">
                         {cashToday && (
                             <Panel
                                 title={t('Encaissements du jour')}
@@ -740,7 +746,7 @@ export default function Dashboard({
                                     </Link>
                                 }
                             >
-                                <div className="text-3xl font-semibold tracking-tight tabular-nums">
+                                <div className="font-display text-3xl font-bold tabular-nums">
                                     {money(cashTotal)}
                                 </div>
                                 <p className="mb-4 text-xs text-muted-foreground">
@@ -799,11 +805,9 @@ export default function Dashboard({
                                     <Link
                                         key={s.href}
                                         href={s.href}
-                                        className="flex flex-col items-start gap-2 rounded-lg border p-3 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-primary/5"
+                                        className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-accent"
                                     >
-                                        <span className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
-                                            <s.icon className="size-4" />
-                                        </span>
+                                        <s.icon className="size-4 shrink-0 text-primary" />
                                         {s.label}
                                     </Link>
                                 ))}

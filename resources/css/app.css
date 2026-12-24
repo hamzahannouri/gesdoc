@@ -12,6 +12,9 @@
         'Inter Variable', 'Cairo Variable', ui-sans-serif, system-ui,
         sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    /* Titles and counters: Cairo draws Latin and Arabic with the same voice. */
+    --font-display:
+        'Cairo Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -66,63 +69,79 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* GesDoc charte B (bleu nuit). Values from the brand sheet; light text pairs >= 4.5:1. */
+/*
+ * GesDoc charte B, "bleu nuit".
+ *   Nuit       #111b38  the navigation: the frame of the working day
+ *   Bleu       #24479b  actions
+ *   Lagon      #0b7a8a  "now": the current time, live markers
+ *   Porcelaine #f2f4f8  the desk under the cards
+ * Light text pairs stay >= 4.5:1.
+ */
 :root {
-    --background: #f6f7fb;
-    --foreground: #141a2e;
+    --background: #f2f4f8;
+    --foreground: #131a30;
     --card: #ffffff;
-    --card-foreground: #141a2e;
+    --card-foreground: #131a30;
     --popover: #ffffff;
-    --popover-foreground: #141a2e;
+    --popover-foreground: #131a30;
     --primary: #24479b;
     --primary-foreground: #ffffff;
     --primary-hover: #1b3a80;
-    --secondary: #e6ebf9;
+    --secondary: #e4eaf9;
     --secondary-foreground: #1b3a80;
-    --muted: #eef0f6;
-    --muted-foreground: #54607a;
-    --accent: #e6ebf9;
+    --muted: #ebeef5;
+    --muted-foreground: #4f5a74;
+    --accent: #e8edfa;
     --accent-foreground: #1b3a80;
     --highlight: #0b7a8a;
     --destructive: #c62828;
     --destructive-foreground: #c62828;
     --success: #15803d;
-    --warning: #b45309;
+    --warning: #a84f08;
     --info: #24479b;
-    --border: #dde1ee;
-    --input: #dde1ee;
+    --border: #dce1ec;
+    --input: #c5cde0;
     --ring: #24479b;
     --chart-1: #257de0;
     --chart-2: #f47230;
     --chart-3: #00b894;
     --chart-4: #f2a600;
     --chart-5: #54607a;
-    --radius: 0.625rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #141a2e;
-    --sidebar-primary: #24479b;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e6ebf9;
-    --sidebar-accent-foreground: #24479b;
-    --sidebar-border: #dde1ee;
-    --sidebar-ring: #24479b;
+    --radius: 0.5rem;
+    --sidebar: #111b38;
+    --sidebar-foreground: #c3cce6;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #111b38;
+    --sidebar-accent: #24346a;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #263459;
+    --sidebar-ring: #8ea6f0;
+
+    /* One colour per patient state, the same on every screen. */
+    --st-planned: #4f5a74;
+    --st-confirmed: #1d5bd0;
+    --st-waiting: #9a5205;
+    --st-consult: #0b7180;
+    --st-pay: #b93a09;
+    --st-done: #137138;
+    --st-missed: #b4123c;
 }
 
 .dark {
-    --background: #0a0a0a;
+    --background: #0c0f17;
     --foreground: #e9ecf6;
-    --card: #12141c;
+    --card: #141826;
     --card-foreground: #e9ecf6;
-    --popover: #12141c;
+    --popover: #171c2c;
     --popover-foreground: #e9ecf6;
     --primary: #8ea6f0;
     --primary-foreground: #0a1433;
     --primary-hover: #b3c4f6;
-    --secondary: #161f3d;
-    --secondary-foreground: #b3c4f6;
-    --muted: #1a1d27;
+    --secondary: #1a2447;
+    --secondary-foreground: #c3d0f8;
+    --muted: #1b2030;
     --muted-foreground: #a0a9c2;
-    --accent: #161f3d;
+    --accent: #1a2447;
     --accent-foreground: #e9ecf6;
     --highlight: #4fd1d9;
     --destructive: #dc2626;
@@ -130,22 +149,30 @@
     --success: #4ade80;
     --warning: #fbbf24;
     --info: #9db4f5;
-    --border: #272b3a;
-    --input: #272b3a;
+    --border: #2a3045;
+    --input: #3a4260;
     --ring: #8ea6f0;
     --chart-1: #338ced;
     --chart-2: #e76624;
     --chart-3: #00a888;
     --chart-4: #d28e05;
     --chart-5: #a0a9c2;
-    --sidebar: #12141c;
-    --sidebar-foreground: #e9ecf6;
-    --sidebar-primary: #8ea6f0;
-    --sidebar-primary-foreground: #0a1433;
-    --sidebar-accent: #161f3d;
-    --sidebar-accent-foreground: #e9ecf6;
-    --sidebar-border: #272b3a;
+    --sidebar: #090d1b;
+    --sidebar-foreground: #c3cce6;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #090d1b;
+    --sidebar-accent: #1d2850;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1f2740;
     --sidebar-ring: #8ea6f0;
+
+    --st-planned: #aab3cb;
+    --st-confirmed: #8fb6ff;
+    --st-waiting: #fbbf24;
+    --st-consult: #5ad4dc;
+    --st-pay: #ff9d6b;
+    --st-done: #5fd98a;
+    --st-missed: #ff8aa5;
 }
 
 /* Dashboard charts: validated categorical palette (slots 1-4, adjacent-pair CVD safe),
@@ -175,8 +202,39 @@
         @apply border-border outline-ring/50;
     }
 
+    /* Arabic: Cairo first, so letters and digits share one baseline. */
+    :root:lang(ar) {
+        --font-sans:
+            'Cairo Variable', 'Inter Variable', ui-sans-serif, system-ui,
+            sans-serif;
+    }
+
     body {
         @apply bg-background text-foreground;
+    }
+
+    h1,
+    h2 {
+        font-family: var(--font-display);
+    }
+
+    /* Keyboard focus is always visible, also on plain links and native fields. */
+    :where(
+        a,
+        button,
+        input,
+        select,
+        textarea,
+        summary,
+        [tabindex]
+    ):focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--primary);
     }
 
     /* Amounts, times and blood pressure line up in columns (charte: chiffres tabulaires). */
@@ -185,13 +243,211 @@
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@layer components {
+    /* Tones: set data-tone on a pill, a day-rail stop or a flow step. */
+    [data-tone] {
+        --tone: var(--st-planned);
+    }
+    [data-tone='confirmed'] {
+        --tone: var(--st-confirmed);
+    }
+    [data-tone='waiting'] {
+        --tone: var(--st-waiting);
+    }
+    [data-tone='consult'] {
+        --tone: var(--st-consult);
+    }
+    [data-tone='pay'] {
+        --tone: var(--st-pay);
+    }
+    [data-tone='done'] {
+        --tone: var(--st-done);
+    }
+    [data-tone='missed'] {
+        --tone: var(--st-missed);
+    }
+
+    .gd-pill {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        gap: 0.375rem;
+        white-space: nowrap;
+        border-radius: 9999px;
+        padding: 0.125rem 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.125rem;
+        font-weight: 600;
+        color: var(--tone);
+        background: color-mix(in oklab, var(--tone) 11%, var(--card));
+    }
+    .gd-pill::before {
+        content: '';
+        width: 0.375rem;
+        height: 0.375rem;
+        border-radius: 9999px;
+        background: currentColor;
+    }
+
+    /*
+     * The day rail, GesDoc's signature: time on one side, one continuous line,
+     * one stop per patient in the colour of their state. "Now" cuts across it.
+     */
+    .gd-spine > li {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        gap: 0.625rem;
+    }
+    .gd-spine-time {
+        width: 2.75rem;
+        flex: none;
+        align-self: center;
+        font-family: var(--font-display);
+        font-size: 0.875rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    .gd-spine-dated .gd-spine-time {
+        width: 5rem;
+        font-size: 0.8125rem;
+    }
+    .gd-spine-rail {
+        position: relative;
+        width: 0.875rem;
+        flex: none;
+    }
+    .gd-spine-rail::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(50% - 1px);
+        width: 2px;
+        background: var(--border);
+    }
+    .gd-spine > li:first-child .gd-spine-rail::before {
+        inset-block-start: 50%;
+    }
+    .gd-spine > li:last-child .gd-spine-rail::before {
+        inset-block-end: 50%;
+    }
+    .gd-spine > li:only-child .gd-spine-rail::before {
+        display: none;
+    }
+    .gd-spine-rail::after {
+        content: '';
+        position: absolute;
+        inset-block-start: calc(50% - 0.375rem);
+        inset-inline-start: calc(50% - 0.375rem);
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 9999px;
+        border: 2px solid var(--tone);
+        background: var(--card);
+    }
+    .gd-spine > li[data-filled] .gd-spine-rail::after {
+        background: var(--tone);
+    }
+    .gd-spine-body {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        border-radius: var(--radius);
+        padding: 0.5rem 0.625rem;
+    }
+    .gd-spine > li:hover .gd-spine-body {
+        background: color-mix(in oklab, var(--accent) 55%, transparent);
+    }
+    .gd-spine > li[data-current] .gd-spine-body {
+        background: var(--accent);
+    }
+    .gd-spine > li[data-past] :is(.gd-spine-time, .gd-spine-body) {
+        color: var(--muted-foreground);
+    }
+
+    .gd-spine > li.gd-now {
+        align-items: center;
+        color: var(--highlight);
+    }
+    .gd-spine > li.gd-now .gd-spine-time {
+        font-size: 0.75rem;
+    }
+    .gd-now .gd-spine-rail {
+        align-self: stretch;
+    }
+    .gd-spine > li.gd-now .gd-spine-rail::after {
+        inset-block-start: calc(50% - 0.25rem);
+        inset-inline-start: calc(50% - 0.25rem);
+        width: 0.5rem;
+        height: 0.5rem;
+        border: 0;
+        background: var(--highlight);
+        box-shadow: 0 0 0 4px
+            color-mix(in oklab, var(--highlight) 22%, transparent);
+    }
+    .gd-now-line {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 0.5rem;
+        padding-block: 0.375rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .gd-now-line::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: currentColor;
+        opacity: 0.45;
+    }
+
+    /* Data tables: dense, one line per record, header stays readable. */
+    .gd-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+    }
+    .gd-table th {
+        text-align: start;
+        white-space: nowrap;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted-foreground);
+        background: var(--muted);
+        padding: 0.5rem 0.75rem;
+    }
+    .gd-table td {
+        padding: 0.5rem 0.75rem;
+        border-top: 1px solid var(--border);
+        vertical-align: middle;
+    }
+    .gd-table tbody tr:hover {
+        background: color-mix(in oklab, var(--accent) 55%, transparent);
+    }
+}
+
 /* Agenda (FullCalendar) dressed in the GesDoc charte. */
 .gd-cal .fc {
     --fc-border-color: var(--border);
     --fc-page-bg-color: var(--card);
     --fc-neutral-bg-color: var(--muted);
-    --fc-today-bg-color: color-mix(in oklab, var(--primary) 4%, transparent);
-    --fc-now-indicator-color: var(--primary);
+    --fc-today-bg-color: color-mix(in oklab, var(--highlight) 4%, transparent);
+    --fc-now-indicator-color: var(--highlight);
     --fc-non-business-color: color-mix(in oklab, var(--muted) 70%, transparent);
     --fc-highlight-color: color-mix(in oklab, var(--primary) 12%, transparent);
     --fc-event-border-color: transparent;
@@ -204,16 +460,15 @@
     margin-bottom: 1rem;
 }
 .gd-cal .fc .fc-toolbar-title {
+    font-family: var(--font-display);
     font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 700;
     text-transform: capitalize;
 }
 .gd-cal .fc .fc-button {
     background: var(--card);
     color: var(--foreground);
     border: 1px solid var(--border);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
     font-size: 0.875rem;
     font-weight: 500;
     padding: 0.375rem 0.75rem;
@@ -251,7 +506,7 @@
     margin-inline-start: 0.5rem;
 }
 .gd-cal .fc .fc-scrollgrid {
-    border-radius: 0.625rem;
+    border-radius: var(--radius);
     overflow: hidden;
 }
 .gd-cal .fc .fc-col-header-cell {
@@ -270,6 +525,18 @@
 .gd-cal .fc .fc-timegrid-slot {
     height: 1.75rem;
 }
+@media (max-width: 40rem) {
+    .gd-cal .fc .fc-toolbar-title {
+        font-size: 1rem;
+    }
+    .gd-cal .fc .fc-button {
+        padding: 0.375rem 0.5rem;
+        font-size: 0.8125rem;
+    }
+    .gd-cal .fc .fc-today-button {
+        margin-inline-start: 0.25rem;
+    }
+}
 .gd-cal .fc .fc-timegrid-slot-minor {
     border-top-style: dotted;
 }
@@ -283,7 +550,7 @@
     border-width: 2px 0 0;
 }
 .gd-cal .fc .fc-timegrid-now-indicator-arrow {
-    border-color: var(--primary);
+    border-color: var(--highlight);
     border-top-color: transparent;
     border-bottom-color: transparent;
 }

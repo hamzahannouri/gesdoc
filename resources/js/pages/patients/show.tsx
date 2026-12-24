@@ -8,12 +8,11 @@ import {
     Trash2,
     Wallet,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
     Empty,
     Field,
     NativeSelect,
-    PageHeader,
     Panel,
     StatusPill,
     Textarea,
@@ -30,11 +29,18 @@ import {
     type LabResultRow,
     type LabTestRow,
 } from '@/components/gesdoc/patient-lab';
+import { Spine, SpineItem } from '@/components/gesdoc/spine';
 import { Sparkline } from '@/components/gesdoc/sparkline';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/hooks/use-can';
-import { formatDate, formatDateTime, money, useTimezone } from '@/lib/format';
+import {
+    formatDate,
+    formatDateTime,
+    formatTime,
+    money,
+    useTimezone,
+} from '@/lib/format';
 import {
     COVERAGE_LABELS,
     HISTORY_LABELS,
@@ -179,20 +185,22 @@ export default function PatientShow(props: Props) {
     return (
         <>
             <Head title={patient.full_name} />
-            <div className="flex flex-col gap-4 p-4">
-                <PageHeader
+            <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 p-4 md:p-5">
+                <IdentityBand
+                    initials={String(patient.full_name)
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((w: string) => w[0])
+                        .join('')}
                     title={
-                        <span className="flex flex-wrap items-baseline gap-2">
+                        <span className="flex flex-wrap items-baseline gap-x-2">
                             {patient.full_name}
                             {(patient.last_name_ar ||
                                 patient.first_name_ar) && (
-                                <span
-                                    className="text-base font-normal text-muted-foreground"
-                                    dir="rtl"
-                                >
+                                <bdi className="text-base font-normal text-muted-foreground">
                                     {patient.last_name_ar}{' '}
                                     {patient.first_name_ar}
-                                </span>
+                                </bdi>
                             )}
                             {patient.archived_at && (
                                 <span className="rounded bg-muted px-2 text-xs">
@@ -270,35 +278,41 @@ export default function PatientShow(props: Props) {
                             )}
                         </>
                     }
+                    alerts={
+                        (allergies.length > 0 ||
+                            patient.no_show_count >= noShowThreshold ||
+                            (balanceCents ?? 0) > 0) && (
+                            <div className="flex flex-wrap gap-2">
+                                {allergies.length > 0 && (
+                                    <span className="flex items-center gap-1 rounded-md bg-red-700 px-2 py-1 text-sm font-semibold text-white">
+                                        <AlertTriangle className="size-4" />{' '}
+                                        {t('Allergies')} :{' '}
+                                        {allergies
+                                            .map((a) => a.label)
+                                            .join(', ')}
+                                    </span>
+                                )}
+                                {patient.no_show_count >= noShowThreshold && (
+                                    <span className="rounded-md bg-amber-100 px-2 py-1 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                                        {t(':n absence(s) sur 12 mois', {
+                                            n: patient.no_show_count,
+                                        })}
+                                    </span>
+                                )}
+                                {(balanceCents ?? 0) > 0 && (
+                                    <span className="rounded-md bg-rose-100 px-2 py-1 text-sm text-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                                        {t('Reste dû')} : {money(balanceCents)}
+                                    </span>
+                                )}
+                            </div>
+                        )
+                    }
                 />
 
-                {(allergies.length > 0 ||
-                    patient.no_show_count >= noShowThreshold ||
-                    (balanceCents ?? 0) > 0) && (
-                    <div className="flex flex-wrap gap-2">
-                        {allergies.length > 0 && (
-                            <span className="flex items-center gap-1 rounded-md bg-red-600 px-2 py-1 text-sm font-medium text-white">
-                                <AlertTriangle className="size-4" />{' '}
-                                {t('Allergies')} :{' '}
-                                {allergies.map((a) => a.label).join(', ')}
-                            </span>
-                        )}
-                        {patient.no_show_count >= noShowThreshold && (
-                            <span className="rounded-md bg-amber-100 px-2 py-1 text-sm text-amber-900">
-                                {t(':n absence(s) sur 12 mois', {
-                                    n: patient.no_show_count,
-                                })}
-                            </span>
-                        )}
-                        {(balanceCents ?? 0) > 0 && (
-                            <span className="rounded-md bg-rose-100 px-2 py-1 text-sm text-rose-900">
-                                {t('Reste dû')} : {money(balanceCents)}
-                            </span>
-                        )}
-                    </div>
-                )}
-
-                <div className="flex flex-wrap gap-1 border-b">
+                <nav
+                    aria-label={t('Sections du dossier')}
+                    className="flex gap-1 overflow-x-auto border-b"
+                >
                     {tabs
                         .filter(([, , show]) => show)
                         .map(([key, label]) => (
@@ -306,15 +320,16 @@ export default function PatientShow(props: Props) {
                                 key={key}
                                 type="button"
                                 onClick={() => setTab(key)}
-                                className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === key ? 'border-primary font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                                aria-current={tab === key ? 'true' : undefined}
+                                className={`shrink-0 border-b-[3px] px-3 py-2 text-sm whitespace-nowrap focus-visible:-outline-offset-2 ${tab === key ? 'border-primary font-semibold text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                             >
                                 {t(label)}
                             </button>
                         ))}
-                </div>
+                </nav>
 
                 {tab === 'resume' && (
-                    <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="grid items-start gap-3 lg:grid-cols-2">
                         <Panel title={t('Identité et contact')}>
                             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
                                 {[
@@ -829,27 +844,79 @@ export default function PatientShow(props: Props) {
     );
 }
 
+/** Who is this: name, file, alerts and actions, always above the sections. */
+function IdentityBand({
+    initials,
+    title,
+    subtitle,
+    actions,
+    alerts,
+}: {
+    initials: string;
+    title: ReactNode;
+    subtitle: string;
+    actions: ReactNode;
+    alerts: ReactNode;
+}) {
+    return (
+        <header className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                    <span
+                        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-base font-bold text-secondary-foreground"
+                        aria-hidden
+                    >
+                        {initials}
+                    </span>
+                    <div className="min-w-0">
+                        <h1 className="text-2xl leading-tight font-bold break-words">
+                            {title}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            {subtitle}
+                        </p>
+                    </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                    {actions}
+                </div>
+            </div>
+            {alerts}
+        </header>
+    );
+}
+
 function AppointmentList({ items }: { items: AppointmentEvent[] }) {
     const t = useT();
     const tz = useTimezone();
 
     return (
-        <ul className="divide-y text-sm">
+        <Spine className="gd-spine-dated">
             {items.map((a) => (
-                <li key={a.id} className="flex items-center gap-2 py-1.5">
-                    <span className="w-36 tabular-nums">
-                        {formatDateTime(a.starts_at, tz)}
-                    </span>
-                    <span className="flex-1 text-muted-foreground">
+                <SpineItem
+                    key={a.id}
+                    status={a.status}
+                    time={
+                        <>
+                            <span className="block">
+                                {formatDate(a.starts_at, tz)}
+                            </span>
+                            <span className="block text-xs font-normal text-muted-foreground">
+                                {formatTime(a.starts_at, tz)}
+                            </span>
+                        </>
+                    }
+                >
+                    <span className="min-w-32 flex-1">
                         {a.doctor} {a.type ? `· ${a.type.name}` : ''}
                     </span>
                     <StatusPill
                         status={a.status}
                         label={t(STATUS_LABELS[a.status] ?? a.status)}
                     />
-                </li>
+                </SpineItem>
             ))}
-        </ul>
+        </Spine>
     );
 }
 

@@ -1213,5 +1213,11 @@
     "Prochain": "التالي",
     "Aujourd'hui": "اليوم",
     "Aucun encaissement aujourd'hui.": "لا توجد مداخيل اليوم.",
-    "Total encaissé aujourd'hui": "مجموع المداخيل اليوم"
+    "Total encaissé aujourd'hui": "مجموع المداخيل اليوم",
+    "Maintenant": "الآن",
+    "Au quotidien": "العمل اليومي",
+    "Facturation": "الفوترة",
+    "Gestion": "التسيير",
+    "Plateforme": "المنصة",
+    "Sections du dossier": "أقسام الملف"
 }

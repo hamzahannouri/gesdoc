@@ -33,24 +33,29 @@ export function AppSidebarHeader({
     }, []);
 
     return (
-        <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border/50 px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-4">
-            <div className="flex items-center gap-2">
-                <SidebarTrigger className="-ms-1" />
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-card/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:px-4">
+            <div className="flex min-w-0 items-center gap-2">
+                <SidebarTrigger className="-ms-1 size-9 lg:size-7" />
+                <div className="hidden min-w-0 truncate sm:block">
+                    <Breadcrumbs breadcrumbs={breadcrumbs} />
+                </div>
             </div>
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex shrink-0 items-center gap-1.5 text-sm sm:gap-2">
                 {!online && (
                     <a
                         href="/hors-ligne"
                         className="flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-amber-900"
                     >
-                        <WifiOff className="size-4" /> {t('Hors ligne')}
+                        <WifiOff className="size-4" />{' '}
+                        <span className="hidden sm:inline">
+                            {t('Hors ligne')}
+                        </span>
                     </a>
                 )}
                 {hasModule('hors_ligne') && <OfflineControl />}
                 {cabinets && cabinets.length > 1 && (
                     <select
-                        className="h-8 rounded-md border bg-transparent px-2 text-sm"
+                        className="h-9 max-w-32 truncate rounded-md border bg-card px-2 text-sm sm:h-8 sm:max-w-48"
                         value={cabinet?.id}
                         onChange={(e) =>
                             router.post(`/cabinets/${e.target.value}/switch`)
@@ -66,7 +71,7 @@ export function AppSidebarHeader({
                 )}
                 <button
                     type="button"
-                    className="flex h-8 items-center gap-1 rounded-md border px-2 hover:bg-accent"
+                    className="flex h-9 items-center gap-1 rounded-md border px-2 hover:bg-accent sm:h-8"
                     onClick={() =>
                         router.post(
                             '/locale',
@@ -77,7 +82,12 @@ export function AppSidebarHeader({
                     title={t('Langue')}
                 >
                     <Languages className="size-4" />
-                    {locale === 'ar' ? 'Français' : 'العربية'}
+                    <span className="hidden sm:inline">
+                        {locale === 'ar' ? 'Français' : 'العربية'}
+                    </span>
+                    <span className="sm:hidden">
+                        {locale === 'ar' ? 'FR' : 'ع'}
+                    </span>
                 </button>
             </div>
         </header>
