@@ -1219,5 +1219,9 @@
     "Facturation": "الفوترة",
     "Gestion": "التسيير",
     "Plateforme": "المنصة",
-    "Sections du dossier": "أقسام الملف"
+    "Sections du dossier": "أقسام الملف",
+    "Mode de paiement": "طريقة الأداء",
+    "Sections des paramètres": "أقسام الإعدادات",
+    "Durée (min)": "المدة (دقيقة)",
+    "Tiers payant": "الأداء من طرف الغير"
 }
