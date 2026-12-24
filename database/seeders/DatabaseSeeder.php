@@ -8,10 +8,11 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Services\UsageMeter;
 use App\Support\CurrentCabinet;
+use App\Support\DemoAccounts;
 use Illuminate\Database\Seeder;
 
 /**
- * Demo data (fictional). Accounts, all with the password "password":
+ * Demo data (fictional). Accounts (password: see App\Support\DemoAccounts):
  *   - dr.alami@gesdoc.test      médecin titulaire
  *   - dr.bennani@gesdoc.test    médecin collaborateur
  *   - accueil@gesdoc.test       assistante (mode hors ligne autorisé)
@@ -51,7 +52,7 @@ class DatabaseSeeder extends Seeder
             $user = User::create(array_merge([
                 'name' => $name,
                 'email' => $email,
-                'password' => 'password',
+                'password' => app(DemoAccounts::class)->password(),
                 'phone' => null,
                 'locale' => 'fr',
                 'is_active' => true,
@@ -83,15 +84,14 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Platform admin (demo only): sees cabinets and subscriptions, never patient data.
-        $admin = User::create([
-            'name' => 'Plateforme GesDoc',
-            'email' => 'plateforme@gesdoc.test',
-            'password' => 'password',
-            'locale' => 'fr',
-        ]);
-        $admin->forceFill(['is_super_admin' => true, 'email_verified_at' => now()])->save();
+        $this->call(PlatformAdminSeeder::class);
 
         app(UsageMeter::class)->measureAll();
         $this->call(DemoHistorySeeder::class);
+
+        $demo = app(DemoAccounts::class);
+        if ($demo->generated()) {
+            $this->command?->warn('Mot de passe des comptes de démonstration (affiché une seule fois) : '.$demo->password());
+        }
     }
 }
