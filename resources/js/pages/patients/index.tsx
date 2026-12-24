@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Empty, PageHeader, Panel } from '@/components/gesdoc/fields';
+import { Empty, PageHeader } from '@/components/gesdoc/fields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/hooks/use-can';
@@ -46,7 +46,7 @@ export default function PatientsIndex({ patients, filters }: Props) {
     return (
         <>
             <Head title={t('Patients')} />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-3 p-4 md:p-5">
                 <PageHeader
                     title={t('Patients')}
                     subtitle={t(':n dossier(s)', { n: patients.total })}
@@ -94,30 +94,26 @@ export default function PatientsIndex({ patients, filters }: Props) {
                         {t('Inclure les archivés')}
                     </label>
                 </div>
-                <Panel>
+                <div className="min-w-0 overflow-hidden rounded-lg border bg-card shadow-xs">
                     {patients.data.length === 0 ? (
-                        <Empty>{t('Aucun patient trouvé.')}</Empty>
+                        <div className="p-4">
+                            <Empty>{t('Aucun patient trouvé.')}</Empty>
+                        </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead className="text-start text-xs text-muted-foreground">
-                                    <tr className="border-b">
-                                        <th className="py-2 text-start font-medium">
+                            <table className="gd-table">
+                                <thead>
+                                    <tr>
+                                        <th className="hidden sm:table-cell">
                                             {t('Dossier')}
                                         </th>
-                                        <th className="py-2 text-start font-medium">
-                                            {t('Nom')}
-                                        </th>
-                                        <th className="py-2 text-start font-medium">
-                                            {t('Âge')}
-                                        </th>
-                                        <th className="py-2 text-start font-medium">
-                                            {t('Téléphone')}
-                                        </th>
-                                        <th className="py-2 text-start font-medium">
+                                        <th>{t('Nom')}</th>
+                                        <th>{t('Âge')}</th>
+                                        <th>{t('Téléphone')}</th>
+                                        <th className="hidden md:table-cell">
                                             {t('CIN')}
                                         </th>
-                                        <th className="py-2 text-start font-medium">
+                                        <th className="hidden md:table-cell">
                                             {t('Couverture')}
                                         </th>
                                     </tr>
@@ -126,40 +122,52 @@ export default function PatientsIndex({ patients, filters }: Props) {
                                     {patients.data.map((p) => (
                                         <tr
                                             key={p.id}
-                                            className={`border-b last:border-0 hover:bg-muted/50 ${p.archived ? 'opacity-50' : ''}`}
+                                            className={
+                                                p.archived ? 'opacity-50' : ''
+                                            }
                                         >
-                                            <td className="py-2 text-muted-foreground tabular-nums">
+                                            <td className="hidden text-muted-foreground tabular-nums sm:table-cell">
                                                 {p.file_number}
                                             </td>
-                                            <td className="py-2">
+                                            <td>
                                                 <Link
                                                     href={`/patients/${p.id}`}
-                                                    className="font-medium hover:underline"
+                                                    className="font-semibold hover:text-primary hover:underline"
                                                 >
                                                     {p.full_name}
                                                 </Link>
                                                 {p.full_name_ar && (
-                                                    <span
-                                                        className="ms-2 text-muted-foreground"
-                                                        dir="rtl"
-                                                    >
-                                                        {p.full_name_ar}
+                                                    <span className="ms-2 inline-block text-muted-foreground">
+                                                        <bdi>
+                                                            {p.full_name_ar}
+                                                        </bdi>
                                                     </span>
                                                 )}
+                                                {/* Columns hidden on a phone stay readable here. */}
+                                                <span className="block text-xs text-muted-foreground md:hidden">
+                                                    <span className="sm:hidden">
+                                                        {p.file_number} ·{' '}
+                                                    </span>
+                                                    {p.cin ? `${p.cin} · ` : ''}
+                                                    {t(
+                                                        COVERAGE_LABELS[
+                                                            p.coverage_type
+                                                        ] ?? p.coverage_type,
+                                                    )}
+                                                </span>
                                             </td>
-                                            <td className="py-2">
+                                            <td className="tabular-nums">
                                                 {p.age ?? '—'}
                                             </td>
-                                            <td
-                                                className="py-2 tabular-nums"
-                                                dir="ltr"
-                                            >
-                                                {p.phone ?? '—'}
+                                            <td className="whitespace-nowrap tabular-nums">
+                                                <bdi dir="ltr">
+                                                    {p.phone ?? '—'}
+                                                </bdi>
                                             </td>
-                                            <td className="py-2">
+                                            <td className="hidden md:table-cell">
                                                 {p.cin ?? '—'}
                                             </td>
-                                            <td className="py-2">
+                                            <td className="hidden md:table-cell">
                                                 {t(
                                                     COVERAGE_LABELS[
                                                         p.coverage_type
@@ -173,14 +181,17 @@ export default function PatientsIndex({ patients, filters }: Props) {
                         </div>
                     )}
                     {patients.last_page > 1 && (
-                        <nav className="mt-3 flex flex-wrap gap-1">
+                        <nav className="flex flex-wrap gap-1 border-t p-3">
                             {patients.links.map((l, i) =>
                                 l.url ? (
                                     <Link
                                         key={i}
                                         href={l.url}
                                         preserveState
-                                        className={`rounded px-2 py-1 text-sm ${l.active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
+                                        aria-current={
+                                            l.active ? 'page' : undefined
+                                        }
+                                        className={`min-w-8 rounded-md px-2 py-1 text-center text-sm ${l.active ? 'bg-primary font-semibold text-primary-foreground' : 'hover:bg-muted'}`}
                                     >
                                         <span
                                             dangerouslySetInnerHTML={{
@@ -200,7 +211,7 @@ export default function PatientsIndex({ patients, filters }: Props) {
                             )}
                         </nav>
                     )}
-                </Panel>
+                </div>
             </div>
         </>
     );
